@@ -54,13 +54,15 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). A repository clone does not include the connected Convex database or hosted media. Public pages read Convex without Clerk; admin access uses Clerk and an owner allowlist.
+Open [localhost:3100](http://localhost:3100). A repository clone does not include the connected Convex database or hosted media. Public pages read Convex without Clerk; admin access uses Clerk and an owner allowlist.
 
 ## Stack
 
 Next.js App Router · React · TypeScript · Convex · Clerk · UploadThing · Tailwind CSS and CSS Modules · React Three Fiber/Three.js · Vitest
 
 The hero uses WebP stills and optional recorded video loops; live WebGL is loaded separately for interactive beach features. Exact dependency versions are in [package.json](package.json) and [pnpm-lock.yaml](pnpm-lock.yaml).
+
+The skin's CSS in `src/components/beachmag/` is generated from `design/` with `pnpm design:css`, but it carries hand edits right now, so don't run it until the design catches up: [PARKING_LOT.md](PARKING_LOT.md) lists what a rebuild would drop.
 
 ## Current work
 

@@ -2,6 +2,20 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-01 — The radio's panel lamps, PREV / NEXT, and a clear cassette
+
+Status: pushed to `main`, which deploys chrislanejones.com. Work from 11-30-2026 to 12-01-2026.
+
+- **Panel lamps.** One bulb at the 88 end lights the tuner dial, and the print fades out toward 108, so MHz and kHz sit in the dark at night. The station needle is a brighter, lit pointer. The VU meter glows amber from a bulb by its pivot and goes dark toward the top.
+- **A bigger VU meter.** It's 150px wide on desktop, with bigger scale numbers, and the tuner window now lines up with it.
+- **PREV and NEXT.** The four track keys and the tape position slider are gone. On TAPE, the ◀◀ and ▶▶ keys are PREV and NEXT and change the song, which a real deck wouldn't do. They're switched off on FM and AM. The transport labels are bigger and darker.
+- **A clear cassette.** The tape is a clear shell with our own "coastal" label, behind the deck door's smoked-glass window and its metal ring. The tape pack winds from the left reel to the right across the four songs.
+- The TAPE / FM / AM switch's thumb sits snug at the ends of its slot.
+- The aerial has a chrome base plate, a hinge knuckle and rings at each telescope joint.
+- The CSS for the removed parts was cut from `beachmag.css` by hand. That sheet is generated, so `pnpm design:css` isn't safe to run until the design catches up ([parking lot](../PARKING_LOT.md)).
+
+Validation: TypeScript and ESLint passed before each push, and all 152 tests pass. Screenshots checked in light and After dark at 1280px and 390px; the radio rendered pixel-identical before and after the CSS prune.
+
 ## 2026-11-18 — The Beach City edition, and stills for every page banner
 
 Status: pushed to `main`, which deploys chrislanejones.com.
