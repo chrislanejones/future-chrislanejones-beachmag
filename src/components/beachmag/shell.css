@@ -239,6 +239,59 @@ body:not(.menu-open) #site-takeover .menu-close { visibility: hidden; }
 #beach-offline .mono-radio:not([data-band="tape"]).off-dial .dial-needle {
   opacity: 1;
 }
+/* Panel lamps. An old radio's bulbs sit behind the meter and the dial, so the
+   light bleeds through unevenly: the VU face glows from a lamp under it, by
+   the needle's pivot, and falls dark toward the top of the scale, and the
+   dial scale has a bulb at each end, the 88 one brighter than the tired one
+   at 108, so the middle of the scale stays the dimmest. The needle carries a
+   lamp of its own that lights the numbers around it as it slides. At night
+   they're the main light on the radio; by day they barely show. */
+#beach-offline .mono-radio {
+  --backlight-hot: light-dark(#ffd08a1a, #ffc46ad0);
+  --backlight-warm: light-dark(#ffd08a08, #ffad4a6b);
+  --backlight-shade: light-dark(#0000, #1b12088c);
+  --needle-lamp: light-dark(#ff7a4a14, #ff8450b0);
+}
+#beach-offline .vu-meter::before,
+#beach-offline .vu-meter::after,
+#beach-offline .station-dial::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Under the glass: the lamp shining up through the meter's paper. */
+#beach-offline .vu-meter::before {
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 85% 78% at 50% 114%, var(--backlight-hot), var(--backlight-warm) 40%, transparent 74%);
+}
+/* Over the glass: the top of the face, out of the lamp's reach. */
+#beach-offline .vu-meter::after {
+  mix-blend-mode: multiply;
+  background: linear-gradient(to top, transparent 34%, var(--backlight-shade));
+}
+#beach-offline .station-dial::after {
+  inset: -2px -4px;
+  mix-blend-mode: screen;
+  /* Feather the top and bottom so the glow has no box edge. */
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  background:
+    radial-gradient(ellipse 70% 160% at -6% 50%, var(--backlight-hot), var(--backlight-warm) 38%, transparent 76%),
+    radial-gradient(ellipse 50% 140% at 106% 50%, var(--backlight-warm), transparent 72%);
+}
+/* A child of the needle, so it rides along on the needle's own transition. */
+#beach-offline .dial-needle::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  bottom: -24px;
+  left: 50%;
+  width: 72px;
+  translate: -50% 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--needle-lamp), transparent);
+}
 #beach-offline .hardware-tuner .station-presets {
   margin-top: 6px;
 }
