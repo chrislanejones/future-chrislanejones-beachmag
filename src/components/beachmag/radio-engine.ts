@@ -1,4 +1,5 @@
-// The Coastal mono radio: four bckgrnd-msc tracks on tape, a TAPE / FM / AM
+// The Coastal mono radio: four bckgrnd-msc tracks on tape (◀◀ and ▶▶ step
+// between them, unlike a real deck's rewind and fast-forward), a TAPE / FM / AM
 // switch, treble/bass/volume knobs, a VU meter and LOAD for local files. Ported from the static design's script
 // (work/home-radio.js); it drives the radio's DOM directly, so the React
 // markup around it renders once and never re-renders.
@@ -39,10 +40,9 @@ export function mountRadio(root: HTMLElement): () => void {
   const play = $<HTMLButtonElement>(".real-play");
   const status = $<HTMLElement>(".real-status");
   const chassis = $<HTMLElement>(".mono-radio");
-  const seek = $<HTMLInputElement>(".radio-seek");
   const counter = $<HTMLElement>(".tape-counter");
+  const cassette = $<HTMLElement>(".clear-cassette");
   const fileInput = $<HTMLInputElement>(".radio-file");
-  const presets = [...root.querySelectorAll<HTMLButtonElement>(".station")];
   let station = 0;
   let sourceLabel = "";
   let objectUrl: string | null = null;
@@ -159,10 +159,6 @@ export function mountRadio(root: HTMLElement): () => void {
     moveSwitch(next);
   }
 
-  function markTrack() {
-    presets.forEach((button, i) => button.setAttribute("aria-pressed", String(!objectUrl && i === station)));
-  }
-
   function selectBand(next: Band) {
     if (next === band) return moveSwitch(next);
     const wasPlaying = !audio.paused;
@@ -172,14 +168,12 @@ export function mountRadio(root: HTMLElement): () => void {
       audio.src = tape.src;
       resumeAt = tape.time;
       sourceLabel = tape.label;
-      markTrack();
       if (tape.rolling && wasPlaying) start();
       else playback();
     } else {
       const { src, label, needle } = RADIO[next];
       audio.src = src;
       sourceLabel = label;
-      presets.forEach((button) => button.setAttribute("aria-pressed", "false"));
       chassis.style.setProperty("--needle", needle);
       // A radio has no PLAY step: flipping to a band turns it on.
       start();
@@ -197,7 +191,6 @@ export function mountRadio(root: HTMLElement): () => void {
     }
     audio.src = `/audio/${id}.mp3`;
     sourceLabel = `${name} · ${style} · ${bpm} bpm`;
-    markTrack();
     chassis.classList.remove("off-dial");
     if (keepPlaying) start();
     else playback();
@@ -264,28 +257,18 @@ export function mountRadio(root: HTMLElement): () => void {
   function position() {
     const time = audio.currentTime || 0;
     const onTape = band === "tape";
-    const known = onTape && Number.isFinite(audio.duration) && audio.duration > 0;
-    seek.disabled = !onTape || !Number.isFinite(audio.duration);
-    seek.value = String(known ? (time / audio.duration) * 100 : 0);
+    // The four songs share one side of the tape, so the tape winds from the
+    // left reel to the right across all of them (a loaded file gets the side
+    // to itself). Off tape, the cassette sits where it was left.
+    if (onTape) {
+      const within = Number.isFinite(audio.duration) && audio.duration > 0 ? time / audio.duration : 0;
+      cassette.style.setProperty("--wound", String(objectUrl ? within : (station + within) / STATIONS.length));
+    }
     // A live band has no elapsed time to count.
     counter.textContent = !onTape ? "--:--" : String(Math.floor(time / 60)).padStart(2, "0") + ":" + String(Math.floor(time % 60)).padStart(2, "0");
   }
 
-  function skip(seconds: number) {
-    if (band !== "tape" || !Number.isFinite(audio.duration)) return;
-    audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
-    position();
-  }
-
   on(play, "click", () => (audio.paused ? start() : audio.pause()));
-  // The four keys are the tape's tracks, so pressing one flips the switch back to TAPE.
-  presets.forEach((button, i) =>
-    on(button, "click", () => {
-      const keepPlaying = !audio.paused;
-      setBand("tape");
-      tune(i, keepPlaying);
-    }),
-  );
   for (const input of bandInputs) on(input, "change", () => selectBand(input.value as Band));
   // The thumb also slides: it follows the finger and the band changes on release.
   const thumb = $<HTMLElement>(".band-thumb");
@@ -357,11 +340,9 @@ export function mountRadio(root: HTMLElement): () => void {
     position();
   });
   on(audio, "emptied", position);
-  on(seek, "input", () => {
-    if (Number.isFinite(audio.duration)) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
-  });
-  on($(".real-rewind"), "click", () => skip(-5));
-  on($(".real-forward"), "click", () => skip(5));
+  // ◀◀ / ▶▶ step through the tape's songs (they're only enabled on TAPE).
+  on($(".real-rewind"), "click", () => tune(station - 1));
+  on($(".real-forward"), "click", () => tune(station + 1));
   on($(".real-load"), "click", () => fileInput.click());
   on(fileInput, "change", () => {
     const file = fileInput.files?.[0];
@@ -373,7 +354,6 @@ export function mountRadio(root: HTMLElement): () => void {
     objectUrl = URL.createObjectURL(file);
     audio.src = objectUrl;
     sourceLabel = file.name;
-    presets.forEach((button) => button.setAttribute("aria-pressed", "false"));
     chassis.classList.add("off-dial");
     playback();
   });
