@@ -1,4 +1,4 @@
-import { Bodoni_Moda, DM_Sans, Limelight, Monoton } from "next/font/google";
+import { Bodoni_Moda, DM_Sans, Limelight, Monoton, Permanent_Marker } from "next/font/google";
 import localFont from "next/font/local";
 
 // The design's two faces, self-hosted through next/font. beachmag.css reads
@@ -35,5 +35,14 @@ export const limelight = Limelight({
 export const yellowtail = localFont({
   src: "../../../public/fonts/Yellowtail-Regular.woff2",
   variable: "--font-vice-script",
+  preload: false,
+});
+
+// The marker hand on the radio cassette's masking-tape label ("Mixtape #1").
+// The radio sits below the fold, so it isn't preloaded.
+export const marker = Permanent_Marker({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-marker",
   preload: false,
 });

@@ -493,6 +493,40 @@ html.dark #beach-offline .vu-meter .meter-glass,
   background: repeating-conic-gradient(transparent 0 22deg, #9a978e70 22deg 36deg);
   mask-image: radial-gradient(circle closest-side, transparent 72%, #000 73% 91%, transparent 92%);
 }
+/* The deck's drive spindle, through each hub: a chrome shaft with six
+   splines and a bright pin at its tip. It turns with the hub it drives. */
+#beach-offline .cc-spindle {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #fdfefc 0 16%, #8f958f 21% 27%, #e6e9e4 31% 60%, #737a74 64% 70%, transparent 72%);
+  filter: drop-shadow(0 1px 1px #000a);
+}
+#beach-offline .cc-spindle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#d3d7d1 0 22deg, transparent 22deg 60deg);
+  mask-image: radial-gradient(circle closest-side, transparent 66%, #000 67% 100%);
+}
+/* A strip of white masking tape across the bottom, written on in marker. */
+#beach-offline .cc-masking {
+  left: 30%;
+  width: 40%;
+  top: 62%;
+  height: 10%;
+  rotate: -2deg;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#f6f2e6, #e8e1cc);
+  clip-path: polygon(0 4%, 2% 30%, 0 55%, 2.5% 80%, 0 100%, 100% 96%, 98% 72%, 100% 46%, 97.5% 22%, 100% 0);
+  color: #1e1e1c;
+  font-family: var(--font-marker), "Marker Felt", cursive;
+  font-size: 5.4cqi;
+  line-height: 1;
+  white-space: nowrap;
+}
 /* Printed on the shell: side A and the name over the tape pack, the red
    length and type labels at the ends, and an embossed line at top right. */
 #beach-offline .cc-side {
@@ -2744,39 +2778,57 @@ html.dark #coastal-art .map-wrap .map-night {
   object-position: top center;
 }
 
-/* Phones: the tuner display gets the whole first row; the VU meter (with the
-   tape counter) and the knobs share the second. */
+/* Phones: the tuner gets the whole first row. Under it, no white space: the
+   VU meter fills the left column down both rows; the TAPE / FM / AM switch
+   sits over treble and bass in the middle; on the right, the tape counter
+   sits over a bigger volume knob. The meter stack and knob bank step aside
+   (display: contents) so each part takes its own grid cell. */
 @media (max-width: 520px) {
   #beach-offline .radio-instruments {
-    /* A fixed meter column: an auto one grows when the tuner spans both. */
-    grid-template-columns: 70px minmax(0, 1fr);
-    row-gap: 10px;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "tuner tuner tuner tuner"
+      "vu mode mode timer"
+      "vu treble bass volume";
+    column-gap: 8px;
+    row-gap: 8px;
+    align-items: center;
   }
-  #beach-offline .radio-instruments .hardware-tuner {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-  #beach-offline .radio-instruments .meter-stack {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: center;
-  }
-  /* Above the knobs, level with the meter: the TAPE / FM / AM switch. */
+  #beach-offline .radio-instruments .hardware-tuner { grid-area: tuner; }
+  #beach-offline .radio-instruments .meter-stack,
   #beach-offline .radio-instruments .knob-bank {
-    align-self: center;
-    grid-template-rows: auto auto;
-    row-gap: 4px;
+    display: contents;
   }
-  #beach-offline .radio-instruments .knob-bank .band-switch {
-    margin: 0 auto;
+  #beach-offline .radio-instruments .vu-meter {
+    grid-area: vu;
+    align-self: stretch;
+    height: auto;
+    aspect-ratio: auto;
   }
-  #beach-offline .radio-instruments .knob-bank {
-    grid-column: 2;
-    grid-row: 2;
-    /* The three knobs spread across the row beside the meter. */
-    grid-template-columns: repeat(3, 1fr);
-    justify-content: stretch;
-    justify-items: center;
+  #beach-offline .radio-instruments .tape-counter {
+    grid-area: timer;
+    justify-self: center;
+  }
+  #beach-offline .radio-instruments .band-switch {
+    grid-area: mode;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+  #beach-offline .radio-instruments .tone-assembly:has([data-tone="treble"]) { grid-area: treble; }
+  #beach-offline .radio-instruments .tone-assembly:has([data-tone="bass"]) { grid-area: bass; }
+  #beach-offline .radio-instruments .volume-assembly:not(.tone-assembly) { grid-area: volume; }
+  #beach-offline .radio-instruments .tone-knob {
+    width: 38px;
+    height: 38px;
+  }
+  #beach-offline .radio-instruments .volume-knob {
+    width: 58px;
+    height: 58px;
+  }
+  #beach-offline .radio-instruments .volume-assembly > span {
+    font-size: 6px;
   }
   /* The carry handle and antenna stand up to 72px above the radio's box; on
      phones that landed on "A few things that don't fit on a résumé." */

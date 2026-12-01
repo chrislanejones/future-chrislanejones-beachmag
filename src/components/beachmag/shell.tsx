@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { bodoniModa, dmSans, limelight, monoton, yellowtail } from "./fonts";
+import { bodoniModa, dmSans, limelight, marker, monoton, yellowtail } from "./fonts";
 import { SiteFooter } from "./site-footer";
 import { SiteNav } from "./site-nav";
 import { ViceFavicon } from "./vice-favicon";
@@ -15,7 +15,7 @@ import "./vice.css";
 // inert. The header and footer sit outside <main> so they stay their own landmarks.
 export function BeachmagShell({ children }: { children: ReactNode }) {
   return (
-    <div data-beachmag className={`${bodoniModa.variable} ${dmSans.variable} ${monoton.variable} ${limelight.variable} ${yellowtail.variable}`}>
+    <div data-beachmag className={`${bodoniModa.variable} ${dmSans.variable} ${monoton.variable} ${limelight.variable} ${yellowtail.variable} ${marker.variable}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <ViceFilters />
       <ViceFavicon />
