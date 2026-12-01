@@ -12,7 +12,7 @@ import { beachWashAt, erosionAt } from "./beach-wash";
 import { SandMold,moldHeight } from "./sand-molds";
 import { makeShellGeometries, makeShellTexture, type ShellKind } from "./shell-geometry";
 import { FLAG_BOX, flagBoxSpot, LEDGE_GLSL, ledgeDistance, ledgeHeight, type Spot as LedgeSpot } from "./ledge";
-import { BEACH_COLUMNS, BEACH_ROWS, DIG_MS, FILL_MS, HALF_X, HALF_Z, MOAT_DEPTH, MOLD_MS, MOUND_HEIGHT, onBeach, pieceElevation, VIEW_HALF_X, VIEW_HALF_Z, type CastlePiece, type CastleTool } from "./sandcastle-model";
+import { BEACH_COLUMNS, BEACH_ROWS, DIG_MS, FILL_MS, HALF_X, HALF_Z, MOAT_DEPTH, MOLD_MS, MOUND_HEIGHT, onBeach, PIECE_HEIGHT, pieceElevation, VIEW_HALF_X, VIEW_HALF_Z, type CastlePiece, type CastleTool } from "./sandcastle-model";
 
 type Props = {
   pieces: CastlePiece[];
@@ -491,7 +491,7 @@ function Beach({ pieces, tool, cursor, dark, moving, washStartedAt, onPlace, onA
     <mesh geometry={terrain} position={[0, .012, 0]} receiveShadow>
       <shadowMaterial opacity={dark ? .22 : .16} transparent depthWrite={false} />
     </mesh>
-    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat").map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt}><SandPiece piece={piece} texture={texture} shells={shells} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
+    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat").map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={piece.kind} base={pieceElevation(pieces, piece)} height={PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} shells={shells} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
     {molds.map(mold=><BucketMold key={mold.piece.id} mold={mold} onDone={()=>setMolds(current=>current.filter(m=>m!==mold))}/>)}
     {digs.map(dig => <Shovel key={`${dig.x},${dig.z},${dig.start}`} dig={dig} height={Math.max(0,sandHeight(field, dig.x * SPACING, dig.z * SPACING))}
       onDone={() => setDigs(current => current.filter(d => d !== dig))} />)}
