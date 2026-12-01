@@ -249,8 +249,10 @@ body:not(.menu-open) #site-takeover .menu-close { visibility: hidden; }
 #beach-offline .station-dial::after {
   content: "";
   position: absolute;
-  inset: -2px -4px;
+  inset: -6px -4px;
   pointer-events: none;
+  /* Feathered top and bottom, so neither layer shows a box edge. */
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
 }
 #beach-offline .station-dial::before {
   mix-blend-mode: screen;
@@ -280,13 +282,20 @@ body:not(.menu-open) #site-takeover .menu-close { visibility: hidden; }
 
 /* The VU meter. By day the glare on its glass is soft enough to read the
    scale through; at night the face is lit amber from the bulb under the
-   pivot and darkens toward the top corners, with only a faint glint. */
+   pivot and falls dark toward the top, so the numbers along the arc sink
+   into it, with only a faint glint on the glass. */
 #beach-offline .vu-meter .meter-glass {
   background: linear-gradient(152deg, #fff6, transparent 26%, transparent 80%, #fff1);
 }
+/* Bigger scale numbers; the VU and OUTPUT LEVEL words sit lower (in the
+   markup) to leave the arc room. */
+#beach-offline .meter-graduations {
+  font-size: 10.5px;
+  font-weight: 700;
+}
 html.dark #beach-offline .vu-meter,
 #coastal-art[data-palette="dark"] #beach-offline .vu-meter {
-  background: radial-gradient(ellipse 100% 110% at 50% 108%, #ffe2a2, #f2bd66 38%, #c88d43 70%, #8d6030);
+  background: radial-gradient(ellipse 95% 105% at 50% 110%, #ffe2a2, #f0b860 30%, #a9733a 58%, #5a3c1c 82%, #2f200f);
   box-shadow: 0 1px 0 #3a3f36, inset 0 3px 7px #1a120866, inset 0 0 0 1px #f5c97a;
 }
 html.dark #beach-offline .vu-meter .meter-glass,
@@ -298,6 +307,19 @@ html.dark #beach-offline .vu-meter .meter-glass,
 @media (min-width: 761px) {
   #beach-offline .radio-instruments {
     grid-template-columns: 150px minmax(0, 1fr) auto;
+    --vu-height: calc(150px * 112 / 200);
+  }
+  /* The tuner window lines up with the VU meter beside it: same top, same
+     height, the dial centered inside. The tape counter hangs below the meter. */
+  #beach-offline .radio-instruments .meter-stack,
+  #beach-offline .radio-instruments .hardware-tuner {
+    align-self: start;
+  }
+  #beach-offline .radio-instruments .hardware-tuner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--vu-height);
   }
   #beach-offline .radio-instruments .frequency-scale {
     font-size: 10px;
@@ -313,18 +335,87 @@ html.dark #beach-offline .vu-meter .meter-glass,
    grows on the right as the side plays (--wound, 0 to 1, set by the radio).
    Every part is placed in percent of the shell and sized in cqi, so it scales
    with the door at every width. */
+/* The aerial: a telescoping chrome rod, thicker at its base and ringed at
+   each joint, on a hinge knuckle bolted to a small plate on the case. */
+#beach-offline .antenna {
+  border: 0;
+  clip-path: polygon(0 25%, 70% 10%, 100% 0, 100% 100%, 70% 90%, 0 75%);
+  background:
+    linear-gradient(90deg, transparent 33%, #59625e 33% 33.6%, #f6f7f3 33.6% 34.4%, transparent 34.4% 66%, #59625e 66% 66.6%, #f6f7f3 66.6% 67.4%, transparent 67.4% 86%, #4a524e 86% 87%, #e9ece6 87% 88%, transparent 88%),
+    linear-gradient(90deg, transparent 87%, #00000026 87%),
+    linear-gradient(#ffffff, #c9ceca 45%, #6c7671 70%, #a9b0ac);
+  height: 6px;
+}
+#beach-offline .antenna-mount {
+  bottom: calc(100% - 2px);
+  right: calc(5% - 15px);
+  width: 30px;
+  height: 7px;
+  border: 1px solid #343c37;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background:
+    radial-gradient(circle at 5px 55%, #1d2420 0 1.4px, #8c948f 1.8px 2.2px, transparent 2.6px),
+    radial-gradient(circle at calc(100% - 5px) 55%, #1d2420 0 1.4px, #8c948f 1.8px 2.2px, transparent 2.6px),
+    linear-gradient(90deg, #5d6661, #e3e6e0 35%, #a2aaa5 70%, #59625d);
+  box-shadow: 0 -1px 0 #ffffff40;
+}
+/* The knuckle the rod pivots in: a short chrome barrel with its pin. */
+#beach-offline .antenna-mount::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 13px;
+  height: 11px;
+  translate: -50% 0;
+  border: 1px solid #343c37;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, #1d2420 0 1.6px, #7d8681 2px 2.6px, transparent 3px),
+    linear-gradient(#f4f5f1, #b9bfbb 45%, #6f7873 75%, #a4aba7);
+  box-shadow: 0 1px 1px #0007;
+}
+/* The deck door: its plastic face covers the cassette, and you see the reels
+   and labels only through a smoked-glass window ringed in metal. The cassette
+   is clipped to the window, so the door's own face shows around it. */
+#beach-offline .cassette-bay {
+  position: relative;
+  width: 100%;
+  max-width: 230px;
+  margin: 4px auto;
+  --window: 8% 5% 21% 5%;
+}
+#beach-offline .cassette-bay .clear-cassette {
+  clip-path: inset(var(--window) round 7px);
+}
+#beach-offline .bay-glass {
+  position: absolute;
+  z-index: 2;
+  inset: var(--window);
+  border-radius: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, #ffffff2e 0 13%, transparent 13.5% 57%, #ffffff12 57.5% 65%, transparent 65.5%),
+    light-dark(#1b282040, #050b0878);
+  box-shadow:
+    inset 0 0 12px #000c,
+    inset 0 3px 5px #000b,
+    0 0 0 2px #c4c9c2,
+    0 0 0 3px #2a312c,
+    0 1px 0 3.5px #ffffff30,
+    0 -1px 0 3.5px #0000008c;
+}
 #beach-offline .clear-cassette {
   position: relative;
   container-type: inline-size;
   width: 100%;
-  max-width: 230px;
   aspect-ratio: 100 / 64;
-  margin: auto;
   border: 1px solid #8f9893;
   border-radius: 3% / 4.7%;
   background:
     linear-gradient(transparent 26%, #ffffff80 26% 26.6%, transparent 26.6% 33.4%, #ffffff70 33.4% 34%, transparent 34% 65.4%, #ffffff70 65.4% 66%, transparent 66%),
-    linear-gradient(#e7ebe9f0, #d3d9d6f0);
+    linear-gradient(#dfe4e2d0, #c7cecbd0);
   box-shadow: 0 3px 6px #000a, inset 0 0 0 1px #ffffffa0;
   overflow: hidden;
 }
@@ -549,7 +640,7 @@ html.dark #beach-offline .vu-meter .meter-glass,
   margin-top: 3px;
   color: #0f1a10;
   font-family: var(--bm-font-body);
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 800;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -557,7 +648,7 @@ html.dark #beach-offline .vu-meter .meter-glass,
 @media (max-width: 520px) {
   #beach-offline .hardware-transport button small {
     margin-top: 2px;
-    font-size: 7.5px;
+    font-size: 6.5px;
     letter-spacing: 0.02em;
   }
 }

@@ -406,4 +406,5 @@ render the upcoming list after mount. Since 6993ef1 (10-22-2026).
 - Worktrees to prune: `~/ai-repo/beachmag-vice` (vice-merge, merged) and `~/ai-repo/beachmag-next-security` (merged into main as b047444).
 - 3d-world: the brick-phone lounger branch `feat/lounger-brick-phone` in `~/ai-repo/3dworld-phone` is still uncommitted and unpushed.
 - Video (`~/ai-repo/gta-release`): the BC letters on the sandcastle flags are small; a 3x capture of the castle would fix it.
-- Radio: the track keys and tape slider are gone (11-30-2026 session), but the generated `beachmag.css` still carries their `.station-presets`, `.station` and `.radio-seek` rules, and `design/outputs` still draws them. Drop them from the design next time `pnpm design:css` runs.
+- **Done 12-01-2026:** the removed radio parts' rules (track keys, tape slider, the old cream cassette) were taken out of `beachmag.css` by hand; the radio renders pixel-identical without them.
+- **`pnpm design:css` is unsafe to run** (12-01-2026): `beachmag.css` and `interior.css` have drifted from `design/outputs`. A rebuild would drop live rules: the blog-post `.article-hero h1` size, the old /lets-meet rules, the `.see-all` links, `.ramble-author`, and the radio cleanup above. Port those into the design (or move them to `shell.css`) before the next rebuild. `design/outputs` still draws the old radio.

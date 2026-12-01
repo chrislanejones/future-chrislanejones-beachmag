@@ -67,7 +67,6 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .radio-face{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:center}
 #beach-offline .speaker{aspect-ratio:1;border:5px solid #334b49;border-radius:50%;background:radial-gradient(circle,#1d3232 0 22%,#70837a 23% 24%,#304b47 25% 37%,#203a37 38% 58%,#60756a 59% 61%,#253d3b 62%);position:relative;box-shadow:inset 2px 4px 10px #071a18,0 1px 0 #e8eee2}
 #beach-offline .speaker:after{content:'';position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(#071b1a 1px,transparent 1.6px) 0 0/4px 4px;opacity:.55}
-#beach-offline .cassette{background:#233c3c;border:4px solid #82968b;border-radius:5px;padding:9px 7px 11px;box-shadow:0 2px 0 #667b70}
 #beach-offline .tape-label{background:#e5dbc0;color:#253b39;font-size:10px;text-align:center;font-weight:700;padding:6px 2px;border-top:4px solid #bd543a;letter-spacing:.06em}
 #beach-offline .tape-window{display:flex;justify-content:space-around;align-items:center;gap:9px;background:#111f20;border:1px solid #8a9d91;border-radius:13px;padding:7px;margin-top:7px}
 #beach-offline .reel{width:25px;aspect-ratio:1;border:5px dashed #c7c5ae;border-radius:50%;background:#4d615a;flex-shrink:0}
@@ -101,7 +100,7 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .album-photo{margin:0 8px 20px;padding:8px 8px 19px;background:var(--paper);transform:rotate(-1deg);box-shadow:5px 7px 0 var(--line)}#beach-offline .album-photo img{display:block;width:100%;height:280px;object-fit:cover;background:var(--line)}#beach-offline .album-photo figcaption{font:italic 900 24px var(--font-bodoni-moda),Georgia,serif;margin-top:13px}
 #beach-offline .album-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px}#beach-offline .album-photo.changing{animation:postcard-in 400ms cubic-bezier(.2,1.2,.4,1) both}#beach-offline .album p{font-size:11px;line-height:1.5;margin:15px 0 0}
 @keyframes spool{to{transform:rotate(360deg)}}@keyframes thump{to{transform:scale(1.018)}}@keyframes paper-turn{0%{transform:rotate(-2deg)}45%{transform:perspective(700px) rotateY(-20deg) rotate(2deg) translateY(-8px)}100%{transform:rotate(-2deg)}}@keyframes postcard-in{from{opacity:.4;transform:translate(22px,10px) rotate(5deg)}to{opacity:1;transform:rotate(-1deg)}}@keyframes shore-open{from{clip-path:polygon(0 100%,15% 95%,30% 100%,50% 96%,70% 100%,90% 96%,100% 100%,100% 100%,0 100%);transform:translateY(18px)}to{clip-path:polygon(0 0,15% 0,30% 0,50% 0,70% 0,90% 0,100% 0,100% 100%,0 100%);transform:none}}
-@media(max-width:520px){#beach-offline{padding:23px 18px}#beach-offline .two{grid-template-columns:1fr;gap:35px}#beach-offline .radio-face{gap:7px;grid-template-columns:1fr 1.3fr 1fr}#beach-offline .boombox{padding:10px}#beach-offline .speaker{border-width:3px}#beach-offline .cassette{padding:6px 4px;border-width:2px}#beach-offline .reel{width:20px;border-width:4px}#beach-offline .tape-label{font-size:8px}#beach-offline .radio-controls button{padding:9px;font-size:10px}#beach-offline .radio-brand{font-size:9px}#beach-offline .tuner:after{font-size:8px;letter-spacing:1px}#beach-offline .photo-front img{height:190px}#beach-offline .album-photo img{height:210px}#beach-offline .album{padding:17px}#beach-offline .album-head h3{font-size:25px}}
+@media(max-width:520px){#beach-offline{padding:23px 18px}#beach-offline .two{grid-template-columns:1fr;gap:35px}#beach-offline .radio-face{gap:7px;grid-template-columns:1fr 1.3fr 1fr}#beach-offline .boombox{padding:10px}#beach-offline .speaker{border-width:3px}#beach-offline .reel{width:20px;border-width:4px}#beach-offline .tape-label{font-size:8px}#beach-offline .radio-controls button{padding:9px;font-size:10px}#beach-offline .radio-brand{font-size:9px}#beach-offline .tuner:after{font-size:8px;letter-spacing:1px}#beach-offline .photo-front img{height:190px}#beach-offline .album-photo img{height:210px}#beach-offline .album{padding:17px}#beach-offline .album-head h3{font-size:25px}}
 @media(prefers-reduced-motion:reduce){#beach-offline *,#beach-offline *:before,#beach-offline *:after{animation:none!important;transition:none!important}}
 
 
@@ -113,8 +112,6 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .is-playing .power-led{background:#ff5a30;box-shadow:0 0 7px #ff5a30}
 #beach-offline .hardware-tuner{padding:10px 16px;background:linear-gradient(#151e1b,#2b3831);border:3px ridge #87928b;color:#d7c999;box-shadow:inset 0 3px 6px #000b}
 #beach-offline .frequency-scale{font:10px monospace;word-spacing:10px;border-bottom:9px solid transparent;border-image:repeating-linear-gradient(90deg,#c8bf98 0 1px,transparent 1px 8px) 9}
-#beach-offline .seek-label{display:flex;align-items:center;gap:12px;font-size:7px;letter-spacing:1px;margin-top:5px}
-#beach-offline .radio-seek{flex:1;min-width:0;accent-color:#e16b41;height:20px;margin:0}
 #beach-offline .hardware-face{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-top:14px}
 #beach-offline .woofer-housing{position:relative;min-height:270px;border:6px ridge #67716a;background:#151b18;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 15px #000}
 #beach-offline .woofer-cone{position:absolute;inset:8%;border-radius:50%;background:repeating-radial-gradient(circle,#1b221e 0 4px,#3b423b 5px,#101714 7px,#252c25 9px);border:9px solid #101612;box-shadow:0 0 0 5px #444b42,inset 0 0 20px #000;display:grid;place-items:center}
@@ -131,13 +128,9 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .volume-knob:after,#beach-offline .tone-knob:after{content:"";position:absolute;top:3px;left:16px;width:3px;height:10px;background:#1a241b}
 #beach-offline .radio-volume{width:70px;height:17px;accent-color:#283c30;margin:0}
 #beach-offline .cassette-door{background:linear-gradient(125deg,#38433a,#121c15 55%,#435047);border:5px ridge #6c786d;padding:12px 10px 6px;border-radius:3px;box-shadow:inset 0 0 9px #000}
-#beach-offline .cassette-shell{background:linear-gradient(#cab778 0 30%,#9b482f 30% 42%,#c4b477 42%);border:3px solid #1e2921;padding:7px;border-radius:6px;text-align:center}
-#beach-offline .cassette-shell strong{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.5px;color:#263126}
-#beach-offline .cassette-window{display:flex;align-items:center;justify-content:space-between;background:#242e26;border:3px solid #82764e;border-radius:8px;padding:5px 8px;margin:10px 0 4px}
 #beach-offline .physical-reel{flex-shrink:0;width:29px;height:29px;border:5px dashed #c4c3ad;border-radius:50%;background:#313c33;box-shadow:0 0 0 2px #101b13;animation:radio-spool 3s linear infinite;animation-play-state:paused}
 #beach-offline .is-playing .physical-reel{animation-play-state:running}
-#beach-offline .tape-thread{height:14px;background:#80684b;flex:1;border-block:2px solid #b3a382;margin:0 6px}
-#beach-offline .cassette-shell small{font-size:6px}#beach-offline .deck-caption{display:block;text-align:center;font-size:6px;color:#b0bcae;margin-top:6px;letter-spacing:2px}
+#beach-offline .deck-caption{display:block;text-align:center;font-size:6px;color:#b0bcae;margin-top:6px;letter-spacing:2px}
 #beach-offline .hardware-transport{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:10px}
 #beach-offline .hardware-transport button{padding:7px 0 5px;min-width:0;border:1px solid #778174;border-bottom:5px solid #626d62;border-radius:2px;background:linear-gradient(100deg,#e1e4d8,#9aa595);box-shadow:0 2px 2px #0006;color:#17251b;cursor:pointer;min-height:48px}
 #beach-offline .hardware-transport button span{display:block;font-size:13px}#beach-offline .hardware-transport button small{font-size:7px;font-weight:bold}
@@ -146,7 +139,7 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .real-status{text-align:center;font:10px monospace;margin:28px 0 8px;overflow-wrap:anywhere}
 #beach-offline .radio-help{text-align:center;font:11px Georgia,serif;margin:0}
 @keyframes radio-spool{to{transform:rotate(360deg)}}
-@media(max-width:520px){#beach-offline .hardware-radio{padding:58px 0 20px}#beach-offline .mono-radio{padding:10px 8px;transform:rotate(-1deg)}#beach-offline .hardware-face{grid-template-columns:.8fr 1fr;gap:8px}#beach-offline .woofer-housing{min-height:230px;border-width:3px}#beach-offline .woofer-cone{inset:25% 3%;border-width:5px}#beach-offline .frequency-scale{font-size:8px;word-spacing:0}#beach-offline .hardware-tuner{padding:6px}#beach-offline .upper-deck{grid-template-columns:1fr 55px;gap:4px}#beach-offline .radio-volume{width:55px}#beach-offline .vu-meter>span{font-size:6px}#beach-offline .cassette-door{padding:6px 3px}#beach-offline .cassette-shell{padding:4px}#beach-offline .cassette-shell strong{font-size:6px}#beach-offline .physical-reel{width:20px;height:20px;border-width:4px}#beach-offline .cassette-window{padding:5px 4px}#beach-offline .hardware-bottom{font-size:5px;letter-spacing:0}}
+@media(max-width:520px){#beach-offline .hardware-radio{padding:58px 0 20px}#beach-offline .mono-radio{padding:10px 8px;transform:rotate(-1deg)}#beach-offline .hardware-face{grid-template-columns:.8fr 1fr;gap:8px}#beach-offline .woofer-housing{min-height:230px;border-width:3px}#beach-offline .woofer-cone{inset:25% 3%;border-width:5px}#beach-offline .frequency-scale{font-size:8px;word-spacing:0}#beach-offline .hardware-tuner{padding:6px}#beach-offline .upper-deck{grid-template-columns:1fr 55px;gap:4px}#beach-offline .radio-volume{width:55px}#beach-offline .vu-meter>span{font-size:6px}#beach-offline .cassette-door{padding:6px 3px}#beach-offline .physical-reel{width:20px;height:20px;border-width:4px}#beach-offline .hardware-bottom{font-size:5px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){#beach-offline .physical-reel{animation:none}#beach-offline .vu-needle{transition:none}}
 /* Machined grille, smoked door, and mechanical piano keys. */
 #beach-offline .woofer-housing{border:7px solid #303633;border-top-color:#788078;border-left-color:#59625b;border-bottom-color:#1a201c;border-radius:7px;background:#111713;box-shadow:0 1px 0 #eff1dd,inset 0 0 0 2px #080d09,inset 0 8px 18px #000}
@@ -161,15 +154,7 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .cassette-door{position:relative;padding:16px 12px 13px;background:linear-gradient(145deg,#3d4840,#101b14 65%,#2a352c);border:5px solid #262f28;border-top-color:#727e6e;border-left-color:#4f5c4d;border-radius:5px;box-shadow:0 1px 0 #f2f1d488,0 3px 3px #0008,inset 0 0 0 2px #040c06,inset 0 4px 12px #000}
 #beach-offline .cassette-door:after{content:"";position:absolute;inset:5px;border-radius:2px;pointer-events:none;background:linear-gradient(122deg,#c9dfd31a,transparent 26%,#d9e8d510 26.4%,transparent 27%,transparent 68%,#e7f6e10c 68.5%,transparent 83%);border:1px solid #9bada533;box-shadow:inset 1px 1px 1px #dbe9dd30}
 #beach-offline .cassette-door:before{content:"";position:absolute;bottom:3px;left:35%;width:30%;height:5px;background:repeating-linear-gradient(0deg,#697663 0 1px,#172318 1px 2px);border-radius:2px}
-#beach-offline .cassette-shell{position:relative;padding:8px 8px 5px;border:3px solid #20281e;border-radius:6px;background:linear-gradient(#c5ba8c 0 27%,#964e34 27% 31%,#393c2e 31% 33%,#c5ba8c 33% 80%,#3d4535 80%);box-shadow:0 4px 6px #000b,inset 0 1px #e5dfb7,inset 0 0 0 1px #6d7254}
-#beach-offline .cassette-shell:before,#beach-offline .cassette-shell:after{content:"";position:absolute;bottom:6px;width:4px;height:4px;border:1px solid #7f896d;border-radius:50%;background:#10190e}
-#beach-offline .cassette-shell:before{left:5px}#beach-offline .cassette-shell:after{right:5px}
-#beach-offline .cassette-window{position:relative;gap:3px;margin:10px 0 5px;padding:4px;border:2px solid #686b4e;background:linear-gradient(#141d13,#404635);border-radius:14px;box-shadow:inset 0 2px 5px #000,0 1px #ede2b455}
-#beach-offline .tape-spool{position:relative;display:grid;place-items:center;width:44px;aspect-ratio:1;flex-shrink:0;border-radius:50%;background:repeating-radial-gradient(circle,#291e15 0 1px,#483423 1px 2px);box-shadow:0 0 0 1px #111b0e,inset 0 0 5px #000}
-#beach-offline .tape-spool:last-child{background:repeating-radial-gradient(circle,#291e15 0 1px,#483423 1px 2px);border:5px solid #68725b}
 #beach-offline .physical-reel{width:24px;height:24px;border:0;background:radial-gradient(circle,#172313 0 18%,transparent 20% 38%,#b4b79a 40% 48%,transparent 50%),repeating-conic-gradient(#b4b79a 0 30deg,#263422 30deg 60deg);box-shadow:0 0 0 2px #92977b,inset 0 0 0 1px #d2d2b8}
-#beach-offline .tape-thread{height:14px;min-width:8px;margin:0;background:repeating-linear-gradient(90deg,#d0c69b 0 1px,transparent 1px 5px),#534933;border:1px solid #929473;box-shadow:inset 0 2px 3px #0008}
-#beach-offline .cassette-head{display:block;width:53%;height:9px;margin:3px auto 0;background:linear-gradient(90deg,#101a10 0 14%,#7b8167 15% 20%,#1c2918 21% 79%,#7b8167 80% 85%,#101a10 86%);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%)}
 #beach-offline .upper-deck{grid-template-columns:1fr 82px;min-height:83px}
 #beach-offline .knob-scale{padding:7px;border-radius:50%;background:repeating-conic-gradient(from -135deg,#3a4533 0deg 2deg,transparent 2deg 27deg);position:relative}
 #beach-offline .volume-knob,#beach-offline .tone-knob{position:relative;display:block;width:52px;height:52px;touch-action:none;cursor:grab;transform:none;border:2px solid #202a20;background:repeating-conic-gradient(#171f17 0deg 3deg,#6e7866 3deg 5deg,#283324 5deg 7deg);box-shadow:2px 4px 5px #0009,0 0 0 1px #e2e4ce;user-select:none}
@@ -186,19 +171,9 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .hardware-transport .real-play{background:linear-gradient(90deg,#7e8d6c,#bdc9a3 15%,#a4b58a 85%,#70835c)}
 #beach-offline .hardware-transport button:hover{filter:brightness(1.08);background:linear-gradient(90deg,#a6af97,#dde0cb 12%,#c6cdb5 85%,#939f87)}
 #beach-offline .hardware-transport button:active,#beach-offline .hardware-transport .real-play[aria-pressed=true]{transform:translateY(4px);border-bottom-width:6px;box-shadow:0 0 0 #323e2e,inset 0 2px 4px #0005;background:linear-gradient(90deg,#7b8969,#b6c29c 15%,#a1b188 85%,#758460)}
-@media(max-width:520px){#beach-offline .upper-deck{grid-template-columns:1fr 65px;gap:5px}#beach-offline .volume-knob,#beach-offline .tone-knob{width:44px;height:44px}#beach-offline .knob-scale{padding:5px}#beach-offline .cassette-door{padding:10px 5px 12px}#beach-offline .cassette-shell{padding:5px 3px}#beach-offline .tape-spool{width:30px}#beach-offline .tape-spool:last-child{border-width:3px}#beach-offline .physical-reel{width:18px;height:18px}#beach-offline .cassette-window{padding:4px 2px;gap:2px}#beach-offline .hardware-transport{gap:2px;padding:4px 2px 7px}#beach-offline .hardware-transport button span{font-size:10px}#beach-offline .hardware-transport button small{font-size:5px;letter-spacing:0}#beach-offline .speaker-label{left:12%;right:12%;font-size:5px}#beach-offline .woofer-housing{border-width:5px}}
+@media(max-width:520px){#beach-offline .upper-deck{grid-template-columns:1fr 65px;gap:5px}#beach-offline .volume-knob,#beach-offline .tone-knob{width:44px;height:44px}#beach-offline .knob-scale{padding:5px}#beach-offline .cassette-door{padding:10px 5px 12px}#beach-offline .physical-reel{width:18px;height:18px}#beach-offline .hardware-transport{gap:2px;padding:4px 2px 7px}#beach-offline .hardware-transport button span{font-size:10px}#beach-offline .hardware-transport button small{font-size:5px;letter-spacing:0}#beach-offline .speaker-label{left:12%;right:12%;font-size:5px}#beach-offline .woofer-housing{border-width:5px}}
 
-/* Compact cassette silhouette; all internal parts scale with the shell. */
-#beach-offline .cassette-shell{width:100%;max-width:260px;aspect-ratio:100 / 63;height:auto;min-height:0;padding:0;margin:auto;overflow:hidden}
-#beach-offline .cassette-shell strong{position:absolute;left:8%;right:8%;top:10%;font-size:clamp(6px,1.1vw,9px);line-height:1}
-#beach-offline .cassette-window{position:absolute;left:8%;right:8%;top:35%;height:34%;margin:0;padding:3px 5px;gap:5%;border-radius:999px}
-#beach-offline .tape-spool{width:auto;height:100%;aspect-ratio:1;flex:none}
-#beach-offline .tape-spool:last-child{border-width:3px}
 #beach-offline .physical-reel{width:52%;height:auto;aspect-ratio:1;flex:none}
-#beach-offline .tape-thread{height:38%;flex:1;min-width:0}
-#beach-offline .cassette-shell small{position:absolute;left:0;right:0;top:73%;font-size:clamp(5px,.8vw,7px);line-height:1}
-#beach-offline .cassette-head{position:absolute;bottom:0;left:23.5%;width:53%;height:13%;margin:0}
-#beach-offline .cassette-shell:before,#beach-offline .cassette-shell:after{bottom:9%}
 #beach-offline .deck-caption{margin-top:9px}
 /* Printed analog scale behind a slightly convex glass cover. */
 #beach-offline .vu-meter{height:auto;aspect-ratio:200 / 112;min-width:0;width:100%;border:4px solid #29312a;border-top-color:#72796b;border-left-color:#555e50;border-radius:5px;background:radial-gradient(ellipse at 50% 80%,#eee1ad,#d4c18a 75%,#a89565);box-shadow:0 1px 0 #f0efd4,inset 0 3px 7px #322d2466,inset 0 0 0 1px #ece1af}
@@ -208,16 +183,11 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .meter-subtitle{font:5px Arial,sans-serif;fill:#62583e;letter-spacing:1.2px}
 #beach-offline .meter-pointer{transform-box:view-box;transform-origin:100px 108px;transform:rotate(var(--vu,-40deg));transition:transform 110ms cubic-bezier(.2,.7,.4,1);filter:drop-shadow(1px 1px 1px #40332455)}
 #beach-offline .vu-meter .meter-glass{position:absolute;inset:0;display:block;margin:0;padding:0;border:0;border-radius:2px;pointer-events:none;background:linear-gradient(152deg,#fff8,transparent 29%,#fff2 29.5%,transparent 43%,transparent 76%,#fff2);box-shadow:inset 0 0 5px #0005,inset 0 1px 0 #fff8}
-@media(max-width:520px){#beach-offline .upper-deck{grid-template-columns:minmax(0,1fr) 58px;gap:4px}#beach-offline .vu-meter{border-width:3px}#beach-offline .cassette-window{padding:2px 3px;border-width:1px}#beach-offline .tape-spool:last-child{border-width:2px}#beach-offline .cassette-shell{border-width:2px}}
+@media(max-width:520px){#beach-offline .upper-deck{grid-template-columns:minmax(0,1fr) 58px;gap:4px}#beach-offline .vu-meter{border-width:3px}}
 @media(prefers-reduced-motion:reduce){#beach-offline .meter-pointer{transition:none}}
 #beach-offline .station-dial{position:relative}
 #beach-offline .dial-needle{position:absolute;top:-2px;height:22px;width:2px;left:calc(var(--needle,12.5%) - 1px);background:#e5583a;box-shadow:0 0 6px #e5583acc;transition:left .45s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 #beach-offline .mono-radio.off-dial .dial-needle{opacity:.25}
-#beach-offline .station-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:4px}
-#beach-offline .station{min-height:26px;padding:2px 1px;border:1px solid #4b5a4f;background:#1b2622;color:#bfb488;font:7px/1.15 monospace;letter-spacing:.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;overflow:hidden;white-space:nowrap}
-#beach-offline .station b{font-size:8px;font-weight:700}
-#beach-offline .station[aria-pressed="true"]{color:#ffb27a;border-color:#e5583a;background:#2a1f19;text-shadow:0 0 5px #ff7a4588}
-#beach-offline .station:hover{color:#efe3b5}
 #beach-offline .knob-bank{display:flex;align-items:flex-end;gap:6px}
 #beach-offline .knob-bank .tone-knob{width:38px;height:38px}
 #beach-offline .tone-assembly .knob-scale{padding:5px}
@@ -247,7 +217,6 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 #beach-offline .woofer-cone{width:84cqmin}
 #beach-offline .speaker-label{left:50%;right:auto;bottom:8px;transform:translateX(-50%);padding:4px 10px;white-space:nowrap;font:900 10px/1 Arial,sans-serif;letter-spacing:1.5px;color:#d3d7d0;text-shadow:0 -1px 0 #0009,0 1px 0 #ffffff2e}
 #beach-offline .speaker-label i{font:400 11px Georgia,serif;letter-spacing:-.5px;color:#eef0ea}
-#beach-offline .cassette-shell{max-width:190px}
 #beach-offline .deck-caption{margin-top:5px}
 #beach-offline .hardware-transport{padding:4px 4px 6px;margin-top:6px}
 #beach-offline .hardware-transport button{height:38px;min-height:38px;padding:4px 0 3px;border-bottom-width:4px}
@@ -257,21 +226,15 @@ body.menu-open #page-content{transform:translate(-18px,15px) rotate(-4deg) scale
 /* Antenna swivels from a mount on the case, so the rod reads as attached. */
 #beach-offline .antenna:before{content:"";position:absolute;left:-4px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8e9892 60%,#4c5550)}
 #beach-offline .antenna-mount{position:absolute;bottom:calc(100% - 3px);right:calc(5% - 8px);width:16px;height:12px;border:2px solid #29312c;border-bottom:0;border-radius:8px 8px 2px 2px;background:radial-gradient(circle at 50% 45%,#1b221e 0 2px,transparent 2.5px),linear-gradient(90deg,#59625d,#d4d8d1 40%,#8d968f 75%,#4d5651);z-index:-1}
-/* Door window shows only the reel band of the cassette: no label, no head opening. */
-#beach-offline .cassette-shell{max-width:200px;aspect-ratio:100 / 56;background:linear-gradient(#cfc497,#c5ba8c 24%,#964e34 24% 28%,#393c2e 28% 30%,#c5ba8c 30% 75%,#b3a87b)}
-#beach-offline .cassette-shell strong,#beach-offline .cassette-shell small,#beach-offline .cassette-head,#beach-offline .cassette-shell:before,#beach-offline .cassette-shell:after{display:none}
-#beach-offline .cassette-window{top:46%;height:41%}
 #beach-offline .mono-radio{max-width:620px}
 #beach-offline .radio-instruments{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:10px;align-items:center}
 #beach-offline .radio-instruments .hardware-tuner{padding:8px}
 #beach-offline .radio-instruments .frequency-scale{font-size:8px;word-spacing:0;white-space:nowrap}
-#beach-offline .radio-instruments .seek-label{font-size:6px;gap:5px;margin-top:4px}
-#beach-offline .radio-instruments .radio-seek{height:12px}
 #beach-offline .hardware-face{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;margin-top:10px}
 #beach-offline .woofer-housing{min-height:0}
 #beach-offline .cassette-door{padding:7px 8px 9px}
-@media(max-width:760px){#beach-offline .radio-instruments{grid-template-columns:76px minmax(0,1fr) auto;gap:8px}#beach-offline .radio-instruments .hardware-tuner{padding:6px}#beach-offline .station{font-size:6px;letter-spacing:0}#beach-offline .station b{font-size:7px}#beach-offline .knob-bank{column-gap:3px}}
-@media(max-width:520px){#beach-offline .radio-instruments{grid-template-columns:65px minmax(0,1fr);gap:5px}#beach-offline .radio-instruments .knob-bank{grid-column:1/-1;justify-content:center;gap:14px}#beach-offline .station{font-size:6px;letter-spacing:0}#beach-offline .station b{font-size:7px}#beach-offline .knob-bank .tone-knob{width:32px;height:32px}#beach-offline .radio-instruments .frequency-scale{font-size:5px}#beach-offline .radio-instruments .hardware-tuner{padding:4px}#beach-offline .radio-instruments .seek-label{font-size:0;gap:0}#beach-offline .radio-instruments .volume-knob{width:36px;height:36px;min-height:0}#beach-offline .radio-instruments .volume-assembly>span{font-size:5px}#beach-offline .hardware-face{gap:7px}#beach-offline .hardware-transport button{height:40px;min-height:40px}#beach-offline .deck-caption{font-size:5px;letter-spacing:1px}}
+@media(max-width:760px){#beach-offline .radio-instruments{grid-template-columns:76px minmax(0,1fr) auto;gap:8px}#beach-offline .radio-instruments .hardware-tuner{padding:6px}#beach-offline .knob-bank{column-gap:3px}}
+@media(max-width:520px){#beach-offline .radio-instruments{grid-template-columns:65px minmax(0,1fr);gap:5px}#beach-offline .radio-instruments .knob-bank{grid-column:1/-1;justify-content:center;gap:14px}#beach-offline .knob-bank .tone-knob{width:32px;height:32px}#beach-offline .radio-instruments .frequency-scale{font-size:5px}#beach-offline .radio-instruments .hardware-tuner{padding:4px}#beach-offline .radio-instruments .volume-knob{width:36px;height:36px;min-height:0}#beach-offline .radio-instruments .volume-assembly>span{font-size:5px}#beach-offline .hardware-face{gap:7px}#beach-offline .hardware-transport button{height:40px;min-height:40px}#beach-offline .deck-caption{font-size:5px;letter-spacing:1px}}
 
 
 #beach-offline .two{align-items:stretch;gap:32px;margin-top:42px;padding-bottom:26px}
