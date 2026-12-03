@@ -6,7 +6,7 @@
 
 Status: pushed to `main`, which deploys chrislanejones.com.
 
-- **bckgrnd-msc** takes the web crawler's spot: a stem machine with twenty tracks and eight stems each, running live at [bckgrnd-msc.netlify.app](https://bckgrnd-msc.netlify.app/), with GitHub and Codeberg links. Its card shows the main screen (library, eight stem faders, master knobs) as a 26 KB WebP. The crawler's old page, `/projects/web-crawler-golang`, now redirects to /projects.
+- **bckgrnd-msc** takes the web crawler's spot: a stem machine with twenty tracks and eight stems each, running live at [bckgrnd-msc.netlify.app](https://bckgrnd-msc.netlify.app/), with GitHub and Codeberg links. Its card shows the main screen (library, eight stem faders, master knobs) as a 26 KB WebP. The crawler's old page, `/projects/web-crawler-golang`, now redirects to /projects. The live entry was swapped in production Convex (the same row, so its place in the list stayed put).
 - The tilted polaroid at the top of /projects and the other main pages no longer has its top-right corner cut off on desktop. It leans 4° and was swinging about 11px past the page edge.
 
 Validation: TypeScript, ESLint and all 152 tests passed. The polaroid was measured at 1024, 1280, 1440 and 1920px; its corner now clears the page edge at every width.
