@@ -60,6 +60,16 @@ export function projectPresentation(project: ProjectMedia) {
       href: "https://getalembic.com/",
     };
   }
+  if (project.title.trim().toLowerCase().startsWith("bckgrnd-msc")) {
+    return {
+      title: project.title,
+      description: project.description,
+      image: project.image || "/projects/bckgrnd-msc.webp",
+      imageFit: "contain" as const,
+      imageAspectRatio: project.image ? undefined : 1200 / 750,
+      href: "https://bckgrnd-msc.netlify.app/",
+    };
+  }
   return {
     title: project.title,
     description: project.description,

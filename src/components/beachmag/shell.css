@@ -522,10 +522,15 @@ html.dark #beach-offline .vu-meter .meter-glass,
   background: linear-gradient(#f6f2e6, #e8e1cc);
   clip-path: polygon(0 4%, 2% 30%, 0 55%, 2.5% 80%, 0 100%, 100% 96%, 98% 72%, 100% 46%, 97.5% 22%, 100% 0);
   color: #1e1e1c;
-  font-family: var(--font-marker), "Marker Felt", cursive;
+  font-family: "Marker Felt", cursive;
   font-size: 5.4cqi;
   line-height: 1;
   white-space: nowrap;
+}
+/* The marker font (29 KB) downloads only once the radio is near the screen:
+   the radio adds .is-near, and a font isn't fetched until text uses it. */
+#beach-offline .mono-radio.is-near .cc-masking {
+  font-family: var(--font-marker), "Marker Felt", cursive;
 }
 /* Printed on the shell: side A and the name over the tape pack, the red
    length and type labels at the ends, and an embossed line at top right. */
@@ -1207,6 +1212,14 @@ html.dark .interior {
 @media (max-width: 640px) {
   .interior .polaroid-scene {
     aspect-ratio: 1.6;
+  }
+}
+/* The hero polaroid leans 4°, so its top-right corner and the 5px shadow swing
+   about 22px past its box. The page clips overflow at the column edge, so leave
+   that much room on the right or the corner is shaved off. */
+@media (min-width: 641px) {
+  .interior .page-hero .page-polaroid {
+    margin-right: 24px;
   }
 }
 .interior .story-row img { height: auto; aspect-ratio: auto; object-fit: contain; }

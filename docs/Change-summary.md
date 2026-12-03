@@ -2,9 +2,18 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
-## 2026-12-01 — The radio's panel lamps, PREV / NEXT, and a clear cassette
+## 2026-12-03 — bckgrnd-msc replaces the Go web crawler on /projects
 
-Status: pushed to `main`, which deploys chrislanejones.com. Work from 11-30-2026 to 12-01-2026.
+Status: pushed to `main`, which deploys chrislanejones.com.
+
+- **bckgrnd-msc** takes the web crawler's spot: a stem machine with twenty tracks and eight stems each, running live at [bckgrnd-msc.netlify.app](https://bckgrnd-msc.netlify.app/), with GitHub and Codeberg links. Its card shows the main screen (library, eight stem faders, master knobs) as a 26 KB WebP. The crawler's old page, `/projects/web-crawler-golang`, now redirects to /projects.
+- The tilted polaroid at the top of /projects and the other main pages no longer has its top-right corner cut off on desktop. It leans 4° and was swinging about 11px past the page edge.
+
+Validation: TypeScript, ESLint and all 152 tests passed. The polaroid was measured at 1024, 1280, 1440 and 1920px; its corner now clears the page edge at every width.
+
+## 2026-12-01 — The radio's panel lamps, PREV / NEXT, a clear cassette, and a castle that falls over
+
+Status: pushed to `main`, which deploys chrislanejones.com. Work from 11-30-2026 to 12-02-2026.
 
 - **Panel lamps.** One bulb at the 88 end lights the tuner dial, and the print fades out toward 108, so MHz and kHz sit in the dark at night. The station needle is a brighter, lit pointer. The VU meter glows amber from a bulb by its pivot and goes dark toward the top.
 - **A bigger VU meter.** It's 150px wide on desktop, with bigger scale numbers, and the tuner window now lines up with it.
@@ -12,9 +21,12 @@ Status: pushed to `main`, which deploys chrislanejones.com. Work from 11-30-2026
 - **A clear cassette.** The tape is a clear shell with our own "coastal" label, behind the deck door's smoked-glass window and its metal ring. The tape pack winds from the left reel to the right across the four songs.
 - The TAPE / FM / AM switch's thumb sits snug at the ends of its slot.
 - The aerial has a chrome base plate, a hinge knuckle and rings at each telescope joint.
+- **The deck.** A chrome drive spindle turns in each hub, and a strip of masking tape across the bottom of the cassette says "Mixtape #1" in marker. That marker font only loads once the radio is near the screen.
+- **The radio on phones.** The VU meter fills the left column, the TAPE / FM / AM switch sits over treble and bass, and the tape counter sits over a bigger volume knob, so there's no dead space under the dial.
+- **Clear beach.** The wave undercuts the castle: it leans away from the sea, clumps break off the top and tumble into the surf, darken as they soak, and melt into the wash before the water pulls back. Flags and shells go down with their sand.
 - The CSS for the removed parts was cut from `beachmag.css` by hand. That sheet is generated, so `pnpm design:css` isn't safe to run until the design catches up ([parking lot](../PARKING_LOT.md)).
 
-Validation: TypeScript and ESLint passed before each push, and all 152 tests pass. Screenshots checked in light and After dark at 1280px and 390px; the radio rendered pixel-identical before and after the CSS prune.
+Validation: TypeScript and ESLint passed before each push, and all 152 tests pass. Screenshots checked in light and After dark at 1280px and 390px; the radio rendered pixel-identical before and after the CSS prune. The castle collapse was checked frame by frame in slow motion. Lighthouse on the live home page: phone 82–83, desktop 99, layout shift 0 (the same range as 10-14-2026).
 
 ## 2026-11-18 — The Beach City edition, and stills for every page banner
 

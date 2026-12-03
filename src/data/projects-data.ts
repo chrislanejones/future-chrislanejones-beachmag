@@ -90,15 +90,19 @@ export const projects: Project[] = [
   },
   {
     "id": "kx78ppb2mjg5cgebw6zbx3d9xs7yb3hj",
-    "title": "Web Crawler (Golang)",
-    "description": "A performant web crawler built with Go, featuring concurrent scraping, rate limiting, and structured data extraction for SEO analysis and content auditing.",
+    "title": "bckgrnd-msc",
+    "description": "A stem machine in the browser. Twenty tracks, eight stems each. Cut any stem and the rest keeps playing, so you build the track yourself while it runs. The sound is Rust compiled to WebAssembly, the music is written in PHP, and React only draws the meters.",
     "features": [
-      "Built in Go (Golang) for high concurrency and efficient network operations.",
-      "Integrates PDF and DOCX parsing through external libraries (pdfcpu and gooxml)",
-      "Features bot protection detection for systems like Cloudflare, Incapsula, and Sucuri"
+      "Twenty tracks across EDM, hip-hop, lofi and breaks, from 76 to 174 bpm",
+      "Rust/WASM sound engine in an AudioWorklet, so every hit lands on the step",
+      "Pattern editor for the drums, bass and lead, one bar at a time while it plays",
+      "Two decks, scenes, a jog wheel and pads for mixing into the next track",
+      "Saved projects with undo, recovery and WAV export, plus a Linux desktop build"
     ],
-    "image": "/projects/Web-Crawler-Golang-App.webp",
-    "githubUrl": "https://github.com/chrislanejones",
+    "image": "/projects/bckgrnd-msc.webp",
+    "githubUrl": "https://github.com/chrislanejones/bckgrnd-msc",
+    "codebergUrl": "https://codeberg.org/chrislanejones/bckgrnd-msc",
+    "customUrl": "https://bckgrnd-msc.netlify.app/",
     "featured": false,
     "category": "app",
     "order": 3

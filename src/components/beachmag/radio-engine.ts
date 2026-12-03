@@ -106,6 +106,14 @@ export function mountRadio(root: HTMLElement): () => void {
     if (onScreen) meter();
   });
   watch.observe(chassis);
+  // Some parts (the cassette's marker-pen label) are only styled once the
+  // radio is within a few screens, so their font isn't part of the first load.
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    chassis.classList.add("is-near");
+    near.disconnect();
+  }, { rootMargin: "800px 0px" });
+  near.observe(chassis);
   function meter() {
     cancelAnimationFrame(meterFrame);
     if (audio.paused) {
@@ -364,6 +372,7 @@ export function mountRadio(root: HTMLElement): () => void {
   return () => {
     abort.abort();
     watch.disconnect();
+    near.disconnect();
     cancelAnimationFrame(meterFrame);
     audio.pause();
     if (objectUrl) URL.revokeObjectURL(objectUrl);

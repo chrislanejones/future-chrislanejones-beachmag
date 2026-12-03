@@ -197,6 +197,12 @@ const nextConfig = {
         destination: "/projects",
         permanent: true,
       },
+      // The Go web crawler left /projects on 12-03-2026 (bckgrnd-msc took its spot).
+      {
+        source: "/projects/web-crawler-golang",
+        destination: "/projects",
+        permanent: true,
+      },
     ];
   },
   images: {
