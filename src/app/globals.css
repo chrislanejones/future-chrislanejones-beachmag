@@ -132,6 +132,8 @@
   --bm-accent: #a6321c;       /* rust orange (light) */
   --bm-accent-dark: #ffab80;  /* peach (dark) */
   --bm-accent-deep: #a33620;  /* the footer's top rule */
+  --bm-stamp: #b8141d;         /* a canceled event's rubber stamp (light) */
+  --bm-stamp-dark: #ff6b66;    /* the same stamp after dark */
   --bm-focus: var(--bm-ink);
   --bm-silver-hi: #e0e1d8;     /* the radio's brushed silver, light edge */
   --bm-silver: #cfd2cb;        /* the radio's silver body */

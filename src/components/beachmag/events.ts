@@ -21,8 +21,19 @@ export type HomeEvent = {
   url?: string;
   /** Not announced yet: shown in its own color, with no details. */
   secret?: boolean;
+  /** Called off: a red rubber stamp over its photo, and struck through in the lists. */
+  canceled?: boolean;
+  /** A photo from public/, shown when the admin has no photos for this event. */
+  photo?: { src: string; alt: string; caption?: string };
   /** Short labels shown on the event page, like the part of Jacksonville it's in ("Bayard"). */
   tags?: string[];
+};
+
+// The outside of DOS Coffee & Wine, for every St. Augustine cowork morning there.
+const DOS_COFFEE_PHOTO = {
+  src: "/events/dos-coffee-st-augustine.jpg",
+  alt: "DOS Coffee & Wine in St. Augustine, with palm trees and its roadside sign",
+  caption: "Dos Coffee & Wine · St. Augustine",
 };
 
 export const HOME_EVENTS: HomeEvent[] = [
@@ -125,6 +136,7 @@ export const HOME_EVENTS: HomeEvent[] = [
   },
   {
     slug: "st-augustine-cowork-coffee-2026-10-29",
+    photo: DOS_COFFEE_PHOTO,
     start: "2026-10-29T09:00",
     name: "Saint Augustine Cowork and Coffee",
     place: "Dos Coffee & Wine · St. Augustine · 9 AM · I'm hosting",
@@ -135,6 +147,7 @@ export const HOME_EVENTS: HomeEvent[] = [
   },
   {
     slug: "st-augustine-cowork-coffee-2026-11-05",
+    photo: DOS_COFFEE_PHOTO,
     start: "2026-11-05T09:00",
     end: "2026-11-05T12:00",
     name: "Saint Augustine Cowork and Coffee [DOS Coffee]",
@@ -147,6 +160,7 @@ export const HOME_EVENTS: HomeEvent[] = [
   },
   {
     slug: "st-augustine-cowork-coffee-2026-11-12",
+    photo: DOS_COFFEE_PHOTO,
     start: "2026-11-12T09:00",
     end: "2026-11-12T12:00",
     name: "Saint Augustine Cowork and Coffee [DOS Coffee]",
@@ -159,6 +173,8 @@ export const HOME_EVENTS: HomeEvent[] = [
   },
   {
     slug: "st-augustine-cowork-coffee-2026-12-03",
+    canceled: true,
+    photo: DOS_COFFEE_PHOTO,
     start: "2026-12-03T09:00",
     end: "2026-12-03T12:00",
     name: "Saint Augustine Cowork and Coffee [DOS Coffee]",

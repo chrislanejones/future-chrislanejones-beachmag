@@ -3109,6 +3109,23 @@ html.dark #coastal-art .map-wrap .map-night {
 #coastal-art .event-schedule > div { display: grid; grid-template-columns: 130px 1fr; border-bottom: 1px solid var(--line); padding: 10px 0; gap: 16px; }
 #coastal-art .event-schedule dt { font-weight: 700; }
 #coastal-art .event-back { display: inline-block; margin-top: 40px; font-size: 13px; }
+
+/* A canceled event: a red rubber stamp slapped on crooked across its photo.
+   The heavy rule and the worn patches (a noise mask) make it read as rubber. */
+#coastal-art .canceled-stamp { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+#coastal-art .canceled-stamp span {
+  --stamp: light-dark(var(--bm-stamp), var(--bm-stamp-dark));
+  display: block; padding: .14em .5em .1em; color: var(--stamp);
+  border: .075em solid var(--stamp); border-radius: .08em;
+  box-shadow: inset 0 0 0 .05em transparent, inset 0 0 0 .085em var(--stamp);
+  font-family: var(--bm-font-body); font-weight: 900; font-size: clamp(28px, 4.2vw, 54px); line-height: 1; letter-spacing: .12em; text-transform: uppercase;
+  transform: rotate(-13deg); opacity: .9;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* In the lists: the name struck through, with a small stamp above it. */
+#coastal-art .event .event-canceled { display: inline-block; margin-bottom: 4px; padding: 1px 6px; border: 1.5px solid currentColor; color: light-dark(var(--bm-stamp), var(--bm-stamp-dark)); font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-3deg); }
+#coastal-art .event.is-canceled strong a { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 @media (max-width: 760px) {
   #coastal-art .event-ticket { grid-template-columns: 85px 1fr; }
   #coastal-art .event-ticket-stamp { grid-row: 1 / 3; }

@@ -2,6 +2,16 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-03 — A canceled stamp for events, and DOS Coffee's photo on every cowork morning
+
+Status: pushed to `main`, which deploys chrislanejones.com.
+
+- The 12-03 Saint Augustine Cowork and Coffee is off. Its photo gets a crooked red rubber stamp that says CANCELED, the homepage and /events lists strike its name through with a small red tag, and search engines see it as canceled. Any event can be called off the same way with `canceled: true` in `events.ts`.
+- All four DOS Coffee cowork mornings (10-29, 11-05, 11-12, 12-03) show the outside of DOS Coffee & Wine. A photo added in the admin still wins over it.
+- The event pages' top row now reads "← ALL EVENTS / NORTHEAST FLORIDA". "FIELD NOTES" was a label that looked like a link and went nowhere.
+
+Validation: TypeScript, ESLint and all 152 tests passed. The stamp was checked on the photo in light and After dark at 1280px and 390px, and all four cowork pages show the photo.
+
 ## 2026-12-03 — bckgrnd-msc replaces the Go web crawler on /projects
 
 Status: pushed to `main`, which deploys chrislanejones.com.

@@ -34,9 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event) return {};
   const url = `${SITE_URL}${eventHref(event)}`;
   const description = metaDescription(event.description);
-  // The event's first gallery photo is its social card.
+  // The event's first gallery photo (or its own photo) is its social card.
   const photo = (await eventPhotos(event.slug))[0];
-  const images = [{ url: photo?.url ?? DEFAULT_OG_IMAGE, alt: photo?.alt ?? eventTitle(event) }];
+  const images = [{ url: photo?.url ?? event.photo?.src ?? DEFAULT_OG_IMAGE, alt: photo?.alt ?? event.photo?.alt ?? eventTitle(event) }];
   return {
     title: eventTitle(event),
     description,
@@ -73,10 +73,10 @@ export default async function EventPage({ params }: Props) {
     "@context": "https://schema.org", "@type": "Event",
     name: eventTitle(event), description: event.description,
     startDate: easternIso(event.start), endDate: event.end ? easternIso(event.end) : undefined,
-    eventStatus: "https://schema.org/EventScheduled",
+    eventStatus: event.canceled ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: event.venue ? { "@type": "Place", name: event.venue.split(",")[0], address: event.venue } : undefined,
-    image: photos.length ? photos.map((photo) => absolute(photo.url)) : undefined,
+    image: photos.length ? photos.map((photo) => absolute(photo.url)) : event.photo ? [absolute(event.photo.src)] : undefined,
     keywords: event.tags?.join(", "),
     organizer: event.organizer ? { "@type": event.organizer === PERSON.name ? "Person" : "Organization", name: event.organizer } : undefined,
     url: `${SITE_URL}${eventHref(event)}`,
@@ -84,8 +84,9 @@ export default async function EventPage({ params }: Props) {
   return <BeachmagShell><CoastalArt>
     {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />}
     <article className="event-detail">
-      <div className="top"><nav aria-label="Breadcrumb"><Link href="/events">← ALL EVENTS</Link><span> / NORTHEAST FLORIDA / FIELD NOTES</span></nav><EditionButtons /></div>
-      <EventHero slug={event.slug} name={event.name} series={event.series} description={event.description} initialPhotos={photos} />
+      <div className="top"><nav aria-label="Breadcrumb"><Link href="/events">← ALL EVENTS</Link><span> / NORTHEAST FLORIDA</span></nav><EditionButtons /></div>
+      <EventHero slug={event.slug} name={event.name} series={event.series} description={event.description} canceled={event.canceled} initialPhotos={photos}
+        photo={event.photo && { url: event.photo.src, alt: event.photo.alt, caption: event.photo.caption ?? "", credit: "", stock: false }} />
       <section className="event-ticket" aria-label="Date and location">
         <time className="event-ticket-stamp" dateTime={event.start}><span>{new Date(`${event.start}Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}</span><b>{event.start.slice(8, 10)}</b><span>{event.start.slice(0, 4)}</span></time>
         <div className="event-ticket-when"><p className="label"><CalendarDays size={16} aria-hidden="true" /> WHEN</p><h2>{dateLabel(event.start)}</h2><p>{timeLabel(event.start)}{event.end ? ` – ${timeLabel(event.end)}` : ""} Eastern</p></div>
