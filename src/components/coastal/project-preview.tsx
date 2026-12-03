@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import styles from "./coastal.module.css";
+import { PreviewShot } from "./preview-shot";
 
 // The browser-window screenshot on sand. With `href` it's the card's link to
 // the project's own page; without it (the detail page hero) it's just media.
@@ -14,6 +16,7 @@ export function ProjectPreview({
   address,
   sizes,
   priority = false,
+  fitShot = false,
 }: {
   title: string;
   image?: string;
@@ -25,11 +28,30 @@ export function ProjectPreview({
   sizes: string;
   /** Only for the first card in view: fetch it early instead of lazily. */
   priority?: boolean;
+  /** Detail page: size the window to the screenshot's own shape. */
+  fitShot?: boolean;
 }) {
+  const imageProps = {
+    src: image ?? "",
+    alt: `${title} project preview`,
+    fill: true,
+    sizes,
+    loading: priority ? ("eager" as const) : ("lazy" as const),
+    fetchPriority: priority ? ("high" as const) : ("auto" as const),
+    className: styles.previewImage,
+    style: {
+      objectFit: imageFit,
+      objectPosition: imageFit === "cover" ? "center top" : "center",
+    },
+  };
   const content = (
     <>
       <span className={styles.projectSand} aria-hidden="true" />
-      <span className={styles.browserWindow}>
+      <span
+        className={styles.browserWindow}
+        data-shot-window={fitShot ? "" : undefined}
+        style={fitShot ? ({ "--shot-ratio": imageAspectRatio ?? 1.6 } as CSSProperties) : undefined}
+      >
         <span className={styles.browserToolbar} aria-hidden="true">
           <span className={styles.browserControls}>
             <span />
@@ -38,21 +60,9 @@ export function ProjectPreview({
           </span>
           <span className={styles.browserAddress}>{address ?? "Project preview"}</span>
         </span>
-        <span className={styles.browserScreen} style={{ aspectRatio: imageAspectRatio }}>
+        <span className={styles.browserScreen} style={fitShot ? undefined : { aspectRatio: imageAspectRatio }}>
           {image ? (
-            <Image
-              src={image}
-              alt={`${title} project preview`}
-              fill
-              sizes={sizes}
-              loading={priority ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : "auto"}
-              className={styles.previewImage}
-              style={{
-                objectFit: imageFit,
-                objectPosition: imageFit === "cover" ? "center top" : "center",
-              }}
-            />
+            fitShot ? <PreviewShot {...imageProps} alt={imageProps.alt} /> : <Image {...imageProps} alt={imageProps.alt} />
           ) : (
             <span className={styles.noPreview}>Explore {title}</span>
           )}
@@ -70,6 +80,6 @@ export function ProjectPreview({
       {content}
     </Link>
   ) : (
-    <div className={styles.projectImage}>{content}</div>
+    <div className={fitShot ? `${styles.projectImage} ${styles.fitShot}` : styles.projectImage}>{content}</div>
   );
 }

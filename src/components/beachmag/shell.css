@@ -1214,12 +1214,55 @@ html.dark .interior {
     aspect-ratio: 1.6;
   }
 }
-/* The hero polaroid leans 4°, so its top-right corner and the 5px shadow swing
-   about 22px past its box. The page clips overflow at the column edge, so leave
-   that much room on the right or the corner is shaved off. */
+/* Every banner polaroid leans 4°, so its top-right corner and the 5px shadow
+   swing about 22px past its box. The page clips overflow at the column edge, so
+   leave that much room on the right or the corner is shaved off. Covers the
+   main pages, blog posts, project and conference pages (/events is below). */
 @media (min-width: 641px) {
-  .interior .page-hero .page-polaroid {
+  /* Two classes deep, or interior.css's later `margin: 0 5px` wins. */
+  .interior :is(.page-hero, .archive-hero) .page-polaroid {
     margin-right: 24px;
+  }
+}
+/* The article image rule (interior.css: max-height 420px, paper border and
+   shadow) is for photos in the prose. The project page's fake browser sits in
+   the same column, so its screenshot was capped short of its screen and left a
+   gray band underneath. Let it fill the screen. */
+.interior .archive-prose [data-shot-window] img {
+  height: 100%;
+  max-height: none;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+/* Single projects: the /projects banner layout, with the polaroid filling the
+   right column instead of sitting small at the end of the row. */
+.interior .archive-hero-large {
+  grid-template-columns: 1.1fr 1fr;
+  padding: 45px 0 50px;
+}
+.interior .archive-hero-large .archive-banner {
+  max-width: none;
+  justify-self: stretch;
+}
+.interior .archive-hero-large .archive-banner .polaroid-scene {
+  aspect-ratio: 1.3;
+}
+.interior .archive-hero-large .archive-banner figcaption {
+  font-size: 22px;
+}
+@media (max-width: 640px) {
+  .interior .archive-hero-large {
+    grid-template-columns: 1fr;
+    padding-top: 32px;
+  }
+  .interior .archive-hero-large .archive-banner {
+    justify-self: center;
+    width: 90%;
+    max-width: 360px;
+  }
+  .interior .archive-hero-large .archive-banner .polaroid-scene {
+    aspect-ratio: 1.6;
   }
 }
 .interior .story-row img { height: auto; aspect-ratio: auto; object-fit: contain; }
@@ -3287,6 +3330,12 @@ html.dark #coastal-art .map-wrap .map-night {
   }
   #coastal-art .events-hero .polaroid-scene {
     aspect-ratio: 1.6;
+  }
+}
+/* Room for the leaning corner, as on the inner pages. */
+@media (min-width: 761px) {
+  #coastal-art .events-hero .page-polaroid {
+    margin-right: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

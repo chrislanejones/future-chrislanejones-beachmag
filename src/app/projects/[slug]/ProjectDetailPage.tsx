@@ -41,6 +41,7 @@ export default function ProjectDetailPage({ project, projects }: { project: Proj
         title={title}
         intro={address}
         path="/projects"
+        large
       />
       <ArchiveLayout index={[{ id: "about-the-project", label: "About the project" }]}>
         <ProjectPreview
@@ -51,6 +52,7 @@ export default function ProjectDetailPage({ project, projects }: { project: Proj
           address={address}
           sizes="(max-width: 767px) 90vw, 55vw"
           priority
+          fitShot
         />
         <h2 id="about-the-project">About the project</h2>
         <p>{plain(presentation.description)}</p>

@@ -436,6 +436,25 @@
 .previewImage {
   object-fit: contain;
 }
+/* Detail page: the window takes the screenshot's shape (--shot-ratio, set when
+   it loads) and is as wide as fits in 84% of the sand's height, never more than
+   88% of its width. The toolbar is 40px (32px on phones) plus the borders. */
+.fitShot {
+  container-type: size;
+  --shot-toolbar: 42px;
+}
+.fitShot .browserWindow {
+  width: min(88cqw, calc((84cqh - var(--shot-toolbar)) * var(--shot-ratio, 1.6)));
+  max-height: none;
+}
+.fitShot .browserScreen {
+  aspect-ratio: var(--shot-ratio, 1.6);
+}
+@media (max-width: 767px) {
+  .fitShot {
+    --shot-toolbar: 34px;
+  }
+}
 .projectImage:hover .browserWindow,
 .projectImage:focus-visible .browserWindow {
   transform: translateY(-4px) rotate(0deg);

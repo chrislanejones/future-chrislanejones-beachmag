@@ -50,21 +50,25 @@ export function PageHero({ kicker, title, intro, path, caption, crumbs, article 
 
 export type { Crumb };
 
-/** Articles, projects and conferences: the top row with full breadcrumbs, then the title beside a small polaroid. */
-export function ArchiveHero({ crumbs, kicker, title, intro, path, caption = "A little world. A big rabbit hole." }: {
+/** Articles, projects and conferences: the top row with full breadcrumbs, then the title beside a small polaroid.
+ *  `large` lays it out like the /projects banner instead: the kicker sits over
+ *  the title and the polaroid takes the full right column. */
+export function ArchiveHero({ crumbs, kicker, title, intro, path, caption = "A little world. A big rabbit hole.", large = false }: {
   crumbs: Crumb[];
   kicker: string;
   title: ReactNode;
   intro?: ReactNode;
   path: string;
   caption?: ReactNode;
+  large?: boolean;
 }) {
   return (
     <>
       <EditionRow crumbs={crumbs} className="hero-row" />
-      <header className="archive-hero">
-        <p className="page-kicker">{kicker}</p>
+      <header className={large ? "archive-hero archive-hero-large" : "archive-hero"}>
+        {!large && <p className="page-kicker">{kicker}</p>}
         <div>
+          {large && <p className="page-kicker">{kicker}</p>}
           <h1>{title}</h1>
           {intro && <p className="page-intro">{intro}</p>}
         </div>

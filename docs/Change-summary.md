@@ -7,9 +7,12 @@
 Status: pushed to `main`, which deploys chrislanejones.com.
 
 - **bckgrnd-msc** takes the web crawler's spot: a stem machine with twenty tracks and eight stems each, running live at [bckgrnd-msc.netlify.app](https://bckgrnd-msc.netlify.app/), with GitHub and Codeberg links. Its card shows the main screen (library, eight stem faders, master knobs) as a 26 KB WebP. The crawler's old page, `/projects/web-crawler-golang`, now redirects to /projects. The live entry was swapped in production Convex (the same row, so its place in the list stayed put).
-- The tilted polaroid at the top of /projects and the other main pages no longer has its top-right corner cut off on desktop. It leans 4° and was swinging about 11px past the page edge.
+- The tilted polaroid in the page banner no longer has its top-right corner cut off on desktop. It leans 4° and was swinging 8–16px past the page edge on every page that has one: the main pages, blog posts, project and conference pages, and /events.
+- **Single project pages** get the /projects banner: the kicker sits over the title and the polaroid fills the right column instead of sitting small at the end of the row.
+- **The fake browser on project pages** now takes each screenshot's own shape, so it's narrower for most apps and the picture fills the screen. The rule for photos in articles was also catching the screenshot, capping it at 420px tall with a paper border, which left a gray band under every one.
+- Saint Augustine Cowork and Coffee at DOS Coffee is on /events for 12-03-2026.
 
-Validation: TypeScript, ESLint and all 152 tests passed. The polaroid was measured at 1024, 1280, 1440 and 1920px; its corner now clears the page edge at every width.
+Validation: TypeScript, ESLint and all 152 tests passed. The banner polaroid was measured on 12 pages at 1024, 1280 and 390px and clears the page edge on all of them; the fake browser was checked on every project page.
 
 ## 2026-12-01 — The radio's panel lamps, PREV / NEXT, a clear cassette, and a castle that falls over
 
