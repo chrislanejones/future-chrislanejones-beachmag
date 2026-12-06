@@ -2,6 +2,15 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-05 — Guidance Counselor 2.0 on /events
+
+Status: pushed to `main`, which deploys chrislanejones.com.
+
+- The secret podcast slot on 12-08-2026 is now Guidance Counselor 2.0, Taylor Desseyn's live show for the Torc community, online on LinkedIn. The old secret link sends visitors to the new page.
+- Events can be marked online (no Maps link, and search engines see an online event), and can set their own heading over the talking points and their own words on the link.
+
+Validation: TypeScript, ESLint and all 152 tests passed. The page was checked at 1280px and 390px, and the old link redirects.
+
 ## 2026-12-03 — A canceled stamp for events, and DOS Coffee's photo on every cowork morning
 
 Status: pushed to `main`, which deploys chrislanejones.com.

@@ -68,14 +68,15 @@ export default async function EventPage({ params }: Props) {
   const event = await titledEvent((await params).slug);
   if (!event) notFound();
   const photos = await eventPhotos(event.slug);
-  const mapsUrl = event.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}` : undefined;
+  const mapsUrl = event.venue && !event.online ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}` : undefined;
   const schema = event.secret ? null : {
     "@context": "https://schema.org", "@type": "Event",
     name: eventTitle(event), description: event.description,
     startDate: easternIso(event.start), endDate: event.end ? easternIso(event.end) : undefined,
     eventStatus: event.canceled ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: event.venue ? { "@type": "Place", name: event.venue.split(",")[0], address: event.venue } : undefined,
+    eventAttendanceMode: event.online ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
+    location: event.online ? { "@type": "VirtualLocation", url: event.url ?? `${SITE_URL}${eventHref(event)}` }
+      : event.venue ? { "@type": "Place", name: event.venue.split(",")[0], address: event.venue } : undefined,
     image: photos.length ? photos.map((photo) => absolute(photo.url)) : event.photo ? [absolute(event.photo.src)] : undefined,
     keywords: event.tags?.join(", "),
     organizer: event.organizer ? { "@type": event.organizer === PERSON.name ? "Person" : "Organization", name: event.organizer } : undefined,
@@ -94,13 +95,13 @@ export default async function EventPage({ params }: Props) {
       </section>
       <div className="event-detail-copy">
         <div>
-          {event.details && <><h2>What to build</h2><ol>{event.details.map((detail) => <li key={detail}>{detail}</li>)}</ol></>}
+          {event.details && <><h2>{event.detailsTitle ?? "What to build"}</h2><ol>{event.details.map((detail) => <li key={detail}>{detail}</li>)}</ol></>}
           {event.speaker && <p><strong>Speaker</strong><br />{event.speaker}</p>}
           {event.schedule && <><h2>The evening</h2><dl className="event-schedule">{event.schedule.map((item) => <div key={item.time}><dt>{item.time}</dt><dd>{item.activity}</dd></div>)}</dl></>}
         </div>
         <aside>{event.organizer && <><p className="label">HOSTED BY</p><p>{event.organizer}</p></>}
           {event.tags?.length ? <><p className="label">TAGS</p><ul className="event-tags">{event.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></> : null}
-          {event.url && <a className="event-source" href={event.url} target="_blank" rel="noopener noreferrer">Event website / RSVP ↗</a>}
+          {event.url && <a className="event-source" href={event.url} target="_blank" rel="noopener noreferrer">{event.urlLabel ?? "Event website / RSVP"} ↗</a>}
           {event.note && <p className="event-detail-note">{event.note}</p>}
         </aside>
       </div>

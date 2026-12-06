@@ -23,6 +23,12 @@ export type HomeEvent = {
   secret?: boolean;
   /** Called off: a red rubber stamp over its photo, and struck through in the lists. */
   canceled?: boolean;
+  /** An online event: no Maps link, and search engines see it as online. */
+  online?: boolean;
+  /** The heading over `details`. Defaults to "What to build" (hackathons). */
+  detailsTitle?: string;
+  /** The text on the `url` link. Defaults to "Event website / RSVP". */
+  urlLabel?: string;
   /** A photo from public/, shown when the admin has no photos for this event. */
   photo?: { src: string; alt: string; caption?: string };
   /** Short labels shown on the event page, like the part of Jacksonville it's in ("Bayard"). */
@@ -214,13 +220,26 @@ export const HOME_EVENTS: HomeEvent[] = [
     url: "https://www.meetup.com/aiconnect/events/316373251/",
   },
   {
-    slug: "secret-podcast-event-2026-12-08",
+    slug: "guidance-counselor-2-0-2026-12-08",
     start: "2026-12-08T10:15",
-    series: "Nashville",
-    name: "Secret Podcast Event",
-    place: "Coming soon",
-    description: "Details will be shared when this event is announced.",
-    secret: true,
+    end: "2026-12-08T11:30",
+    series: "Guidance Counselor 2.0",
+    name: "GC 2.0 x Chris & Taylor",
+    place: "Online · LinkedIn Live · 10:15–11:30 AM ET",
+    venue: "Online, live on LinkedIn",
+    online: true,
+    description: "I'm a guest on Taylor Desseyn's Guidance Counselor 2.0, a live show for the Torc community. We're talking about what job hunting looks like for developers right now, with AI changing everything: what's working, what isn't, and how to stand out when everyone has the same AI tools.",
+    details: [
+      "Job hunting as a developer right now. I just moved back to Jacksonville after nine years in Virginia, so I'm in the middle of it myself.",
+      "Government tech. I spent the last few years building websites and internal tools for Virginia's state IT agency, a corner of the industry a lot of developers skip.",
+      "Side projects as a way to meet people: Image Horse, a photo editor built with React, Rust and WebAssembly, and a 3D golf game where the Beach Blvd dinosaur plays the 17th at Sawgrass.",
+    ],
+    detailsTitle: "What we're talking about",
+    organizer: "Taylor Desseyn · Torc",
+    note: "No stream link yet. It'll go up on Taylor's LinkedIn.",
+    url: "https://www.linkedin.com/in/taylordesseyn/",
+    urlLabel: "Taylor Desseyn on LinkedIn",
+    tags: ["Online"],
   },
 ];
 

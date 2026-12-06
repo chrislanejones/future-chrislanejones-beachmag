@@ -203,6 +203,12 @@ const nextConfig = {
         destination: "/projects",
         permanent: true,
       },
+      // The secret podcast slot became Guidance Counselor 2.0 on 12-05-2026.
+      {
+        source: "/events/secret-podcast-event-2026-12-08",
+        destination: "/events/guidance-counselor-2-0-2026-12-08",
+        permanent: true,
+      },
     ];
   },
   images: {
