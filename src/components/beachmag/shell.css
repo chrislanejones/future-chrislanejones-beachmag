@@ -2090,6 +2090,15 @@ section#sandbox .sandbox-heading {
    the ink, painted in the current color, like the client logos. */
 .beach-figure {
   display: block;
+  position: relative;
+  pointer-events: none;
+}
+.holiday-trim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+html.dark .christmas-bulb { filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4px currentColor); }
+.beach-figure::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: currentColor;
   -webkit-mask: var(--art) center bottom / contain no-repeat;
   mask: var(--art) center bottom / contain no-repeat;
@@ -3381,3 +3390,20 @@ html.dark #coastal-art .map-wrap .map-night {
   text-decoration-thickness: 2px;
   text-underline-offset: .12em;
 }
+
+html.dark:not(.vice) #coastal-art .lifeguard-drawing.beach-figure { opacity: 1; }
+html.dark:not(.vice) #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .2; }
+
+/* Trim only the hair above each tilted cuff, leaving the board and loose hair intact. */
+.beach-girl::before {
+  clip-path: polygon(0 0, 36% 0, 36% 7%, 59% 3.9%, 59% 0, 100% 0, 100% 100%, 0 100%);
+}
+.surfer-guy::before {
+  clip-path: polygon(0 0, 32% 0, 32% 6.1%, 52% 6.3%, 52% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Fade the sketch ink while keeping both wool puffs opaque over the page texture. */
+html:not(.vice) #sandbox .sand-figure { opacity: 1; --figure-ink-opacity: .55; }
+html:not(.vice) #coastal-footer .footer-figures { opacity: 1; --figure-ink-opacity: .3; }
+:is(.beach-girl, .surfer-guy)::before { opacity: var(--figure-ink-opacity, 1); }
+:is(.beach-girl, .surfer-guy) .holiday-trim { stroke-opacity: var(--figure-ink-opacity, 1); }

@@ -23,10 +23,19 @@ export function ToolArt({tool}:{tool:CastleTool}){
    <path className="tool-shadow-fill" d="M48 12 56 17 56 48 48 43Z"/>
    <path d="M8 55 16 59 56 48M16 21 24 26M32 16 40 21M8 24 16 29M8 34 48 22M9 46 48 34M21 31V42M35 27V38M27 41V49M48 43 48 51" strokeWidth="1.3"/>
   </>}
+  {/* The Nativity: Mary, Joseph with his staff, the baby in the manger, a star over them. */}
   {tool==='shell'&&<>
-   <path className="tool-shell-fill" d="M26 54 20 49Q9 44 7 32Q3 22 12 21Q9 11 20 13Q23 3 32 10Q41 3 44 13Q55 11 52 21Q61 22 57 32Q55 44 44 49L38 54Z"/>
-   <path d="M32 51V14M29 51Q24 32 21 17M26 49Q17 34 12 25M25 47Q16 41 11 33M35 51Q40 32 43 17M38 49Q47 34 52 25M39 47Q48 41 53 33" strokeWidth="1.3"/>
-   <path className="tool-sand-fill" d="M26 51 23 57Q32 61 41 57L38 51Z"/>
+   <path className="tool-accent-fill" d="M32 3 34 9 40 10 34 12 32 18 30 12 24 10 30 9Z" strokeWidth="1.2"/>
+   <path className="tool-shell-fill" d="M8 57 12 35Q14 30 18 30Q22 30 23 35L26 57Z"/>
+   <circle className="tool-shell-fill" cx="17" cy="25" r="4.5"/>
+   <path d="M11.5 27Q11 19 17 19Q23 19 22.5 27" strokeWidth="1.3"/>
+   <path className="tool-shell-fill" d="M38 57 41 33Q43 28 47 28Q51 28 52 33L55 57Z"/>
+   <circle className="tool-shell-fill" cx="46.5" cy="23" r="4.5"/>
+   <path d="M44 26Q46.5 30 49 26M58 57V16Q58 12 55 13" strokeWidth="1.3"/>
+   <path d="M26 58 37 47M38 58 27 47" strokeWidth="1.5"/>
+   <path className="tool-sand-fill" d="M24 45H40L38 51H26Z"/>
+   <path className="tool-shell-fill" d="M28 44Q32 40 37 43Q33 46 28 44Z" strokeWidth="1.2"/>
+   <circle className="tool-shell-fill" cx="27.5" cy="42.5" r="2.2" strokeWidth="1.2"/>
   </>}
   {tool==='pile'&&<>
    <path className="tool-sand-fill" d="M5 51Q14 47 21 34Q29 19 37 35Q42 45 58 51Q34 59 5 51Z"/>
@@ -40,10 +49,12 @@ export function ToolArt({tool}:{tool:CastleTool}){
    <path className="tool-water" d="M12 53Q22 45 32 51T51 52" strokeWidth="1.4"/>
    <g transform="rotate(25 32 28)"><path d="M29 15V35H35V15"/><path className="tool-accent-fill" d="M25 6H39V13Q32 20 25 13ZM29 9V12H35V9Z"/><path className="tool-accent-fill" d="M25 34H39V42Q37 49 32 52Q27 49 25 42Z"/><path d="M32 39V46"/></g>
   </>}
+  {/* A candy cane planted in the sand: an ink outline, red, then white bands over it. */}
   {tool==='flag'&&<>
-   <path d="M18 58V9" strokeWidth="2.5"/>
-   <path className="tool-accent-fill" d="M19 10 52 20 19 31Z"/>
-   <path d="M11 58Q18 54 26 58M23 16 37 20" strokeWidth="1.3"/>
+   <path d="M26 56V22Q26 9 36 9Q46 9 46 22V26" strokeWidth="11"/>
+   <path className="tool-cane-red" d="M26 56V22Q26 9 36 9Q46 9 46 22V26" strokeWidth="7.4" strokeLinecap="butt"/>
+   <path className="tool-cane-white" d="M26 56V22Q26 9 36 9Q46 9 46 22V26" strokeWidth="7.4" strokeLinecap="butt" strokeDasharray="4 5"/>
+   <path d="M15 58Q26 54 37 58" strokeWidth="1.3"/>
   </>}
   {tool==='erase'&&<>
    <path className="tool-accent-fill" d="m12 40 24-25q3-3 6 0l13 13q3 3 0 6L34 56H25Z"/>

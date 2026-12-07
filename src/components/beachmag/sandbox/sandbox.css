@@ -49,3 +49,5 @@ html.dark #sandbox .bucket-loader-colors{filter:brightness(.85) saturate(.9)}
 #sandbox .sand-menu [role=menuitem][data-highlighted]{background:color-mix(in srgb,currentColor 12%,transparent)}
 #sandbox .sand-menu .game-tool-art{width:28px;height:28px}
 #sandbox .sand-menu [role=separator]{background:currentColor;opacity:.25}
+#sandbox .tool-cane-red{stroke:var(--bm-stamp)}
+#sandbox .tool-cane-white{stroke:var(--bm-sheet)}

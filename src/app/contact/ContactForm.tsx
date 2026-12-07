@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import ContactForm from "@/components/page/contact-form";
+import { ChristmasLights } from "@/components/beachmag/christmas-lights";
 import { InkSketch } from "@/components/beachmag/ink-sketch";
 import styles from "./contact.module.css";
 
@@ -37,7 +38,13 @@ export default function PageContactForm() {
               {link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
           ))}
-          <InkSketch src="/art/phone-guy-beach.webp" width={1000} height={1250} className={styles.phoneGuy} />
+          <div className={styles.bubble}>Merry Christmas unless you don&apos;t have my money then it is bah humbug!</div>
+          <div className={styles.phoneGuy}>
+            <InkSketch src="/art/phone-guy-beach.webp" width={1000} height={1250} />
+            <svg viewBox="0 0 144 180" aria-hidden="true">
+              <ChristmasLights points={[[20,37],[28,40],[36,44],[44,43],[52,44],[60,45],[68,47],[76,47],[84,48],[92,49],[100,50],[108,48],[116,47],[124,47],[135,47]]} />
+            </svg>
+          </div>
         </aside>
       </div>
       <div className="contact-services">

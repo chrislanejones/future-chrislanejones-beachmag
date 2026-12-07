@@ -27,7 +27,7 @@ describe("Build it for me", () => {
   test("the classic keep is still the castle it always was", () => {
     const built = build(0);
     expect(count(built.pieces, "tower")).toBe(5);
-    expect(built.message).toBe("Your castle is ready: four towers, a tall keep, a moat, and five flags. Make it yours, or Undo to restore your beach.");
+    expect(built.message).toBe("Your castle is ready: four towers, a tall keep, a moat, five candy canes, and the Nativity out front. Make it yours, or Undo to restore your beach.");
   });
 
   test("all five look different", () => {

@@ -5,3 +5,23 @@
   margin: 32px auto 0;
   color: var(--coast-ink);
 }
+.phoneGuy { position: relative; margin-top: 12px; }
+.phoneGuy svg { display: block; width: 100%; }
+.phoneGuy svg + svg { position: absolute; inset: 0; pointer-events: none; }
+.bubble {
+  position: relative;
+  max-width: 26ch;
+  margin: 24px auto 0;
+  padding: .8em 1.15em;
+  border: 2px solid currentColor;
+  border-radius: 1.4em;
+  font-style: italic;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 30%;
+  border-top: 12px solid currentColor;
+  border-right: 10px solid transparent;
+}

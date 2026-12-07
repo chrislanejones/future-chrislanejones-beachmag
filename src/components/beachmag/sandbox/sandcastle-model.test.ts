@@ -92,6 +92,7 @@ describe("messages", () => {
       ["wall", 0, -1], ["wall", 0, 1], ["wall", -1, 0], ["wall", 1, 0]);
     expect(fort.message).toContain("that’s a fort");
     expect(play(fort, ["moat", 3, 3]).message).toContain("that’s a proper fort");
-    expect(play(empty, ["shell", 0, 0], ["shell", 0, 0]).message).toBe("There’s already a shell there. Pick another spot.");
+    expect(play(empty, ["shell", 0, 0], ["shell", 1, 0]).message).toBe("The Nativity is already on the beach. Remove it or undo to move it.");
+    expect(play(empty, ["flag", 0, 0], ["flag", 0, 0]).message).toBe("There’s already a candy cane there. Pick another spot.");
   });
 });

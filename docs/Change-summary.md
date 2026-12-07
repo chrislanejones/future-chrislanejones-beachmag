@@ -2,6 +2,18 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-07 — Christmas on the beach
+
+Status: pushed to `main`, which deploys chrislanejones.com.
+
+- **The sand game.** The flags are red-and-white candy canes (five in the crate, a cane stamped on its front), and the shell is the Nativity: Mary in blue, Joseph with his staff, and the baby in the manger with a small gold halo. One Nativity per beach, and every Build it for me design sets it out front. On Clear beach a beam of light comes down on them, the three rise into it and fade, and the light goes before the wave gets there. The toolbar, the dial icons and the messages say Candy cane and Nativity. In code the pieces keep their names (`flag`, `shell`).
+- **The lifeguard stand** on the homepage has a string of Christmas lights, lit After dark.
+- **The beach girl and the surfer** wear Santa hats, in the sand game and the footer.
+- **/contact:** lights around the phone guy's umbrella, and a speech bubble: "Merry Christmas unless you don't have my money then it is bah humbug!"
+- None of it switches itself off after the season; it comes down by hand.
+
+Validation: TypeScript, ESLint and all 152 tests passed. The light and the wave were checked frame by frame in slow motion in light and After dark, and the Nativity is gone before the water reaches it.
+
 ## 2026-12-05 — Guidance Counselor 2.0 on /events
 
 Status: pushed to `main`, which deploys chrislanejones.com.

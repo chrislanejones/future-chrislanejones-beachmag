@@ -62,7 +62,7 @@ export function settleMs(tool: CastleTool) {
   if (tool === "moat") return DIG_MS * .75;
   return tool === "tower" || tool === "bucket" || tool === "wall" || tool === "pile" ? MOLD_MS * .75 : 0;
 }
-const LABEL: Record<CastleKind, string> = { tower: "Tower", bucket: "Bucket castle", wall: "Wall", moat: "Moat", flag: "Flag", shell: "Shell", mound: "Mound" };
+const LABEL: Record<CastleKind, string> = { tower: "Tower", bucket: "Bucket castle", wall: "Wall", moat: "Moat", flag: "Candy cane", shell: "Nativity", mound: "Mound" };
 
 export const initialCastle: CastleState = {
   pieces: [
@@ -91,12 +91,12 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 /**
  * What Build it for me can make. All of them stay in the middle of the beach
  * (x -3..3, z -2..3), on screen and back from the water, and each plants all
- * five flags. +z is toward the viewer; an unrotated wall runs left to right.
+ * five candy canes and the Nativity. +z is toward the viewer; an unrotated wall runs left to right.
  */
 export const CASTLE_DESIGNS: CastleDesign[] = [
   {
     name: "classic keep",
-    says: "four towers, a tall keep, a moat, and five flags.",
+    says: "four towers, a tall keep, a moat, five candy canes, and the Nativity out front.",
     steps: [
       ...[-2, 2].flatMap(x => column("tower", x, [-1, 1])),
       ...row("wall", [-1, 0, 1], -1), ...row("wall", [-1, 1], 1),
@@ -105,17 +105,17 @@ export const CASTLE_DESIGNS: CastleDesign[] = [
       ...range(-3, 3).flatMap((x): Step[] => x === 0 ? [["moat", x, -2]] : [["moat", x, -2], ["moat", x, 2]]),
       ...[-3, 3].flatMap(x => column("moat", x, [-1, 0, 1])),
       ...[-2, 2].flatMap(x => column("flag", x, [-1, 1])), ["flag", 0, 0],
-      ["shell", -1, 3], ["shell", 1, 3],
+      ["shell", 0, 3],
     ],
   },
   {
     name: "gatehouse",
-    says: "a long wall, two tall gate towers, and a shell bridge over the moat to a guard post.",
+    says: "a long wall, two tall gate towers, and the Nativity on the causeway out to a guard post.",
     steps: [
       ...row("tower", [-3, 3], 0), ...row("wall", [-2, 2], 0),
       ...tall(-1, 0), ...tall(1, 0),
       ...row("moat", [-3, -2, -1, 1, 2, 3], 1),
-      ...column("shell", 0, [1, 2]),
+      ["shell", 0, 2],
       // The guard post sits in front of the bridge: behind the gate the tall towers hid it.
       ["bucket", 0, 3],
       ...row("flag", [-3, -1, 1, 3], 0), ["flag", 0, 3],
@@ -123,18 +123,18 @@ export const CASTLE_DESIGNS: CastleDesign[] = [
   },
   {
     name: "lookout",
-    says: "one tall tower on a dune, four little dunes, and a moat all the way around.",
+    says: "one tall tower on a dune, four little dunes, the Nativity, and a moat all the way around.",
     steps: [
       ["pile", 0, 0], ["pile", 0, 0], ...tall(0, 0),
       ...([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).map(([x, z]): Step => ["pile", x, z]),
       ...range(-2, 2).flatMap(x => Math.abs(x) === 2 ? column("moat", x, range(-2, 2)) : column("moat", x, [-2, 2])),
-      ...([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([x, z]): Step => ["shell", x, z]),
+      ["shell", -1, 1],
       ["flag", 0, 0], ...([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).map(([x, z]): Step => ["flag", x, z]),
     ],
   },
   {
     name: "twin towers",
-    says: "two tall towers on dunes, joined by a wall with flags along it.",
+    says: "two tall towers on dunes, joined by a wall with candy canes along it.",
     // One row nearer the viewer than the rest: a row back, the left tower's
     // flag left the top of the frame and the right tower stood at the water.
     steps: [
@@ -142,19 +142,19 @@ export const CASTLE_DESIGNS: CastleDesign[] = [
       ...row("wall", [-1, 0, 1], 1),
       ...row("bucket", [-2, 2], 2),
       ...row("moat", range(-3, 3), 3),
-      ...row("shell", [-1, 1], 2),
+      ["shell", 0, 2],
       ...row("flag", [-2, -1, 0, 1, 2], 1),
     ],
   },
   {
     name: "wide fort",
-    says: "bucket corners, long low walls, and a moat channel running out the gate.",
+    says: "bucket corners, long low walls, a moat channel running out the gate, and the Nativity at its mouth.",
     steps: [
       ...[-3, 3].flatMap(x => column("bucket", x, [-1, 1])),
       ...row("wall", range(-2, 2), -1), ...row("wall", [-2, -1, 1, 2], 1),
       ...column("wall", -3, [0], true), ...column("wall", 3, [0], true),
       ...column("moat", 0, [0, 1, 2]), ...row("moat", [-3, -2, -1, 1, 2, 3], 2),
-      ...row("shell", [-2, 2], 0),
+      ["shell", 0, 3],
       ...[-3, 3].flatMap(x => column("flag", x, [-1, 1])), ["flag", 0, -1],
     ],
   },
@@ -236,7 +236,7 @@ export function castleReducer(state: CastleState, action: CastleAction): CastleS
     // Top down: decorations first, then the highest stacked piece, then the base, then the sand heaped under it.
     const target = atSpot.find(piece => piece.kind === "flag") ?? atSpot.find(piece => piece.kind === "shell") ?? topStructure ?? topMound;
     if (!target) return state;
-    const message = target.kind === "flag" ? "Flag removed." : target.kind === "shell" ? "Shell picked up." : target.kind === "mound" ? "Mound smoothed flat." : target.kind === "moat" ? "Moat filled in." : target.level === 1 ? "Top piece knocked off." : "Sand cleared from that spot.";
+    const message = target.kind === "flag" ? "Candy cane pulled up." : target.kind === "shell" ? "The Nativity is picked up." : target.kind === "mound" ? "Mound smoothed flat." : target.kind === "moat" ? "Moat filled in." : target.level === 1 ? "Top piece knocked off." : "Sand cleared from that spot.";
     return save(state.pieces.filter(piece => piece.id !== target.id), message);
   }
 
@@ -261,8 +261,11 @@ export function castleReducer(state: CastleState, action: CastleAction): CastleS
 
   if (tool === "flag" || tool === "shell") {
     if (tool === "flag" && state.pieces.filter(piece => piece.kind === "flag").length >= MAX_FLAGS)
-      return { ...state, message: "All five flags are planted. Remove one or undo to use it again." };
-    if (atSpot.some(piece => piece.kind === tool)) return { ...state, message: `There’s already a ${tool} there. Pick another spot.` };
+      return { ...state, message: "All five candy canes are planted. Remove one or undo to use it again." };
+    // One Holy Family per beach.
+    if (tool === "shell" && state.pieces.some(piece => piece.kind === "shell"))
+      return { ...state, message: "The Nativity is already on the beach. Remove it or undo to move it." };
+    if (atSpot.some(piece => piece.kind === tool)) return { ...state, message: `There’s already a ${LABEL[tool].toLowerCase()} there. Pick another spot.` };
     if (moat) return { ...state, message: `A ${tool} would sink in the moat. Try the sand or a castle.` };
     const on = topStructure ? ` on the ${LABEL[topStructure.kind].toLowerCase()}` : topMound ? " on the mound" : "";
     return add(tool, 0, `${LABEL[tool]} added${on}.`);
@@ -272,7 +275,7 @@ export function castleReducer(state: CastleState, action: CastleAction): CastleS
   // Tapping a wall with the wall tool turns it instead of refusing.
   if (tool === "wall" && topStructure.kind === "wall") return castleReducer(state, { type: "rotate", x, z });
   if (topStructure.kind === "bucket" && topStructure.level < MAX_LEVEL && STACKABLE.has(tool)) {
-    if (decorated) return { ...state, message: "Clear the flag or shell off that bucket before stacking on it." };
+    if (decorated) return { ...state, message: "Clear the candy cane or the Nativity off that bucket before stacking on it." };
     const level = (topStructure.level + 1) as 1 | 2;
     return add(tool, level, `${LABEL[tool]} stacked on the bucket. ${level === 2 ? "Three stories tall, as high as the sand will hold." : "Two stories tall. One more will fit."}`);
   }

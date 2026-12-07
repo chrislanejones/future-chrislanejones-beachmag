@@ -57,7 +57,8 @@ html.vice :is(#featured-projects, #beach-offline, #tool-gallery, #sandbox, #coas
 }
 
 /* The hero: the lifeguard stand keeps its drawing at full strength. */
-html.vice #coastal-art .lifeguard-drawing.beach-figure {
+html.vice #coastal-art .lifeguard-drawing.beach-figure { opacity: 1; }
+html.vice #coastal-art .lifeguard-drawing.beach-figure::before {
   -webkit-mask: none;
   mask: none;
   background: var(--art) center bottom / contain no-repeat;
@@ -185,7 +186,7 @@ html.vice.dark #coastal-art .sticker {
   border-radius: 12px;
   box-shadow: 0 0 0 4px var(--vice-night), 0 0 26px var(--vice-pink);
 }
-html.vice.dark #coastal-art .lifeguard-drawing.beach-figure {
+html.vice.dark #coastal-art .lifeguard-drawing.beach-figure::before {
   filter: url(#vice-tower-neon);
 }
 html.vice.dark #coastal-art .events h2 {
@@ -321,10 +322,12 @@ html.vice.dark #sandbox .game-stage {
 }
 
 /* The beach figures as neon signs: their own lines, one pink, with a halo. */
-html.vice.dark :is(#sandbox, #coastal-footer) .beach-figure {
+html.vice.dark :is(#sandbox, #coastal-footer) .beach-figure::before {
   -webkit-mask: none;
   mask: none;
   background: var(--art) center bottom / contain no-repeat;
+}
+html.vice.dark :is(#sandbox, #coastal-footer) .beach-figure::before {
   filter: url(#vice-ink-neon);
 }
 
@@ -494,7 +497,7 @@ html.vice:not(.dark) #coastal-art .sticker {
   border-radius: 999px;
   box-shadow: 5px 5px 0 var(--vice-day-ink);
 }
-html.vice:not(.dark) #coastal-art .lifeguard-drawing.beach-figure {
+html.vice:not(.dark) #coastal-art .lifeguard-drawing.beach-figure::before {
   filter: url(#vice-tower-deco);
 }
 html.vice:not(.dark) #coastal-art .events h2 {
@@ -910,4 +913,9 @@ html.vice #sandbox .vice-wasted span {
   0%, 12% { opacity: 0; transform: scale(1.8); }
   26% { opacity: 1; transform: scale(1); }
   100% { opacity: 1; transform: scale(1.06); }
+}
+
+html.vice.dark :is(.beach-girl, .surfer-guy) .holiday-trim {
+  color: var(--vice-neon-ink);
+  filter: drop-shadow(0 0 2px currentColor);
 }

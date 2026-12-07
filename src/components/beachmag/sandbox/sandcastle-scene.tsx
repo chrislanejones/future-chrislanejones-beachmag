@@ -2,15 +2,16 @@
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, OrthographicCamera, Plane, Raycaster, Shape, Vector2, Vector3, type Camera, type Group, type ShaderMaterial, type Texture } from "three";
+import { BufferAttribute, BufferGeometry, Color, OrthographicCamera, Plane, Raycaster, Vector2, Vector3, type Camera, type Group, type ShaderMaterial, type Texture } from "three";
 import { FlagBox } from "./flag-box";
 import { ViceFlag } from "./vice-flag";
+import { CandyCane, HeavenlyLight, Nativity } from "./christmas-pieces";
 import { useVice } from "@/lib/vice";
 import { ABOVE_WAVE, IncomingWave } from "./incoming-wave";
 import { SandErosion } from "./sand-erosion";
 import { beachWashAt, erosionAt } from "./beach-wash";
 import { SandMold,moldHeight } from "./sand-molds";
-import { makeShellGeometries, makeShellTexture, type ShellKind } from "./shell-geometry";
+import { makeShellTexture } from "./shell-geometry";
 import { FLAG_BOX, flagBoxSpot, LEDGE_GLSL, ledgeDistance, ledgeHeight, type Spot as LedgeSpot } from "./ledge";
 import { BEACH_COLUMNS, BEACH_ROWS, DIG_MS, FILL_MS, HALF_X, HALF_Z, MOAT_DEPTH, MOLD_MS, MOUND_HEIGHT, onBeach, PIECE_HEIGHT, pieceElevation, VIEW_HALF_X, VIEW_HALF_Z, type CastlePiece, type CastleTool } from "./sandcastle-model";
 
@@ -239,8 +240,6 @@ function Shovel({ dig, height, onDone }: { dig: Dig; height: number; onDone: () 
   </group>;
 }
 
-const SHELL_KINDS: ShellKind[] = ["scallop", "clam", "spiral"];
-type Shells = Record<ShellKind, BufferGeometry>;
 type Mold={piece:CastlePiece;start:number;elevation:number};
 function BucketMold({mold,onDone}:{mold:Mold;onDone:()=>void}){
   const ref=useRef<Group>(null),done=useRef(false);
@@ -261,17 +260,12 @@ function BucketMold({mold,onDone}:{mold:Mold;onDone:()=>void}){
   </group>
 }
 
-function SandPiece({ piece, texture, shells, dark, elevation = 0, born }: { piece: CastlePiece; texture: Texture; shells: Shells; dark: boolean; elevation?: number; born?:number }) {
+function SandPiece({ piece, texture, dark, elevation = 0, born }: { piece: CastlePiece; texture: Texture; dark: boolean; elevation?: number; born?:number }) {
   const reveal=useRef<Group>(null);
   useFrame(()=>{if(reveal.current){const amount=born?smooth(.52,.69,(performance.now()-born)/MOLD_MS):1;reveal.current.scale.y=amount;reveal.current.position.y=elevation*(1-amount)}});
   const color = dark ? "#bca47a" : "#dfc491";
   const vice = useVice();
   const material = <meshStandardMaterial color={color} map={texture} roughness={1} />;
-  const flag = useMemo(() => {
-    const shape = new Shape();
-    shape.moveTo(0, 0); shape.lineTo(.56, -.16); shape.lineTo(0, -.32); shape.closePath();
-    return shape;
-  }, []);
   const stacked = piece.level > 0;
   // Each story narrows a little so the stack reads as sand pressed on sand.
   const taper = piece.level === 2 ? .68 : .82;
@@ -313,22 +307,21 @@ function SandPiece({ piece, texture, shells, dark, elevation = 0, born }: { piec
           <sphereGeometry args={[.09, 12, 8]} />{material}
         </mesh>
       </group>}
-      {piece.kind === "shell" && <group position={[.14, elevation + .02, .1]} rotation={[-Math.PI / 2, 0, (piece.id * 1.7) % (Math.PI * 2)]} scale={.3}>
-        <mesh geometry={shells[SHELL_KINDS[piece.id % 3]]} castShadow>
-          <meshStandardMaterial color={piece.id % 2 ? "#f4e4cf" : "#e9c9b6"} map={texture} roughness={.75} />
-        </mesh>
+      {/* The "shell" piece is the Nativity; on a castle it's set a size down to fit the top. */}
+      {piece.kind === "shell" && <group position={[0, elevation + .01, 0]} scale={stacked || elevation > 0 ? .85 : 1.5}>
+        <Nativity />
       </group>}
       {piece.kind === "wall" && <group position={[0, elevation, 0]}>
         <mesh position={[0, .39, 0]} castShadow receiveShadow><boxGeometry args={[1.08, .74, .36]} />{material}</mesh>
         {[-.39, 0, .39].map(x => <mesh key={x} position={[x, .84, 0]} castShadow><boxGeometry args={[.23, .22, .39]} />{material}</mesh>)}
         <mesh position={[0, .08, 0]} scale={[1.2, .1, .55]} receiveShadow><sphereGeometry args={[.55, 20, 8]} />{material}</mesh>
       </group>}
-      {piece.kind === "flag" && <group position={[0, elevation, 0]}>
+      {piece.kind === "flag" && vice && <group position={[0, elevation, 0]}>
         <mesh position={[0, .46, 0]} castShadow renderOrder={ABOVE_WAVE}><cylinderGeometry args={[.025, .025, .92, 10]} /><meshStandardMaterial color="#785139" transparent /></mesh>
-        {vice ? <ViceFlag dark={dark} position={[.02, .9, 0]} /> : <mesh position={[.02, .9, 0]} castShadow renderOrder={ABOVE_WAVE}>
-          <shapeGeometry args={[flag]} /><meshStandardMaterial color="#da7960" side={DoubleSide} roughness={.85} transparent />
-        </mesh>}
+        <ViceFlag dark={dark} position={[.02, .9, 0]} />
       </group>}
+      {/* The "flag" piece is a candy cane, hook turned a little differently each time. */}
+      {piece.kind === "flag" && !vice && <CandyCane position={[0, elevation, 0]} turn={-.5 + (piece.id * .37) % 1} />}
     </group>
   );
 }
@@ -373,9 +366,8 @@ function Beach({ pieces, tool, cursor, dark, moving, washStartedAt, onPlace, onA
   }, [gl, camera, reachable]);
   useEffect(() => { onPick?.(pick); }, [pick, onPick]);
   const texture = useMemo(() => makeShellTexture(), []);
-  const shells = useMemo(() => makeShellGeometries(), []);
   const terrain = useMemo(() => makeTerrain(), []);
-  useEffect(() => () => { texture.dispose(); terrain.dispose(); Object.values(shells).forEach(geometry => geometry.dispose()); }, [texture, shells, terrain]);
+  useEffect(() => () => { texture.dispose(); terrain.dispose(); }, [texture, terrain]);
   const uniforms = useMemo(() => ({
     uTime: { value: 0 }, uDetail: { value: dark ? .02 : .03 }, uMoatDepth: { value: MOAT_DEPTH },
     uWash:{value:0},uDamp:{value:0},uFlagBox:{value:new Vector2(FLAG_BOX.x,FLAG_BOX.z)},
@@ -491,7 +483,9 @@ function Beach({ pieces, tool, cursor, dark, moving, washStartedAt, onPlace, onA
     <mesh geometry={terrain} position={[0, .012, 0]} receiveShadow>
       <shadowMaterial opacity={dark ? .22 : .16} transparent depthWrite={false} />
     </mesh>
-    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat").map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={piece.kind} base={pieceElevation(pieces, piece)} height={PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} shells={shells} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
+    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat" && piece.kind !== "shell").map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={piece.kind} base={pieceElevation(pieces, piece)} height={PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
+    {/* The Nativity doesn't go under with the sand: light takes it first. */}
+    {pieces.filter(piece => piece.kind === "shell").map(piece => <HeavenlyLight key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} base={pieceElevation(pieces, piece)} startedAt={washStartedAt} dark={dark}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} /></HeavenlyLight>)}
     {molds.map(mold=><BucketMold key={mold.piece.id} mold={mold} onDone={()=>setMolds(current=>current.filter(m=>m!==mold))}/>)}
     {digs.map(dig => <Shovel key={`${dig.x},${dig.z},${dig.start}`} dig={dig} height={Math.max(0,sandHeight(field, dig.x * SPACING, dig.z * SPACING))}
       onDone={() => setDigs(current => current.filter(d => d !== dig))} />)}

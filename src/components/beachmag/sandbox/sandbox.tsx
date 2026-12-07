@@ -32,12 +32,12 @@ type Spot = { x: number; z: number };
 
 const TOOLS: [CastleTool, string][] = [
   ["tower", "Tower"], ["bucket", "Bucket"], ["wall", "Wall"], ["pile", "Pile sand"],
-  ["moat", "Dig moat"], ["flag", "Flag"], ["shell", "Shell"], ["erase", "Remove"],
+  ["moat", "Dig moat"], ["flag", "Candy cane"], ["shell", "Nativity"], ["erase", "Remove"],
 ];
 
 // The names printed on the tool knob, where there's room for one word.
 const SHORT: Record<CastleTool, string> = {
-  tower: "Tower", bucket: "Bucket", wall: "Wall", pile: "Pile", moat: "Moat", flag: "Flag", shell: "Shell", erase: "Remove",
+  tower: "Tower", bucket: "Bucket", wall: "Wall", pile: "Pile", moat: "Moat", flag: "Candy cane", shell: "Nativity", erase: "Remove",
 };
 
 // Motion runs only when the visitor allows it and the tab is visible.
@@ -85,7 +85,7 @@ export function Sandbox() {
     const finish = () => {
       setWashStartedAt(null);
       setBusy(false);
-      setNotice("Fresh sand. All five flags are back in the box.");
+      setNotice("Fresh sand. All five candy canes are back in the box.");
     };
     const elapsed = performance.now() - washStartedAt;
     const clearTimer = setTimeout(() => {
@@ -145,11 +145,11 @@ export function Sandbox() {
   function pickFlag() {
     if (busy) return;
     if (available <= 0) {
-      setNotice("All five flags are planted. Remove one or undo to use it again.");
+      setNotice("All five candy canes are planted. Remove one or undo to use it again.");
       return;
     }
     setTool("flag");
-    setNotice(`Tap the sand or a castle to plant a flag. ${available} left.`);
+    setNotice(`Tap the sand or a castle to plant a candy cane. ${available} left.`);
   }
 
   function select(next: CastleTool) {
@@ -166,7 +166,7 @@ export function Sandbox() {
     // Reduced motion and a hidden tab skip the wave rather than leaving controls locked.
     if (!moving) {
       dispatch({ type: "clear" });
-      setNotice("Fresh sand. All five flags are back in the box.");
+      setNotice("Fresh sand. All five candy canes are back in the box.");
       return;
     }
     setBusy(true);
@@ -185,7 +185,7 @@ export function Sandbox() {
     if (next.pieces === state.pieces) return;
     if (use === "flag") {
       const left = available - 1;
-      setNotice(left > 0 ? `Flag planted. ${left} left.` : "All five flags are planted.");
+      setNotice(left > 0 ? `Candy cane planted. ${left} left.` : "All five candy canes are planted.");
     }
     const wait = settleMs(use);
     if (moving && wait) {
@@ -248,7 +248,7 @@ export function Sandbox() {
         <div className="sandbox-words">
           <p className="game-kicker">NO DEADLINES. JUST SAND.</p>
           <h2>Leave a little<br /><em>castle.</em></h2>
-          <p>Pick a mold, press the sand, lift the bucket. Five flags.</p>
+          <p>Pick a mold, press the sand, lift the bucket. Five candy canes.</p>
           {/* The how-to lives here; the stage points at it by id. */}
           <p id="game-help">Tap to build. Right-click or hold for more. Keys: arrows, Enter, Delete.</p>
           {/* The line that changes as you play, under the how-to. */}
@@ -385,7 +385,7 @@ export function Sandbox() {
       </ContextMenuContent>
       </ContextMenu>
       <div className="game-bottom">
-        <span>{used} / 5 flags planted · {state.pieces.length} pieces</span>
+        <span>{used} / 5 candy canes planted · {state.pieces.length} pieces</span>
         <div>
           <button
             type="button"
