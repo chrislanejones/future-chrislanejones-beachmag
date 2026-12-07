@@ -10,6 +10,7 @@ Status: pushed to `main`, which deploys chrislanejones.com.
 - **The lifeguard stand** on the homepage has a string of Christmas lights, lit After dark.
 - **The beach girl and the surfer** wear Santa hats, in the sand game and the footer.
 - **/contact:** lights around the phone guy's umbrella, and a speech bubble: "Merry Christmas unless you don't have my money then it is bah humbug!"
+- 12-07 follow-up: the Santa hats' pom-poms are see-through, with the drawing cut away under them so no lines show inside, and the umbrella's lights hang along the canopy's scalloped front edge (eight bulbs, none over his head).
 - None of it switches itself off after the season; it comes down by hand.
 
 Validation: TypeScript, ESLint and all 152 tests passed. The light and the wave were checked frame by frame in slow motion in light and After dark, and the Nativity is gone before the water reaches it.

@@ -3407,3 +3407,15 @@ html:not(.vice) #sandbox .sand-figure { opacity: 1; --figure-ink-opacity: .55; }
 html:not(.vice) #coastal-footer .footer-figures { opacity: 1; --figure-ink-opacity: .3; }
 :is(.beach-girl, .surfer-guy)::before { opacity: var(--figure-ink-opacity, 1); }
 :is(.beach-girl, .surfer-guy) .holiday-trim { stroke-opacity: var(--figure-ink-opacity, 1); }
+
+/* The pom-poms are see-through: the drawing under each one is cut away
+   instead, so no hair or board lines show inside the ball. The holes sit
+   just inside each puff's outline (measured on the figures). */
+.beach-girl::before { --puff-hole: ellipse 3.3% 2.2% at 59.2% -.9%; }
+.surfer-guy::before { --puff-hole: ellipse 2.65% 1.9% at 54.2% 1.95%; }
+:is(.beach-girl, .surfer-guy)::before {
+  -webkit-mask: radial-gradient(var(--puff-hole), transparent 99%, black 100%), var(--art) center bottom / contain no-repeat;
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(var(--puff-hole), transparent 99%, black 100%), var(--art) center bottom / contain no-repeat;
+  mask-composite: intersect;
+}

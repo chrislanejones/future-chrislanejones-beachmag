@@ -31,7 +31,7 @@ export function BeachFigure({ name, className = "" }: { name: BeachFigureName; c
               fill="none" stroke="currentColor" strokeWidth=".65" strokeLinecap="round" strokeLinejoin="round">
               <path d="M-11-1C-10-6-8-13-3-15C2-17 8-11 14-7L12-5C9-6 7-8 5-8Q9-6 10-1" />
               <path d="M-11-1Q-1-4 10-1Q11 0 10 3Q0 1-12 4Q-13 1-11-1Z" />
-              <path className="hat-puff" fill="#faf6eb" d="M12-7.3Q12.5-8.6 13.8-8.2Q15-9.1 16-8.1Q17.6-8 17.6-6.5Q18.7-5.2 17.6-4Q17.6-2.6 16-2.4Q14.9-1.3 13.7-2.2Q12.1-1.9 11.7-3.4Q10.4-4.2 11.1-5.5Q10.8-6.9 12-7.3Z" />
+              <path className="hat-puff" d="M12-7.3Q12.5-8.6 13.8-8.2Q15-9.1 16-8.1Q17.6-8 17.6-6.5Q18.7-5.2 17.6-4Q17.6-2.6 16-2.4Q14.9-1.3 13.7-2.2Q12.1-1.9 11.7-3.4Q10.4-4.2 11.1-5.5Q10.8-6.9 12-7.3Z" />
             </g>
           )}
         </svg>
