@@ -2,6 +2,14 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-10 — Tech on Tap and DOS Coffee on /events
+
+Status: pushed to `main`, which deploys chrislanejones.com.
+
+- Two events for Thursday 12-10-2026, from their Meetup pages: Saint Augustine Cowork and Coffee at DOS Coffee (9 AM–noon, with the DOS photo) and Tech on Tap: Tech the Halls! (Robert Half's last one of the year, at Veterans United Craft Brewery, 5:30–7:30 PM, an ugly sweater night and toy drive with (FL)NUG for Dreams Come True).
+
+Validation: TypeScript, ESLint and the tests passed.
+
 ## 2026-12-07 — Christmas on the beach
 
 Status: pushed to `main`, which deploys chrislanejones.com.
