@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BANNER_SCENES } from "@/components/coastal/scene-banner";
 import { SceneLoop } from "@/components/coastal/scene-loop";
+import { SceneLights } from "./scene-lights";
 import { EditionRow, type Crumb } from "./edition-row";
 import { Ribbon } from "./ribbon";
 
@@ -14,6 +15,7 @@ export function ScenePolaroid({ path, caption, className = "" }: { path: string;
     <figure className={`page-polaroid ${className}`.trim()} data-scene-path={path}>
       <div className="polaroid-scene" style={{ "--scene-focus": scene.focus } as CSSProperties}>
         <SceneLoop scene={scene} sizes="(max-width: 640px) 90vw, 520px" preload />
+        <SceneLights path={BANNER_SCENES[path] ? path : "/about"} focus={scene.focus} />
       </div>
       <figcaption>{caption}</figcaption>
     </figure>

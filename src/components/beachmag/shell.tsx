@@ -9,6 +9,7 @@ import { ContentBoundary } from "@/components/coastal/live-content";
 import "./beachmag.css";
 import "./shell.css";
 import "./vice.css";
+import "./christmas.css";
 
 // The frame every coastal-magazine page shares: fonts, the skip link, the
 // life-preserver nav, the footer, and #page-content, which the open menu makes

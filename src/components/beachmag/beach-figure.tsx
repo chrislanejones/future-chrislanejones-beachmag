@@ -1,4 +1,4 @@
-import { ChristmasLights } from "./christmas-lights";
+import { ChristmasLights, TowerTrim } from "./christmas-lights";
 import type { CSSProperties } from "react";
 
 export type BeachFigureName = "beach-girl" | "lifeguard-stand" | "surfer-guy" | "broken-surfboard";
@@ -28,7 +28,10 @@ export function BeachFigure({ name, className = "" }: { name: BeachFigureName; c
       {name !== "broken-surfboard" && (
         <svg className="holiday-trim" viewBox={name === "lifeguard-stand" ? "0 0 162 180" : "0 0 123 180"} preserveAspectRatio="xMidYMax meet">
           {name === "lifeguard-stand" ? (
-            <ChristmasLights points={[[23,45],[31,45],[39,44],[47,43],[55,42],[63,41],[71,42],[79,43],[87,44],[95,45],[103,45],[113,43]]} />
+            <>
+              <TowerTrim />
+              <ChristmasLights points={[[23,45],[31,45],[39,44],[47,43],[55,42],[63,41],[71,42],[79,43],[87,44],[95,45],[103,45],[113,43]]} />
+            </>
           ) : (
             <g transform={name === "beach-girl" ? "translate(60 7) rotate(-14)" : "translate(53.3 7.8) rotate(4) scale(.90 1)"}
               fill="none" stroke="currentColor" strokeWidth=".65" strokeLinecap="round" strokeLinejoin="round">
@@ -40,7 +43,7 @@ export function BeachFigure({ name, className = "" }: { name: BeachFigureName; c
                 <path d={PUFF} fill="black" stroke="black" strokeWidth=".65" />
               </mask>
               <g mask="url(#santa-puff-cut)">
-                <path d="M-11-1C-10-6-8-13-3-15C2-17 8-11 14-7L12-5C9-6 7-8 5-8Q9-6 10-1" />
+                <path className="hat-crown" d="M-11-1C-10-6-8-13-3-15C2-17 8-11 14-7L12-5C9-6 7-8 5-8Q9-6 10-1" />
                 <path d="M-11-1Q-1-4 10-1Q11 0 10 3Q0 1-12 4Q-13 1-11-1Z" />
               </g>
               <path className="hat-puff" d={PUFF} />

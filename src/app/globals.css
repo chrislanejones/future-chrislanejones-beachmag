@@ -8,6 +8,9 @@
    modules keep only layout, composition and illustration-specific values.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
+  --christmas-gold: #f5c879;
+  --christmas-light: #fff3bd;
+  --christmas-red: #bd3626;
   /* ── Coastal palette primitives (theme-independent) ──
      Use these directly only where a surface must stay light/dark regardless
      of theme (e.g. chips floating over photos); otherwise use the semantic

@@ -1,0 +1,106 @@
+.scene-lights { display: none; }
+/* The ordinary shore remains the fallback with scripts disabled or Vice active. */
+.regular-shore { display: contents; }
+.christmas-shore, .tower-trim, .footer-lights { display: none; }
+html.christmas:not(.vice) {
+  --strand-color: white;
+  --strand-opacity: .38;
+  & .christmas-bulb, & .scene-bulbs {
+    color: var(--strand-color);
+    opacity: var(--strand-opacity);
+  }
+  & .regular-shore { display: none; }
+  & .christmas-shore { display: contents; }
+  & #coastal-art .christmas-shore .map { object-position: 92% 23%; }
+  & .tower-trim { display: inline; }
+  & .tower-night { display: none; }
+
+  /* A small holly sprig sits over the waves without widening the wordmark. */
+  & #site-nav .brand-marks { position: relative; }
+  & #site-nav .brand-marks::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    top: -5px;
+    width: 23px;
+    height: 17px;
+    background: url("/art/holly.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  & .footer-lights {
+    display: flex;
+    overflow: hidden;
+    margin: -18px 0 16px;
+    pointer-events: none;
+  }
+  & .footer-lights svg { flex: 1 0 120px; min-width: 0; }
+  & :is(.beach-girl, .surfer-guy) .hat-crown {
+    fill: var(--christmas-red);
+  }
+  & .hat-puff { fill: var(--coast-cream); }
+  &.dark {
+    --strand-color: var(--christmas-light);
+    --strand-opacity: 1;
+    & .tower-day { display: none; }
+    & .tower-night { display: inline; filter: drop-shadow(0 0 3px var(--christmas-gold)); }
+    & #coastal-art .lifeguard-drawing.beach-figure { color: var(--christmas-gold); }
+  }
+
+  /* Keep the original 380 × 440 stand, leaving headroom below the dial. */
+  & #coastal-art .lifeguard-drawing.beach-figure { opacity: 1; }
+  & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
+  & #coastal-art:has(.lifeguard-drawing) .sub a {
+    background: var(--paper);
+    box-shadow: 0 0 0 4px var(--paper);
+  }
+  @media (min-width: 960px) {
+    & #coastal-art .lifeguard-drawing.beach-figure { top: 78px; }
+  }
+  @media (max-width: 640px) {
+    & #coastal-art .christmas-shore .map { height: auto; aspect-ratio: 1.6; }
+  }
+  @media (max-width: 959px) {
+    & #coastal-art .lifeguard-drawing.beach-figure {
+      position: relative;
+      inset: auto;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 380 / 440;
+      margin: 12px auto 0;
+    }
+  }
+
+  /* Match object-fit: cover and the photo's individual focal point. */
+  & .scene-lights {
+    display: block;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+  }
+  & .scene-lights svg {
+    position: absolute;
+    width: max(100%, 183.2cqh);
+    height: max(100%, 54.6cqw);
+    max-width: none;
+  }
+  &.dark .scene-bulbs {
+    filter: drop-shadow(0 0 1.4px var(--christmas-gold));
+  }
+
+  /* Pages with a portrait, event photo or text instead of a 3D scene. */
+  & .interior:not(:has(.polaroid-scene)) h1:first-of-type::after,
+  & .event-detail-heading .event-detail-intro::before {
+    content: "";
+    display: block;
+    width: min(100%, 180px);
+    height: 20px;
+    margin: 10px 0;
+    mask: url("/art/light-strand.svg") center / contain no-repeat;
+    background-color: var(--strand-color);
+    opacity: var(--strand-opacity);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .christmas-bulb, & .lifeguard-drawing { transition: color .45s ease; }
+  }
+}

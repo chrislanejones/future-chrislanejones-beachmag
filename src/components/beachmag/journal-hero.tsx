@@ -1,6 +1,6 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import { preload } from "react-dom";
 import Link from "next/link";
 import { useQuery } from "convex/react";
@@ -60,18 +60,14 @@ const HERO = {
 };
 const HERO_SIZES = "(max-width: 1240px) 92vw, 1120px";
 
-function preloadHero() {
-  // On a phone the faint lifeguard stand behind the headline is the largest
-  // paint, and as a CSS background it was found only after the stylesheet.
-  preload(artUrl("lifeguard-stand"), { as: "image", fetchPriority: "high" });
-  for (const [src, media] of [[HERO.day, "(prefers-color-scheme: light)"], [HERO.night, "(prefers-color-scheme: dark)"]] as const) {
-    const { props } = getImageProps({ src, alt: "", width: 1520, height: 739, sizes: HERO_SIZES });
-    preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high", media });
-  }
-}
+const CHRISTMAS_HERO = {
+  day: "/hero/christmas-day.webp",
+  night: "/hero/christmas-night.webp",
+  alt: "Christmas on the First Coast, with wreaths on beach cottages, a pier and a sailboat offshore",
+};
 
 export function JournalHero() {
-  preloadHero();
+  preload(artUrl("lifeguard-stand"), { as: "image", fetchPriority: "high" });
   const events = upcomingEvents(new Date());
   return (
     <>
@@ -88,11 +84,14 @@ export function JournalHero() {
         <a href="#featured-projects">Explore my work ↘</a>
       </div>
       <div className="map-wrap">
-        {/* Day in Sunlit, night in After dark (CSS picks by html.dark). Both
-            stay lazy so only the visible one downloads; the preloads above
-            start the OS theme's still early. Stills only, no video yet. */}
-        <Image className="map map-day" src={HERO.day} alt={HERO.alt} width={1520} height={739} sizes={HERO_SIZES} />
-        <Image className="map map-night" src={HERO.night} alt={HERO.alt} width={1520} height={739} sizes={HERO_SIZES} />
+        {/* Let the browser prioritize only the visible lazy still. An OS-only
+            preload can fetch the wrong season or a theme overridden by the dial. */}
+        {[HERO, CHRISTMAS_HERO].map((scene) => (
+          <span key={scene.day} className={scene === HERO ? "regular-shore" : "christmas-shore"}>
+            <Image className="map map-day" src={scene.day} alt={scene.alt} width={1520} height={739} sizes={HERO_SIZES} fetchPriority="high" />
+            <Image className="map map-night" src={scene.night} alt={scene.alt} width={1520} height={739} sizes={HERO_SIZES} fetchPriority="high" />
+          </span>
+        ))}
         <span className="edge">JACKSONVILLE, FL • FIRST COAST FLORIDA</span>
         <Ribbon>Now on the First Coast.</Ribbon>
       </div>
