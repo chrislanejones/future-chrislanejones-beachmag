@@ -1,0 +1,67 @@
+/* The ordinary shore remains the fallback with scripts disabled or Vice active. */
+.regular-shore { display: contents; }
+.christmas-shore, .tower-trim, .footer-lights { display: none; }
+html.christmas:not(.vice) {
+  & .regular-shore { display: none; }
+  & .christmas-shore { display: contents; }
+  & #coastal-art .christmas-shore .map { object-position: 92% 23%; }
+  & .tower-trim { display: inline; }
+  & .tower-night { display: none; }
+
+  /* A small holly sprig sits over the waves without widening the wordmark. */
+  & #site-nav .brand-marks { position: relative; }
+  & #site-nav .brand-marks::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    top: -5px;
+    width: 23px;
+    height: 17px;
+    background: url("/art/holly.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  & .footer-lights {
+    display: flex;
+    overflow: hidden;
+    margin: -18px 0 16px;
+    pointer-events: none;
+  }
+  & .footer-lights svg { flex: 1 0 120px; min-width: 0; }
+  & :is(.beach-girl, .surfer-guy) .hat-crown {
+    fill: var(--christmas-red);
+  }
+  & .hat-puff { fill: var(--coast-cream); }
+  &.dark {
+    & .tower-day { display: none; }
+    & .tower-night { display: inline; filter: drop-shadow(0 0 3px var(--christmas-gold)); }
+    & .christmas-bulb { color: var(--christmas-light); }
+    & #coastal-art .lifeguard-drawing.beach-figure { color: var(--christmas-gold); }
+  }
+
+  /* Keep the sketch clear of the headline, switch and CTA. */
+  @media (min-width: 960px) {
+    & #coastal-art .lifeguard-drawing.beach-figure {
+      top: 129px;
+      right: 5%;
+      width: 31%;
+      height: 240px;
+      opacity: 1;
+    }
+    & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
+  }
+  @media (max-width: 959px) {
+    & #coastal-art .lifeguard-drawing.beach-figure {
+      position: relative;
+      top: auto;
+      right: auto;
+      width: 100%;
+      height: clamp(175px, 39vw, 255px);
+      margin: 18px auto 0;
+      opacity: 1;
+    }
+    & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .christmas-bulb, & .lifeguard-drawing { transition: color .45s ease; }
+  }
+}

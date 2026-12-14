@@ -1,5 +1,6 @@
 "use client";
 
+import { FooterLights } from "./christmas-lights";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -66,6 +67,7 @@ export function SiteFooter({ offline = false }: { offline?: boolean }) {
   const vice = useVice();
   return (
     <footer id="coastal-footer" aria-label="Site footer">
+      <FooterLights />
       <div className="footer-sendoff">
         <div>
           <p className="footer-kicker">{vice ? "THE BEACH CITY EDITION" : "THE COASTAL EDITION"} / UNTIL NEXT TIME</p>
