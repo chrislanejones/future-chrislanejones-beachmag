@@ -1,3 +1,4 @@
+.scene-lights { display: none; }
 /* The ordinary shore remains the fallback with scripts disabled or Vice active. */
 .regular-shore { display: contents; }
 .christmas-shore, .tower-trim, .footer-lights { display: none; }
@@ -38,28 +39,58 @@ html.christmas:not(.vice) {
     & #coastal-art .lifeguard-drawing.beach-figure { color: var(--christmas-gold); }
   }
 
-  /* Keep the sketch clear of the headline, switch and CTA. */
+  /* Keep the original 380 × 440 stand, leaving headroom below the dial. */
+  & #coastal-art .lifeguard-drawing.beach-figure { opacity: 1; }
+  & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
+  & #coastal-art:has(.lifeguard-drawing) .sub a {
+    background: var(--paper);
+    box-shadow: 0 0 0 4px var(--paper);
+  }
   @media (min-width: 960px) {
-    & #coastal-art .lifeguard-drawing.beach-figure {
-      top: 129px;
-      right: 5%;
-      width: 31%;
-      height: 240px;
-      opacity: 1;
-    }
-    & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
+    & #coastal-art .lifeguard-drawing.beach-figure { top: 78px; }
+  }
+  @media (max-width: 640px) {
+    & #coastal-art .christmas-shore .map { height: auto; aspect-ratio: 1.6; }
   }
   @media (max-width: 959px) {
     & #coastal-art .lifeguard-drawing.beach-figure {
       position: relative;
-      top: auto;
-      right: auto;
-      width: 100%;
-      height: clamp(175px, 39vw, 255px);
-      margin: 18px auto 0;
-      opacity: 1;
+      inset: auto;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 380 / 440;
+      margin: 12px auto 0;
     }
-    & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
+  }
+
+  /* Match object-fit: cover and the photo's individual focal point. */
+  & .scene-lights {
+    display: block;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+  }
+  & .scene-lights svg {
+    position: absolute;
+    width: max(100%, 183.2cqh);
+    height: max(100%, 54.6cqw);
+    max-width: none;
+  }
+  &.dark .scene-bulbs {
+    stroke: var(--christmas-light);
+    filter: drop-shadow(0 0 1.4px var(--christmas-gold));
+  }
+
+  /* Pages with a portrait, event photo or text instead of a 3D scene. */
+  & .interior:not(:has(.polaroid-scene)) h1:first-of-type::after,
+  & .event-detail-heading .event-detail-intro::before {
+    content: "";
+    display: block;
+    width: min(100%, 180px);
+    height: 20px;
+    margin: 10px 0;
+    background: url("/art/light-strand.svg") center / contain no-repeat;
   }
   @media (prefers-reduced-motion: no-preference) {
     & .christmas-bulb, & .lifeguard-drawing { transition: color .45s ease; }
