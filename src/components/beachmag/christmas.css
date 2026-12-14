@@ -3,6 +3,12 @@
 .regular-shore { display: contents; }
 .christmas-shore, .tower-trim, .footer-lights { display: none; }
 html.christmas:not(.vice) {
+  --strand-color: white;
+  --strand-opacity: .38;
+  & .christmas-bulb, & .scene-bulbs {
+    color: var(--strand-color);
+    opacity: var(--strand-opacity);
+  }
   & .regular-shore { display: none; }
   & .christmas-shore { display: contents; }
   & #coastal-art .christmas-shore .map { object-position: 92% 23%; }
@@ -33,9 +39,10 @@ html.christmas:not(.vice) {
   }
   & .hat-puff { fill: var(--coast-cream); }
   &.dark {
+    --strand-color: var(--christmas-light);
+    --strand-opacity: 1;
     & .tower-day { display: none; }
     & .tower-night { display: inline; filter: drop-shadow(0 0 3px var(--christmas-gold)); }
-    & .christmas-bulb { color: var(--christmas-light); }
     & #coastal-art .lifeguard-drawing.beach-figure { color: var(--christmas-gold); }
   }
 
@@ -78,7 +85,6 @@ html.christmas:not(.vice) {
     max-width: none;
   }
   &.dark .scene-bulbs {
-    stroke: var(--christmas-light);
     filter: drop-shadow(0 0 1.4px var(--christmas-gold));
   }
 
@@ -90,7 +96,9 @@ html.christmas:not(.vice) {
     width: min(100%, 180px);
     height: 20px;
     margin: 10px 0;
-    background: url("/art/light-strand.svg") center / contain no-repeat;
+    mask: url("/art/light-strand.svg") center / contain no-repeat;
+    background-color: var(--strand-color);
+    opacity: var(--strand-opacity);
   }
   @media (prefers-reduced-motion: no-preference) {
     & .christmas-bulb, & .lifeguard-drawing { transition: color .45s ease; }

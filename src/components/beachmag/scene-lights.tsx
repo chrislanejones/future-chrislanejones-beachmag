@@ -27,9 +27,8 @@ export function SceneLights({ path, focus }: { path: string; focus: string }) {
     <div className="scene-lights" aria-hidden="true">
       <svg viewBox="0 0 320 175" preserveAspectRatio="none" fill="none" strokeLinecap="round"
         style={{ left: x, top: y, transform: `translate(-${x}, -${y})` }}>
-        <path d={d} stroke="#254634" strokeWidth="1" />
-        <path className="scene-bulbs" d={d} stroke="#c93222" strokeDasharray=".1 9.9" strokeWidth="1.9" />
-        <path className="scene-bulbs" d={d} stroke="#ffcf53" strokeDasharray=".1 9.9" strokeDashoffset="5" strokeWidth="1.9" />
+        <path d={d} stroke="#254634" strokeOpacity=".35" strokeWidth=".65" />
+        <path className="scene-bulbs" d={d} stroke="currentColor" strokeDasharray=".1 4.9" strokeWidth="1.65" />
       </svg>
     </div>
   );
