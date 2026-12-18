@@ -2,6 +2,12 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-18 — Photos from the December No Pressure Coffee
+
+Status: pushed to `main`, which deploys chrislanejones.com.
+
+- Two photos from the CSCMP Jacksonville Roundtable's holiday coffee at Bitty & Beau's are on its event page: the counter first, then the view toward the front windows. 1080 px WebP, no EXIF.
+
 ## 2026-12-10 — Tech on Tap and DOS Coffee on /events
 
 Status: pushed to `main`, which deploys chrislanejones.com.
