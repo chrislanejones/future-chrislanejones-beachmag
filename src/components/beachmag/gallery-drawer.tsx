@@ -77,7 +77,7 @@ const Photo = ({
     onClick={onClick}
     whileHover={{ scale: 1.02 }}
     whileTap={{ scale: 0.98 }}
-    aria-label={`View ${description} bigger`}
+    aria-label={`View ${description || alt} bigger`}
   >
     <div className="p-2.5 pb-0">
       <div
@@ -245,7 +245,7 @@ const PhotoGallery = ({
               whileTap={{ scale: 0.98 }}
               onPointerDown={() => { dragged.current = false; }}
               onClick={() => { if (!dragged.current) onEnlarge(photos[currentIndex]); }}
-              aria-label={`View ${photos[currentIndex].description} bigger`}
+              aria-label={`View ${photos[currentIndex].description || photos[currentIndex].alt} bigger`}
             >
               <div className="p-2.5 pb-0">
                 <div

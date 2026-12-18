@@ -137,6 +137,7 @@ export const HOME_EVENTS: HomeEvent[] = [
       "Free for JITC members, $10 for Chamber members, $12 for non-Chamber members.",
       "Register on the JAX Chamber IT Council page.",
     ],
+    detailsTitle: "Getting in",
     url: "https://jacksonvilleitcouncil.com/about-jitc/#meetings",
     tags: ["Southside"],
   },

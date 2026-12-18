@@ -40,8 +40,9 @@ const withOwnPhoto = (photos: HeroPhoto[], own?: HeroPhoto) => (photos.length ||
 function EventHeroContent({ name, series, description, canceled, photos }: Pick<EventHeroProps, "name" | "series" | "description" | "canceled"> & { photos: HeroPhoto[] }) {
   // Gallery order is shared with the admin: the first photo is the main photo.
   const main = photos[0];
+  // Only real captions print on the polaroids; alt text is too long for the card.
   const gallery = photos.slice(0, 5).map((photo) => ({ src: photo.url, alt: photo.alt,
-    description: [photo.caption || photo.alt, photo.stock ? "Stock image" : "", photo.credit].filter(Boolean).join(" · ") }));
+    description: [photo.caption, photo.stock ? "Stock image" : "", photo.credit].filter(Boolean).join(" · ") }));
   return <header className={`event-detail-heading${main ? " has-photo" : ""}`}>
     <div>
       {/* A recurring meetup names itself here; the title is that month's episode. */}
