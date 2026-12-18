@@ -7,6 +7,7 @@
 - **Hosted by** sits in the ticket with When and Where. Tags, the note and the RSVP button run along the ticket's bottom edge. It used to sit alone in a right-hand column, beside an empty space on events with no talking points or schedule.
 - Talking points, speaker and schedule appear under the ticket only when an event has them, side by side when there's room.
 - Schedules before noon say "The morning", and JITC's prices are under "Getting in" instead of "What to build".
+- **Homepage:** "See you out there." is upright, with the next two events and then one past event (the last that wasn't canceled). With nothing ahead, it and /events say "No events scheduled right now."
 - Gallery polaroids print only real captions. The long screen-reader descriptions were running behind the photo.
 
 Validation: TypeScript, ESLint and all tests passed. Six events checked at 1280, 1020, 900 and 390px and in After dark, with no sideways scrolling.

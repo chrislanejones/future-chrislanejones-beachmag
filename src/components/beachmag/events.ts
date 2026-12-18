@@ -1,6 +1,6 @@
 // Events Chris is going to. Add one entry per event: the homepage shows the
-// next three under "See you out there.", and /events puts them all on a
-// calendar. Past events stay in the calendar and archive, but leave the homepage.
+// next two under "See you out there." plus the last one that happened, and
+// /events puts them all on a calendar with the rest of the past ones.
 // `start` and `end` are local Eastern time in ISO form, without an offset.
 export type HomeEvent = {
   slug: string;

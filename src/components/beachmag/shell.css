@@ -3230,7 +3230,9 @@ html.dark #coastal-art .map-wrap .map-night {
 
 /* Home "See you out there.": the heading and See events share a row, like the projects masthead. */
 #coastal-art .events-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 16px; margin: 0 0 20px; }
-#coastal-art .events-head h2 { margin: 0; }
+#coastal-art .events-head h2 { margin: 0; transform: none; font-style: normal; }
+#coastal-art .events .events-empty { padding: 20px 0 6px; border-top: 2px solid var(--ink); font: 400 15px/1.6 var(--font-dm-sans), sans-serif; }
+#coastal-art .events .events-past-heading { margin: 30px 0 14px; font: 900 22px/1.1 var(--font-bodoni-moda), Georgia, serif; }
 #coastal-art .events .see-all { margin-top: 0; }
 
 /* /lets-meet with Cal.com (hand-written: interior.css is generated).

@@ -189,7 +189,7 @@ function CalendarBody({ titled }: { titled: Titled }) {
           {onToday.length ? <EventList events={onToday} /> : <p className="copy">Nothing on today.</p>}
           <h2 className="events-later-heading">Coming up.</h2>
           {events.length ? <EventList events={events} /> : (
-            <p className="copy">Nothing on the calendar yet.</p>
+            <p className="copy">No events scheduled right now.</p>
           )}
           <h2 className="events-later-heading" id="past-events">Past Events</h2>
           {archive.length ? <EventList events={archive.slice(page * PAST_PER_PAGE, (page + 1) * PAST_PER_PAGE)} /> : (

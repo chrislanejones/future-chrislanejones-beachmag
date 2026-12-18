@@ -11,7 +11,7 @@ import { BeachFigure, artUrl } from "./beach-figure";
 import { EditionButtons } from "./edition-buttons";
 import { Ribbon } from "./ribbon";
 import { SeeAll } from "./see-all";
-import { upcomingEvents } from "./events";
+import { pastEvents, upcomingEvents } from "./events";
 import { EventRow } from "./event-row";
 import { WithEventTitles } from "./event-titles";
 
@@ -68,7 +68,10 @@ const CHRISTMAS_HERO = {
 
 export function JournalHero() {
   preload(artUrl("lifeguard-stand"), { as: "image", fetchPriority: "high" });
-  const events = upcomingEvents(new Date());
+  const now = new Date();
+  const events = upcomingEvents(now, 2);
+  // The last one that happened; a called-off event isn't somewhere he was.
+  const past = pastEvents(now).filter((event) => !event.canceled).slice(0, 1);
   return (
     <>
       {/* The lifeguard stand from the beach drawing, faint behind the masthead. */}
@@ -109,8 +112,14 @@ export function JournalHero() {
               <EventRow event={event} key={event.slug} />
             ))}</WithEventTitles>
           ) : (
-            <p className="copy">Nothing on the calendar yet.</p>
+            <p className="events-empty">No events scheduled right now.</p>
           )}
+          {past.length > 0 && <>
+            <h3 className="events-past-heading">Past event</h3>
+            <WithEventTitles>{(titled) => titled(past).map((event) => (
+              <EventRow event={event} key={event.slug} />
+            ))}</WithEventTitles>
+          </>}
         </aside>
       </div>
       <ClientStrip />
