@@ -20,5 +20,7 @@ export async function POST() {
   // (a blog post shows on /blog, the homepage, the sitemap and llms.txt),
   // so refresh the whole site rather than guess which paths changed.
   revalidatePath("/", "layout");
+  // These are route files, not pages under the layout, so the line above misses them.
+  for (const file of ["/sitemap.xml", "/llms.txt", "/llms-full.txt"]) revalidatePath(file);
   return NextResponse.json({ ok: true });
 }

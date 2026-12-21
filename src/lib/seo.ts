@@ -2,16 +2,13 @@ import { Metadata } from "next";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
 import { DEFAULT_SEO } from "./seo-defaults";
-import { PERSON, SITE_URL } from "./structured-data";
+import { DEFAULT_OG_IMAGE, PERSON, SITE_URL } from "./structured-data";
 import { rethrowUnlessBuilding } from "@/lib/isr-fallback";
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL!;
 const convex = new ConvexHttpClient(convexUrl);
 
-// Next merges metadata shallowly: a page's openGraph/twitter object wholesale
-// replaces the layout's, so every page must carry its own images or social
-// cards render blank. Relative URLs resolve against metadataBase (layout.tsx).
-export const DEFAULT_OG_IMAGE = "/Professional-Photo-of-Chris-Lane-Jones.webp";
+export { DEFAULT_OG_IMAGE };
 
 /** Search results cut descriptions near 160 characters; trim long copy at a word. */
 export function metaDescription(text: string, max = 158) {

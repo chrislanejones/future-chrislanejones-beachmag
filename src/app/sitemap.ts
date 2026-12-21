@@ -8,7 +8,6 @@ import { rethrowUnlessBuilding } from '@/lib/isr-fallback'
 import { HOME_EVENTS, eventHref } from '@/components/beachmag/events'
 
 const BASE_URL = SITE_URL
-const CONVEX_SITE_URL = process.env.NEXT_PUBLIC_CONVEX_SITE_URL
 
 export const revalidate = 86400 // once a day; admin saves refresh it at once (api/revalidate)
 
@@ -91,30 +90,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     rethrowUnlessBuilding(error)
   }
 
-  if (!CONVEX_SITE_URL) {
-    return [...staticUrls, ...eventUrls, ...conferenceUrls, ...projectUrls]
-  }
-
+  // Straight from the query, like the lists above. This used to go through a
+  // fetch cached for an hour, so a new post was missing from the sitemap.
+  let blogUrls: MetadataRoute.Sitemap = []
   try {
-    const res = await fetch(`${CONVEX_SITE_URL}/sitemap-data`, {
-      next: { revalidate: 3600 },
-    })
-
-    if (!res.ok) throw new Error(`Convex sitemap-data returned ${res.status}`)
-
-    const { blogPosts } = await res.json()
-
-    const blogUrls: MetadataRoute.Sitemap = blogPosts.map((post: { slug: string; updatedAt?: number; createdAt: number }) => ({
+    const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!)
+    const posts = await convex.query(api.blogPosts.getAllPosts, {})
+    blogUrls = posts.map((post) => ({
       url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: new Date(post.updatedAt || post.createdAt),
+      lastModified: new Date(post.updatedAt),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     }))
-
-    return [...staticUrls, ...eventUrls, ...conferenceUrls, ...projectUrls, ...blogUrls]
   } catch (error) {
-    console.error('Error generating sitemap dynamic entries:', error)
+    console.error('Error fetching blog posts for sitemap:', error)
     rethrowUnlessBuilding(error)
-    return [...staticUrls, ...eventUrls, ...conferenceUrls, ...projectUrls]
   }
+
+  return [...staticUrls, ...eventUrls, ...conferenceUrls, ...projectUrls, ...blogUrls]
 }

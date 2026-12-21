@@ -4,6 +4,11 @@
 
 export const SITE_URL = "https://www.chrislanejones.com";
 
+// Next merges metadata shallowly: a page's openGraph/twitter object wholesale
+// replaces the layout's, so every page must carry its own images or social
+// cards render blank. Relative URLs resolve against metadataBase (layout.tsx).
+export const DEFAULT_OG_IMAGE = "/Professional-Photo-of-Chris-Lane-Jones.webp";
+
 export const PERSON = {
   name: "Chris Lane Jones",
   jobTitle: "Senior Web Engineer",

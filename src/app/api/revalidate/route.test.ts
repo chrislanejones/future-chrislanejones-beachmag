@@ -38,6 +38,6 @@ describe("POST /api/revalidate", () => {
     isSiteOwner.mockReturnValue(true);
     const res = await POST();
     expect(res.status).toBe(200);
-    expect(revalidatePath).toHaveBeenCalledExactlyOnceWith("/", "layout");
+    expect(revalidatePath.mock.calls).toEqual([["/", "layout"], ["/sitemap.xml"], ["/llms.txt"], ["/llms-full.txt"]]);
   });
 });
