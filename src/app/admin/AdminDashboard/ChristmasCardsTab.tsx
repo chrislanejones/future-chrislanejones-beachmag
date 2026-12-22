@@ -5,12 +5,13 @@ import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import {
   Copy,
+  Edit2,
   ExternalLink,
   Gift,
   Mail,
   MessageCircle,
-  Pencil,
   Plus,
+  Save,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ import type { Doc } from "../../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+
+const ICON = "text-muted hover:text-ink"; // the row buttons, like the Redirects list in Settings
 
 type Card = Doc<"christmasCards">;
 
@@ -75,51 +78,57 @@ export default function ChristmasCardsTab() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <form
-        onSubmit={add}
-        className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6"
-      >
-        <label htmlFor="christmas-name" className="block font-semibold text-ink">
-          Who is the card for?
-        </label>
-        <p id="christmas-name-help" className="text-sm text-muted mt-1 mb-3">
-          The cover will say &ldquo;Merry Christmas, {name.trim() || "Bob"}&rdquo;. Each person gets
-          their own link.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Input
-            id="christmas-name"
-            aria-describedby="christmas-name-help"
-            className="flex-1 min-w-48"
-            value={name}
-            maxLength={40}
-            autoComplete="off"
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Bob and Sue"
-          />
-          <Button type="submit" variant="primary" className="gap-2" disabled={busy || !name.trim()}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            {busy ? "Making…" : "Make their link"}
-          </Button>
-        </div>
-      </form>
-
-      <section className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6">
-        <h2 className="font-semibold text-ink mb-3">
-          Cards{cards ? ` (${cards.length})` : ""}
-        </h2>
-        {cards === undefined && <p className="text-sm text-muted">Loading…</p>}
-        {cards?.length === 0 && (
-          <div className="py-10 text-center text-muted">
-            <Gift className="w-10 h-10 mx-auto opacity-40 mb-3" aria-hidden="true" />
-            <p className="text-sm">No cards yet. Type a name above to make the first link.</p>
+      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-accent/10 rounded-lg">
+            <Gift className="w-5 h-5 text-accent" aria-hidden="true" />
           </div>
+          <div>
+            <h2 className="text-lg font-bold text-ink">Christmas Cards{cards ? ` (${cards.length})` : ""}</h2>
+            <p className="text-sm text-muted">Each person gets their own private link</p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={add}
+          className="mb-6 p-4 bg-(--color-muted-accent) rounded-xl border border-(--color-border) space-y-2"
+        >
+          <label htmlFor="christmas-name" className="block text-xs font-medium text-muted uppercase tracking-wide">
+            Who is the card for?
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              id="christmas-name"
+              aria-describedby="christmas-name-help"
+              className="flex-1 min-w-48"
+              value={name}
+              maxLength={40}
+              autoComplete="off"
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Bob and Sue"
+            />
+            <Button type="submit" variant="primary" size="sm" className="gap-2" disabled={busy || !name.trim()}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {busy ? "Making…" : "Add Card"}
+            </Button>
+          </div>
+          <p id="christmas-name-help" className="text-xs text-muted">
+            The cover will say &ldquo;Merry Christmas, {name.trim() || "Bob"}&rdquo;. The link is copied for you.
+          </p>
+        </form>
+
+        {cards === undefined && <p role="status" className="text-sm text-muted">Loading…</p>}
+        {cards?.length === 0 && (
+          <p className="text-sm text-muted text-center py-8">No cards yet. Type a name above to make the first link.</p>
         )}
-        <ul className="divide-y divide-(--color-border)">
+        <ul className="space-y-2">
           {cards?.map((card) => (
-            <li key={card._id} className="flex flex-wrap items-center gap-3 py-3">
+            <li
+              key={card._id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-xl bg-(--color-muted-accent) border border-(--color-border)"
+            >
               {editing?.card._id === card._id ? (
-                <form onSubmit={saveName} className="flex flex-1 flex-wrap gap-2">
+                <form onSubmit={saveName} className="flex flex-1 flex-wrap items-center gap-2">
                   <Input
                     autoFocus
                     aria-label={`New name for ${card.name}`}
@@ -129,54 +138,53 @@ export default function ChristmasCardsTab() {
                     onChange={(e) => setEditing({ card, name: e.target.value })}
                     onKeyDown={(e) => e.key === "Escape" && setEditing(null)}
                   />
-                  <Button type="submit" variant="primary" size="sm" disabled={!editing.name.trim()}>
-                    Save
-                  </Button>
                   <Button variant="secondary" size="sm" onClick={() => setEditing(null)}>
                     Cancel
+                  </Button>
+                  <Button type="submit" variant="primary" size="sm" className="gap-2" disabled={!editing.name.trim()}>
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                    Save
                   </Button>
                 </form>
               ) : (
                 <>
-                  <div className="flex-1 min-w-48">
-                    <p className="font-medium text-ink">{card.name}</p>
-                    <p className="text-xs text-muted font-mono break-all">{linkFor(card.code)}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2"
-                      aria-label={`Copy the link for ${card.name}`}
-                      onClick={() => copy(card.code, "Link copied")}
-                    >
-                      <Copy className="w-4 h-4" aria-hidden="true" />
-                      Copy
+                  <p className="flex-1 min-w-32 text-sm font-medium text-ink break-words">{card.name}</p>
+                  <code className="text-sm font-mono text-muted">/{card.code}</code>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the link for ${card.name}`} title="Copy the link" onClick={() => copy(card.code, "Link copied")}>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
-                    <Button asChild variant="secondary" size="icon-sm">
+                    <Button asChild variant="ghost" size="icon-sm" className={ICON}>
                       <a href={`sms:?&body=${encodeURIComponent(wordsFor(card))}`} aria-label={`Text the link to ${card.name}`} title="Text it">
-                        <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                        <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </Button>
-                    <Button asChild variant="secondary" size="icon-sm">
+                    <Button asChild variant="ghost" size="icon-sm" className={ICON}>
                       <a
                         href={`mailto:?subject=${encodeURIComponent("Merry Christmas")}&body=${encodeURIComponent(wordsFor(card))}`}
                         aria-label={`Email the link to ${card.name}`}
                         title="Email it"
                       >
-                        <Mail className="w-4 h-4" aria-hidden="true" />
+                        <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </Button>
-                    <Button asChild variant="secondary" size="icon-sm">
+                    <Button asChild variant="ghost" size="icon-sm" className={ICON}>
                       <a href={linkFor(card.code)} target="_blank" rel="noopener noreferrer" aria-label={`Open the card for ${card.name}`} title="Open it">
-                        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </Button>
-                    <Button variant="secondary" size="icon-sm" aria-label={`Change the name ${card.name}`} title="Change the name" onClick={() => setEditing({ card, name: card.name })}>
-                      <Pencil className="w-4 h-4" aria-hidden="true" />
+                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Change the name ${card.name}`} title="Change the name" onClick={() => setEditing({ card, name: card.name })}>
+                      <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
-                    <Button variant="secondary" size="icon-sm" aria-label={`Remove ${card.name}`} title="Remove" onClick={() => setRemoving(card)}>
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="text-muted hover:text-(--color-danger) hover:bg-(--color-danger)/10"
+                      aria-label={`Remove ${card.name}`}
+                      title="Remove"
+                      onClick={() => setRemoving(card)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
                   </div>
                 </>
@@ -184,7 +192,7 @@ export default function ChristmasCardsTab() {
             </li>
           ))}
         </ul>
-      </section>
+      </div>
 
       {removing && (
         <ConfirmDialog
