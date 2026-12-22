@@ -17,8 +17,6 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 ## /design-system (11-16-2026)
 
 - **Production Convex rows still say /logo-page.** The 308 redirect covers them meanwhile. In the live admin: `footerNavLinks` row `k974gxdvmkyaqjr2cer7drjdks7wbrmv` (href `/logo-page` → `/design-system`, label "About The Logo" → "Design System"); `seoMetadata` row for `/logo-page` (path, title, description, canonicalUrl); `pageHeaders` row for `/logo-page` (path, title "Design System", breadcrumbPage, description). Until then the page uses the static copy in `seo-defaults.ts` and `page-headers.ts`.
-- **`convex/christmasCards.ts` isn't deployed.** The admin's Christmas Cards tab and the `/christmas` route need one `convex deploy` from `main` (it carries `seo.ts` below too). The card itself goes live after that ([ADR-027](docs/adr/027-christmas-card-links-in-convex.md)).
-- **`convex/seo.ts` isn't deployed.** `KNOWN_PATHS` and the seed now name `/design-system`. The deployed copy still lists `/logo-page`, so the admin's "stale SEO" cleanup would call a new `/design-system` row stale until the next `convex deploy`.
 - **`--bm-font-display` and `--bm-font-body` don't resolve.** globals.css sets them on `:root` from `--font-bodoni-moda` / `--font-dm-sans`, which only exist on `[data-beachmag]`, so anything reading them falls back to its inherited font. Nothing uses them yet; design-system.css reads the font variables directly.
 - **`/color-guide` overlaps `/design-system`.** It documents the earlier beach site's blue palette, not the magazine's. Retire it or redirect it.
 - **`.logoMedia` and `.lineArt` in `coastal/interior.module.css` are unused** now that the logo page is gone.
