@@ -12,6 +12,7 @@ import type * as authz from "../authz.js";
 import type * as blogPosts from "../blogPosts.js";
 import type * as browserLinks from "../browserLinks.js";
 import type * as careerTimeline from "../careerTimeline.js";
+import type * as christmasCards from "../christmasCards.js";
 import type * as clients from "../clients.js";
 import type * as conferences from "../conferences.js";
 import type * as contactMessages from "../contactMessages.js";
@@ -45,6 +46,7 @@ declare const fullApi: ApiFromModules<{
   blogPosts: typeof blogPosts;
   browserLinks: typeof browserLinks;
   careerTimeline: typeof careerTimeline;
+  christmasCards: typeof christmasCards;
   clients: typeof clients;
   conferences: typeof conferences;
   contactMessages: typeof contactMessages;

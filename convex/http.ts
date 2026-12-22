@@ -1,6 +1,6 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 
 const http = httpRouter();
 
@@ -48,6 +48,24 @@ http.route({
     return new Response(JSON.stringify(redirects), {
       headers: {
         "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
+    });
+  }),
+});
+
+// The Christmas card asks who its link is for: /christmas?code=7f3a9c2e.
+// { card: null } means there is no such link.
+http.route({
+  path: "/christmas",
+  method: "GET",
+  handler: httpAction(async (ctx, request) => {
+    const code = new URL(request.url).searchParams.get("code") ?? "";
+    const card = await ctx.runQuery(internal.christmasCards.byCode, { code });
+    return new Response(JSON.stringify({ card }), {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
         "Access-Control-Allow-Origin": "*",
       },
     });

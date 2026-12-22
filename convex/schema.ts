@@ -289,6 +289,14 @@ export default defineSchema({
     .index("by_order", ["order"])
     .index("by_created", ["createdAt"]),
 
+  // One row per person who gets the Christmas card (christmas.chrislanejones.com).
+  // `code` is the random part of their link; the names are private (ADR-027).
+  christmasCards: defineTable({
+    code: v.string(),
+    name: v.string(),
+    updatedAt: v.number(),
+  }).index("by_code", ["code"]),
+
   // The password-locked /audio page's playlist. The MP3s live in Convex
   // storage, never in the (public) repo; privateAudio:unlock hands out their
   // URLs only for the right password. Added with scripts/upload-private-audio.sh.

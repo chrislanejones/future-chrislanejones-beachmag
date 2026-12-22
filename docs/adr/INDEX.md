@@ -41,3 +41,4 @@ Written on 2026-10-21 from the current implementation. Draft records do not impl
 | [024](024-radix-context-menu-for-the-sandcastle.md) | The sandcastle gets a right-click / long-press menu built on Radix ContextMenu, wrapped as shadcn's `context-menu.tsx` | accepted | 2026-11-09 |
 | [025](025-event-title-overrides-in-convex.md) | Event titles can be overridden from the admin panel through a Convex `eventTitles` table; the event list itself stays in code | draft | 2026-11-10 |
 | [026](026-daily-isr-with-admin-refresh.md) | Public pages refresh once a day, and every admin save refreshes the whole site | draft | 2026-11-11 |
+| [027](027-christmas-card-links-in-convex.md) | Each Christmas card gets a private link, made in the admin panel and kept in a Convex `christmasCards` table | draft | 2026-12-22 |

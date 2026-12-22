@@ -19,6 +19,7 @@ import {
   Database,
   ArrowRight,
   Activity,
+  Gift,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
@@ -47,6 +48,7 @@ import EngagementTabEnhanced from "./EngagementTabEnhanced";
 import ProjectsTabEnhanced from "./ProjectsTabEnhanced";
 import ClientsTabEnhanced from "./ClientsTabEnhanced";
 import EventsTab from "./EventsTab";
+import ChristmasCardsTab from "./ChristmasCardsTab";
 import ConferencesTabEnhanced from "./ConferencesTabEnhanced";
 import ProfileSocialTabEnhanced, {
   profileSocialSubsections,
@@ -245,6 +247,7 @@ const AdminDashboard = () => {
     { id: "conferences", label: "Conferences", icon: Globe },
     { id: "career", label: "Career Timeline", icon: Calendar },
     { id: "links", label: "Links Manager", icon: Link },
+    { id: "christmas", label: "Christmas Cards", icon: Gift },
     { id: "messages", label: "Messages", icon: MessageSquare },
     { id: "blog-posts", label: "Blog Posts", icon: FileText },
     { id: "engagement", label: "Comments & Likes", icon: Heart },
@@ -272,6 +275,8 @@ const AdminDashboard = () => {
         return <CareerTimelineTabEnhanced />;
       case "links":
         return <LinksManagerTabEnhanced />;
+      case "christmas":
+        return <ChristmasCardsTab />;
       case "messages":
         return <MessagesTabEnhanced />;
       case "blog-posts":
