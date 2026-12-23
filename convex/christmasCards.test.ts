@@ -53,6 +53,22 @@ describe("Christmas cards", () => {
     expect((await ask(code)).body).toEqual({ card: null });
   });
 
+  test("the owner sees that a card was opened", async () => {
+    const { t, owner } = setup();
+    const open = (code: string) => t.fetch(`/christmas/opened?code=${code}`, { method: "POST" });
+    const opened = async () => (await owner.query(api.christmasCards.list)).map((card) => card.openedAt);
+    const code = await owner.mutation(api.christmasCards.create, { name: "Bob" });
+    expect((await open("00000000")).status).toBe(204); // a wrong link looks no different
+    expect(await opened()).toEqual([undefined]);
+    const answer = await open(code);
+    expect(answer.status).toBe(204);
+    expect(answer.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    const [first] = await opened();
+    expect(first).toBeGreaterThan(0);
+    await open(code);
+    expect(await opened()).toEqual([first]); // only the first time is kept
+  });
+
   test("names that would not fit the cover are refused", async () => {
     const { owner } = setup();
     for (const name of ["   ", "x".repeat(41), "<b>Bob</b>", "Bob 2"]) {

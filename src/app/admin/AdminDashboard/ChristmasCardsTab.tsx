@@ -8,6 +8,7 @@ import {
   Edit2,
   ExternalLink,
   Gift,
+  MailOpen,
   Mail,
   MessageCircle,
   Plus,
@@ -26,6 +27,8 @@ const ICON = "text-muted hover:text-ink"; // the row buttons, like the Redirects
 type Card = Doc<"christmasCards">;
 
 const linkFor = (code: string) => `https://christmas.chrislanejones.com/${code}`;
+/** Your own look at it: the card doesn't count this one (src/link.ts there). */
+const lookAt = (code: string) => `${linkFor(code)}?look`;
 const wordsFor = (card: Card) =>
   `Merry Christmas, ${card.name}! Here is your card: ${linkFor(card.code)}`;
 const why = (error: unknown) =>
@@ -149,6 +152,14 @@ export default function ChristmasCardsTab() {
               ) : (
                 <>
                   <p className="flex-1 min-w-32 text-sm font-medium text-ink break-words">{card.name}</p>
+                  <span className={`flex items-center gap-1.5 text-xs ${card.openedAt ? "font-medium text-ink" : "text-muted"}`}>
+                    {card.openedAt ? (
+                      <MailOpen className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                    ) : (
+                      <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    {card.openedAt ? "Opened" : "Not opened"}
+                  </span>
                   <code className="text-sm font-mono text-muted">/{card.code}</code>
                   <div className="flex items-center gap-1 shrink-0">
                     <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the link for ${card.name}`} title="Copy the link" onClick={() => copy(card.code, "Link copied")}>
@@ -169,7 +180,7 @@ export default function ChristmasCardsTab() {
                       </a>
                     </Button>
                     <Button asChild variant="ghost" size="icon-sm" className={ICON}>
-                      <a href={linkFor(card.code)} target="_blank" rel="noopener noreferrer" aria-label={`Open the card for ${card.name}`} title="Open it">
+                      <a href={lookAt(card.code)} target="_blank" rel="noopener noreferrer" aria-label={`Open the card for ${card.name}`} title="Open it (not counted)">
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </Button>

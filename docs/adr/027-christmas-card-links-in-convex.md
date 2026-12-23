@@ -14,6 +14,10 @@ time through the HTTP route `GET /christmas?code=…`, which answers `{ card: { 
 `{ card: null }`. The lookup behind it is an internal query. Renaming keeps the code, so a link
 already sent keeps working.
 
+Since 12-23-2026 the card also says when it is opened, through `POST /christmas/opened?code=…`. The
+first time is kept as `openedAt`, and the tab shows Opened or Not opened. The tab's own Open button adds
+`?look`, which the card doesn't report. Anything more detailed is in Google Analytics, by the link's code.
+
 ## Consequences
 + Names are never in a link, in either repo, or in a list anyone but the owner can read.
 + Additive: one table, one route, nothing migrated.

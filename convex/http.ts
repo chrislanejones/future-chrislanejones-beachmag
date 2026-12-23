@@ -72,4 +72,18 @@ http.route({
   }),
 });
 
+// And says when it has been opened. The answer is the same for any code, so it gives nothing away.
+http.route({
+  path: "/christmas/opened",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const code = new URL(request.url).searchParams.get("code") ?? "";
+    await ctx.runMutation(internal.christmasCards.markOpened, { code });
+    return new Response(null, {
+      status: 204,
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  }),
+});
+
 export default http;

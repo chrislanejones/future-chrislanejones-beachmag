@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import {
+  internalMutation,
   internalQuery,
   mutation,
   query,
@@ -72,6 +73,19 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await ctx.db.delete(args.id);
+  },
+});
+
+// The card says it has been opened, through /christmas/opened in http.ts.
+export const markOpened = internalMutation({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    if (!CODE.test(code)) return;
+    const card = await ctx.db
+      .query("christmasCards")
+      .withIndex("by_code", (q) => q.eq("code", code))
+      .first();
+    if (card && !card.openedAt) await ctx.db.patch(card._id, { openedAt: Date.now() });
   },
 });
 

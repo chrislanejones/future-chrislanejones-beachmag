@@ -295,6 +295,7 @@ export default defineSchema({
     code: v.string(),
     name: v.string(),
     updatedAt: v.number(),
+    openedAt: v.optional(v.number()), // the first time; missing: not opened
   }).index("by_code", ["code"]),
 
   // The password-locked /audio page's playlist. The MP3s live in Convex

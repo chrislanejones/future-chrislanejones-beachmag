@@ -2,6 +2,11 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-23 — Christmas Cards says who opened theirs
+
+- Each card in the admin's Christmas Cards tab says Opened or Not opened. Looking at one with the tab's own Open button doesn't count.
+- Needs a `convex deploy` before the site and the card (ADR-020): one optional field and one route, `POST /christmas/opened`.
+
 ## 2026-12-18 — Event pages: the host joins the ticket
 
 - **Hosted by** sits in the ticket with When and Where. Tags, the note and the RSVP button run along the ticket's bottom edge. It used to sit alone in a right-hand column, beside an empty space on events with no talking points or schedule.
