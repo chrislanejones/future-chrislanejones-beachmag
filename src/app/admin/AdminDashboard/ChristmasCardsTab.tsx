@@ -29,14 +29,15 @@ type Card = Doc<"christmasCards">;
 const linkFor = (code: string) => `https://christmas.chrislanejones.com/${code}`;
 /** Your own look at it: the card doesn't count this one (src/link.ts there). */
 const lookAt = (code: string) => `${linkFor(code)}?look`;
-const wordsFor = (card: Card) =>
-  `Merry Christmas, ${card.name}! Here is your card: ${linkFor(card.code)}`;
+/** The text to paste into a message: the link sits on its own line so the preview shows. */
+const wordsFor = (name: string, code: string) =>
+  `Merry Christmas, ${name}!\n${linkFor(code)} <-- I built you a 3D Christmas card you can play with`;
 const why = (error: unknown) =>
   error instanceof ConvexError ? String(error.data) : "That did not save. Try again.";
 
-async function copy(code: string, done: string) {
+async function copy(text: string, done: string) {
   try {
-    await navigator.clipboard.writeText(linkFor(code));
+    await navigator.clipboard.writeText(text);
     toast.success(done);
   } catch {
     toast.error("The browser did not allow copying. Open the link and copy it from there.");
@@ -59,7 +60,7 @@ export default function ChristmasCardsTab() {
     try {
       const code = await create({ name });
       setName("");
-      await copy(code, "Link made and copied");
+      await copy(wordsFor(name.trim(), code), "Card made. The message is copied");
     } catch (error) {
       toast.error(why(error));
     } finally {
@@ -116,7 +117,7 @@ export default function ChristmasCardsTab() {
             </Button>
           </div>
           <p id="christmas-name-help" className="text-xs text-muted">
-            The cover will say &ldquo;Merry Christmas, {name.trim() || "Bob"}&rdquo;. The link is copied for you.
+            The cover will say &ldquo;Merry Christmas, {name.trim() || "Bob"}&rdquo;. The message and link are copied for you to paste.
           </p>
         </form>
 
@@ -162,17 +163,15 @@ export default function ChristmasCardsTab() {
                   </span>
                   <code className="text-sm font-mono text-muted">/{card.code}</code>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the link for ${card.name}`} title="Copy the link" onClick={() => copy(card.code, "Link copied")}>
+                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the link for ${card.name}`} title="Copy the link" onClick={() => copy(linkFor(card.code), "Link copied")}>
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
-                    <Button asChild variant="ghost" size="icon-sm" className={ICON}>
-                      <a href={`sms:?&body=${encodeURIComponent(wordsFor(card))}`} aria-label={`Text the link to ${card.name}`} title="Text it">
-                        <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
+                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the message for ${card.name}`} title="Copy the message to text" onClick={() => copy(wordsFor(card.name, card.code), "Message copied")}>
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
                     <Button asChild variant="ghost" size="icon-sm" className={ICON}>
                       <a
-                        href={`mailto:?subject=${encodeURIComponent("Merry Christmas")}&body=${encodeURIComponent(wordsFor(card))}`}
+                        href={`mailto:?subject=${encodeURIComponent("Merry Christmas")}&body=${encodeURIComponent(wordsFor(card.name, card.code))}`}
                         aria-label={`Email the link to ${card.name}`}
                         title="Email it"
                       >
