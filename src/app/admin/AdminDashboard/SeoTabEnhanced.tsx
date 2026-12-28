@@ -94,7 +94,7 @@ function PageTags({ entry, stale }: { entry: PageEntry; stale: boolean }) {
     entry.headerEntry && { text: "Banner", title: "Has its own banner text", tint: "border-(--color-control-border)" },
   ];
   return (
-    <span className="flex shrink-0 flex-col items-stretch gap-1 text-center text-xs">
+    <span className="flex w-18 shrink-0 flex-col gap-1 text-center text-xs whitespace-nowrap">
       {tags.map(
         (tag) =>
           tag && (

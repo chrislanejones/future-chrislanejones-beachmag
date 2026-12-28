@@ -6,7 +6,7 @@
 
 - Trash cans are outlined red buttons at rest, not only on hover, on every tab (`variant="danger"`). Open and Edit icons beside them are outlined too.
 - A primary button that is off, like Save All, is an outline with readable words instead of a faded fill. Outlined buttons have a visible border in dark mode.
-- SEO & Title Manager: the list's colored dots are now words. **SEO 75** is the saved score out of 100, **No SEO** means nothing is saved yet, **Banner** means the page has its own banner text, and **Stale** means it isn't a page on the site.
+- SEO & Title Manager: the list's colored dots are now words. **SEO 75** is the saved score out of 100, **No SEO** means nothing is saved yet, **Banner** means the page has its own banner text, and **Stale** means it isn't a page on the site. Every label is the same width.
 - No Convex changes.
 
 Validation: TypeScript, ESLint and all tests passed. Five tabs were measured in light and dark at 390, 1024 and 1440px with sample data.
