@@ -238,7 +238,7 @@ export default function BlogPostPage({
         title={post.title}
         intro={post.excerpt}
         path="/blog"
-        caption="A little world. A big rabbit hole."
+        caption="Notes from the First Coast."
         article
       />
       <ArchiveLayout index={sections}>
