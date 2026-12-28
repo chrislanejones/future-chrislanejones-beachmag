@@ -1,6 +1,9 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+// The holiday cards in the admin panel (ADR-028).
+export const cardKind = v.union(v.literal("christmas"), v.literal("holidays"));
+
 // Projects are either apps/tools or client websites; the UI and seed use exactly these.
 export const projectCategory = v.union(v.literal("app"), v.literal("website"));
 
@@ -289,14 +292,19 @@ export default defineSchema({
     .index("by_order", ["order"])
     .index("by_created", ["createdAt"]),
 
-  // One row per person who gets the Christmas card (christmas.chrislanejones.com).
+  // One row per person who gets a holiday card (christmas.chrislanejones.com).
   // `code` is the random part of their link; the names are private (ADR-027).
+  // The table kept its first name when Happy Holidays cards joined (ADR-028).
   christmasCards: defineTable({
     code: v.string(),
     name: v.string(),
     updatedAt: v.number(),
     openedAt: v.optional(v.number()), // the first time; missing: not opened
-  }).index("by_code", ["code"]),
+    kind: v.optional(cardKind), // missing: a Christmas card
+    everyone: v.optional(v.literal(true)), // the one public link per kind
+  })
+    .index("by_code", ["code"])
+    .index("by_everyone", ["everyone"]),
 
   // The password-locked /audio page's playlist. The MP3s live in Convex
   // storage, never in the (public) repo; privateAudio:unlock hands out their

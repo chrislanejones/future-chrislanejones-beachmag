@@ -1,5 +1,5 @@
 # ADR-027: Each Christmas card gets a private link, made in the admin panel and kept in a Convex `christmasCards` table
-Date: 2026-12-22   Status: draft
+Date: 2026-12-22   Status: draft; extended by [028](028-holiday-cards-and-a-link-for-everyone.md)
 
 ## Context
 The 3D Christmas card is its own app (the private `christmas-card` repo, its own Vercel project) at
@@ -31,7 +31,7 @@ first time is kept as `openedAt`, and the tab shows Opened or Not opened. The ta
 
 ## Evidence
 [Functions](../../convex/christmasCards.ts), [tests](../../convex/christmasCards.test.ts),
-[route](../../convex/http.ts), [admin tab](../../src/app/admin/AdminDashboard/ChristmasCardsTab.tsx),
+[route](../../convex/http.ts), [admin tab](../../src/app/admin/AdminDashboard/HolidayCardsTab.tsx),
 [ADR-020](020-separate-frontend-and-backend-deployments.md): deploy Convex before the site.
 
 Reversal cost: low. Drop the table, the route and the tab.

@@ -55,7 +55,7 @@ http.route({
 });
 
 // The Christmas card asks who its link is for: /christmas?code=7f3a9c2e.
-// { card: null } means there is no such link.
+// { card: null } means there is no such link. A Happy Holidays card adds kind: "holidays".
 http.route({
   path: "/christmas",
   method: "GET",

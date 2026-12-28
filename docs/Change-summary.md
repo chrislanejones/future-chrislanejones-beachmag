@@ -2,6 +2,15 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-28 — Christmas Cards is now Holiday Cards
+
+- The tab has two columns like Links Manager: Christmas Cards and Happy Holidays Cards on the left, the people on the right.
+- The list shows 20 to a page, with a search by name or link code.
+- **Merry Christmas, everyone** is pinned above the list: one public link for the blog, which search and pages don't move. Add to Projects page puts the card on /projects with that link.
+- Needs a `convex deploy` before the site (ADR-020): two optional fields and one index (ADR-028).
+
+Validation: TypeScript, ESLint and all tests passed. The tab was used with sample data at 1200 and 390px, not against Convex.
+
 ## 2026-12-23 — Christmas Cards says who opened theirs
 
 - Each card in the admin's Christmas Cards tab says Opened or Not opened. Looking at one with the tab's own Open button doesn't count.

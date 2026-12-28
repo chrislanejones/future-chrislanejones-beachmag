@@ -7,7 +7,7 @@ import schema from "./schema";
 const modules = import.meta.glob("./**/*.ts");
 const OWNER = "user_owner_test";
 
-describe("Christmas cards", () => {
+describe("holiday cards", () => {
   const saved = process.env.ADMIN_USER_IDS;
   beforeEach(() => {
     process.env.ADMIN_USER_IDS = OWNER;
@@ -67,6 +67,33 @@ describe("Christmas cards", () => {
     expect(first).toBeGreaterThan(0);
     await open(code);
     expect(await opened()).toEqual([first]); // only the first time is kept
+  });
+
+  test("a Happy Holidays link says which card it is; a Christmas link answers as before", async () => {
+    const { t, owner, ask } = setup();
+    const code = await owner.mutation(api.christmasCards.create, { name: "Ana", kind: "holidays" });
+    expect((await ask(code)).body).toEqual({ card: { name: "Ana", kind: "holidays" } });
+    // a row from before there were kinds
+    await t.run((ctx) => ctx.db.insert("christmasCards", { code: "0a1b2c3d", name: "Bob", updatedAt: 1 }));
+    expect((await ask("0a1b2c3d")).body).toEqual({ card: { name: "Bob" } });
+    expect((await owner.query(api.christmasCards.list)).map((card) => card.name)).toEqual(["Bob", "Ana"]);
+  });
+
+  test("each kind has one link for everyone, which stays out of the list and can't be changed", async () => {
+    const { t, owner, ask } = setup();
+    const code = await owner.mutation(api.christmasCards.createEveryone, { kind: "christmas" });
+    expect(await owner.mutation(api.christmasCards.createEveryone, { kind: "christmas" })).toBe(code);
+    const other = await owner.mutation(api.christmasCards.createEveryone, { kind: "holidays" });
+    expect(other).not.toBe(code);
+    expect((await ask(code)).body).toEqual({ card: { name: "everyone" } });
+    expect(await owner.query(api.christmasCards.list)).toEqual([]);
+    const pinned = await owner.query(api.christmasCards.listEveryone);
+    expect(pinned.map((card) => card.code)).toEqual([code, other]);
+    const id = pinned[0]._id;
+    await expect(owner.mutation(api.christmasCards.rename, { id, name: "Eve" })).rejects.toThrow();
+    await expect(owner.mutation(api.christmasCards.remove, { id })).rejects.toThrow();
+    expect(await t.query(api.christmasCards.listEveryone)).toEqual([]);
+    await expect(t.mutation(api.christmasCards.createEveryone, { kind: "christmas" })).rejects.toThrow();
   });
 
   test("names that would not fit the cover are refused", async () => {

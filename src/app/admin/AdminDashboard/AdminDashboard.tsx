@@ -48,7 +48,7 @@ import EngagementTabEnhanced from "./EngagementTabEnhanced";
 import ProjectsTabEnhanced from "./ProjectsTabEnhanced";
 import ClientsTabEnhanced from "./ClientsTabEnhanced";
 import EventsTab from "./EventsTab";
-import ChristmasCardsTab from "./ChristmasCardsTab";
+import HolidayCardsTab from "./HolidayCardsTab";
 import ConferencesTabEnhanced from "./ConferencesTabEnhanced";
 import ProfileSocialTabEnhanced, {
   profileSocialSubsections,
@@ -247,7 +247,7 @@ const AdminDashboard = () => {
     { id: "conferences", label: "Conferences", icon: Globe },
     { id: "career", label: "Career Timeline", icon: Calendar },
     { id: "links", label: "Links Manager", icon: Link },
-    { id: "christmas", label: "Christmas Cards", icon: Gift },
+    { id: "christmas", label: "Holiday Cards", icon: Gift },
     { id: "messages", label: "Messages", icon: MessageSquare },
     { id: "blog-posts", label: "Blog Posts", icon: FileText },
     { id: "engagement", label: "Comments & Likes", icon: Heart },
@@ -276,7 +276,7 @@ const AdminDashboard = () => {
       case "links":
         return <LinksManagerTabEnhanced />;
       case "christmas":
-        return <ChristmasCardsTab />;
+        return <HolidayCardsTab />;
       case "messages":
         return <MessagesTabEnhanced />;
       case "blog-posts":

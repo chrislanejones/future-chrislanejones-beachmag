@@ -2,6 +2,10 @@
 
 Adjacent problems noticed during sessions — not fixed in the diff they were found in.
 
+## Holiday cards (12-28-2026)
+
+- **The card app has no Happy Holidays design yet.** `GET /christmas?code=…` says `kind: "holidays"` for those links; until the `christmas-card` repo reads it, they open the Christmas card.
+
 ## Coastal-magazine skin (10-22-2026)
 
 - **PGA Golf Game isn't in Convex**: the homepage falls back to the static snapshot for it. Add it through the live site's admin, then the fallback goes unused.
