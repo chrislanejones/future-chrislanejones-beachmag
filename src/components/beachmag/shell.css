@@ -1686,6 +1686,13 @@ html.dark .gallery-drawer {
 .radio-key svg {
   flex-shrink: 0;
 }
+/* In a blog post a key is as wide as its words (Add Button in the editor). */
+.interior .blog-content a.radio-key {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  padding-inline: 24px;
+}
 @media (prefers-reduced-motion: reduce) {
   .radio-key {
     transition: none;

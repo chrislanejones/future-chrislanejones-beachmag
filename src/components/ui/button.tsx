@@ -57,9 +57,10 @@ export const buttonVariants = cva(
         // A silver key off the home page radio's transport row: brushed
         // metal, a thick bottom edge, and it presses down when clicked. The
         // one public-page button (2026-10-30: no more teal pills).
+        // The ! keeps the dark ink: .interior button would turn it light at night.
         radio: [
           "rounded-[3px] border border-(--bm-silver-rim) border-b-[5px] border-b-(--bm-silver-edge)",
-          "bg-[linear-gradient(100deg,var(--bm-silver-hi),var(--bm-silver-lo))] text-(--bm-ink)",
+          "bg-[linear-gradient(100deg,var(--bm-silver-hi),var(--bm-silver-lo))] text-(--bm-ink)!",
           "shadow-[0_2px_2px_rgb(0_0_0/0.4)] font-bold uppercase tracking-[0.1em] whitespace-nowrap no-underline",
           "transition-[translate,border-width] duration-100",
           "hover:bg-none hover:bg-(--bm-silver-warm)",

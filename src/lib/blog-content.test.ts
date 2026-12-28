@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { renderPostHtml, sanitizePostHtml, withSectionIds } from "./blog-content";
+import { insertPostButton, postButtonHtml, renderPostHtml, sanitizePostHtml, withSectionIds } from "./blog-content";
 
 // Anything that can run code must come out inert.
 describe("sanitizePostHtml blocks active content", () => {
@@ -83,5 +83,30 @@ describe("withSectionIds", () => {
       { id: "section-1", label: "One & two" },
       { id: "keep", label: "It's here" },
     ]);
+  });
+});
+
+describe("postButtonHtml", () => {
+  const button = '<p><a class="radio-key" href="https://example.com/card">Open &amp; play</a></p>';
+  test("makes a button that survives in HTML and Markdown posts", () => {
+    expect(postButtonHtml(" Open & play ", " https://example.com/card ")).toBe(button);
+    expect(renderPostHtml(`<p>Hi</p>${button}`)).toContain(button);
+    expect(renderPostHtml(`Some **Markdown**\n\n${button}\n\nMore`)).toContain(button);
+  });
+
+  test("allows pages here, refuses anything that isn't a link, and escapes the words", () => {
+    expect(postButtonHtml("Blog", "/blog")).toContain('href="/blog"');
+    for (const url of ["javascript:alert(1)", "//evil.example", "https://", "example.com"]) expect(postButtonHtml("x", url)).toBe("");
+    expect(postButtonHtml("<img src=x onerror=alert(1)>", "/")).not.toContain("<img");
+  });
+});
+
+describe("insertPostButton", () => {
+  const button = "<p>B</p>";
+  test("goes after the caret's paragraph, and last without a caret", () => {
+    expect(insertPostButton("One **two**.\n\nThree.", 4, button)).toBe(`One **two**.\n\n${button}\n\nThree.`);
+    expect(insertPostButton("One.\n\nThree.", 0, button)).toBe(`One.\n\nThree.\n\n${button}`);
+    expect(insertPostButton("<p>One</p><p>Two</p>", 5, button)).toBe(`<p>One</p>\n\n${button}\n\n<p>Two</p>`);
+    expect(insertPostButton("", 0, button)).toBe(button);
   });
 });

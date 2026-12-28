@@ -1,6 +1,6 @@
 // src/app/admin/components/HtmlEditorEnhanced.tsx
 "use client";
-import { sanitizePostHtml } from "@/lib/blog-content";
+import { insertPostButton, postButtonHtml, sanitizePostHtml } from "@/lib/blog-content";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import {
   Bold,
@@ -11,6 +11,7 @@ import {
   Heading2,
   Code,
   LinkIcon,
+  RectangleHorizontal,
   Image as ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
   onImageClick,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
+  const sourceRef = useRef<HTMLTextAreaElement>(null);
   // Markdown posts open in source view: the visual editor would wrap every
   // keystroke in <div>/<br> and quietly turn the Markdown into broken HTML.
   const [isHtml, setIsHtml] = useState(
@@ -71,6 +73,33 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
     if (url) {
       execCommand("createLink", url);
     }
+  };
+
+  // A link that looks like the site's silver buttons, on a line of its own.
+  // Works in both views, since Markdown posts only open in the HTML one.
+  const insertButton = () => {
+    const at = sourceRef.current?.selectionStart ?? 0;
+    const caretNode = window.getSelection()?.focusNode ?? null;
+    const label = prompt("Button words:");
+    if (!label?.trim()) return;
+    const url = prompt("Button link:", "https://");
+    if (!url?.trim()) return;
+    const html = postButtonHtml(label, url);
+    if (!html) {
+      alert("That link won't work. Start it with https:// or /");
+      return;
+    }
+    const editor = editorRef.current;
+    if (isHtml || !editor) {
+      onChange(insertPostButton(value, at, html));
+      return;
+    }
+    // After the block the caret is in, or last if it isn't in the post.
+    let block = caretNode && editor.contains(caretNode) ? caretNode : null;
+    while (block && block.parentNode !== editor) block = block.parentNode;
+    const line = document.createRange().createContextualFragment(html);
+    editor.insertBefore(line, block?.nextSibling ?? null);
+    updateContent();
   };
 
   const toggleHTMLView = () => setIsHtml(!isHtml);
@@ -185,6 +214,24 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
           <LinkIcon className="w-4 h-4" />
         </Button>
 
+        <Button
+          variant="ghost"
+          size="sm"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            insertButton();
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            insertButton();
+          }}
+          className="h-8 gap-1.5 px-3 text-xs font-medium"
+        >
+          <RectangleHorizontal className="w-4 h-4" aria-hidden="true" />
+          Add Button
+        </Button>
+
         {onImageClick && (
           <Button
             variant="ghost"
@@ -225,6 +272,7 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
         />
       ) : (
         <textarea
+          ref={sourceRef}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="w-full min-h-64 p-4 focus:outline-none text-ink bg-panel font-mono text-sm"

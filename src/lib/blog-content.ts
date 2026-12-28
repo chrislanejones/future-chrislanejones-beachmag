@@ -69,6 +69,29 @@ export function sanitizePostHtml(html: string): string {
   return sanitizeHtml(html, POST_POLICY);
 }
 
+/** A button for a post, on its own line; "" if the link isn't a web address or a page here. */
+export function postButtonHtml(label: string, url: string): string {
+  const href = url.trim();
+  if (!/^(https?:\/\/[^/\s]|\/(?!\/))/i.test(href)) return "";
+  const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return sanitizePostHtml(`<p><a class="radio-key" href="${escape(href)}">${escape(label.trim())}</a></p>`);
+}
+
+/**
+ * Puts a button in a post's source after the paragraph the caret is in, so it
+ * never splits one. With no caret (0) it goes last: a Markdown post that began
+ * with a tag would be read as HTML.
+ */
+export function insertPostButton(content: string, caret: number, button: string): string {
+  const isHtml = /^\s*<[a-z]/i.test(content);
+  const rest = content.slice(caret);
+  const end = isHtml
+    ? rest.match(/<\/(?:p|h[1-6]|ul|ol|blockquote|pre|table|figure|div)>/i)
+    : rest.match(/\n\s*\n/);
+  const at = caret && end ? caret + end.index! + (isHtml ? end[0].length : 0) : content.length;
+  return [content.slice(0, at).trimEnd(), button, content.slice(at).trimStart()].filter(Boolean).join("\n\n");
+}
+
 export function renderPostHtml(content: string | undefined): string {
   if (!content) return "";
   const trimmed = content.trim();

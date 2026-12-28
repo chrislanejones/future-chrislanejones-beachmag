@@ -2,6 +2,14 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-28 — Blog posts: buttons
+
+- The post editor has **Add Button**: type the words and the link, and the post gets one of the site's silver keys on its own line, in Visual and HTML view. In HTML it is `<p><a class="radio-key" href="…">Words</a></p>`.
+- The Like, Add Comment and other silver buttons keep their dark words in dark mode; on inner pages they turned light and were hard to read.
+- No Convex changes.
+
+Validation: TypeScript, ESLint and all tests passed. A stand-in post was checked in light and dark at 390 and 1280px, and the editor with sample data.
+
 ## 2026-12-28 — Admin: buttons that look like buttons, and SEO labels
 
 - Trash cans are outlined red buttons at rest, not only on hover, on every tab (`variant="danger"`). Open and Edit icons beside them are outlined too.
