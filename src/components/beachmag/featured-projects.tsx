@@ -5,15 +5,16 @@ import Link from "next/link";
 import { SeeAll } from "./see-all";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
+import { byHomeOrder } from "../../../convex/projectOrder";
 import { ContentBoundary } from "@/components/coastal/live-content";
 import { projects as snapshot, type Project } from "@/data/projects-data";
 import { projectHref } from "@/lib/projects";
 import { isImageHorseApp } from "@/data/project-presentation";
 
-type ProjectRow = Pick<Project, "title" | "description" | "image" | "category" | "featured" | "order" | "githubUrl" | "codebergUrl" | "vercelUrl" | "customUrl"> & { _id?: string };
+type ProjectRow = Pick<Project, "title" | "description" | "image" | "category" | "featured" | "order" | "homeOrder" | "githubUrl" | "codebergUrl" | "vercelUrl" | "customUrl"> & { _id?: string };
 
 // Which projects show, and in what order, is the admin's call: "Featured on
-// home page" plus Featured Order (projects.order). These carry the magazine
+// home page" plus Homepage order (projects.homeOrder). These carry the magazine
 // copy written for a project; any other featured project uses its own
 // Convex text (category and the first sentence of its description).
 const HOME_COPY = [
@@ -38,9 +39,9 @@ function firstSentence(text: string) {
   return match ? match[0] : text.trim();
 }
 
-/** Featured rows in Featured Order; the snapshot stands in until Convex answers. */
+/** Featured rows in Homepage order; the snapshot stands in until Convex answers. */
 function featured(rows: ProjectRow[]) {
-  return rows.filter((row) => row.featured).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  return rows.filter((row) => row.featured).sort(byHomeOrder);
 }
 
 function Spread({ rows }: { rows: ProjectRow[] }) {

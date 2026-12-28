@@ -1,3 +1,5 @@
+import { byHomeOrder } from "../../convex/projectOrder";
+
 // Public project snapshot from Convex. Shared by the homepage and archive
 // while the live queries load, so their featured selections stay consistent.
 export type Project = {
@@ -13,6 +15,8 @@ export type Project = {
   featured: boolean;
   category: "app" | "website";
   order?: number;
+  allOrder?: number;
+  homeOrder?: number;
 };
 
 export const projects: Project[] = [
@@ -33,7 +37,9 @@ export const projects: Project[] = [
     "vercelUrl": "https://edit.imagehorse.app/",
     "featured": true,
     "category": "app",
-    "order": 1
+    "order": 1,
+    "allOrder": 1,
+    "homeOrder": 1
   },
   {
     "id": "pga-golf-game",
@@ -51,7 +57,8 @@ export const projects: Project[] = [
     "vercelUrl": "https://pga-golf-game.vercel.app/",
     "featured": false,
     "category": "app",
-    "order": 2
+    "order": 2,
+    "allOrder": 4
   },
   {
     "id": "kx72swawqazwe2mbtkchg24x5h84gtd4",
@@ -69,7 +76,9 @@ export const projects: Project[] = [
     "vercelUrl": "https://getalembic.com/",
     "featured": true,
     "category": "website",
-    "order": 1
+    "order": 2,
+    "allOrder": 6,
+    "homeOrder": 2
   },
   {
     "id": "vita-major-it-projects",
@@ -86,7 +95,8 @@ export const projects: Project[] = [
     "customUrl": "https://www.vita.virginia.gov/demo/major-it-projects-current-and-forecast-expenditure/",
     "featured": false,
     "category": "website",
-    "order": 2
+    "order": 3,
+    "allOrder": 3
   },
   {
     "id": "kx78ppb2mjg5cgebw6zbx3d9xs7yb3hj",
@@ -105,7 +115,8 @@ export const projects: Project[] = [
     "customUrl": "https://bckgrnd-msc.netlify.app/",
     "featured": false,
     "category": "app",
-    "order": 3
+    "order": 3,
+    "allOrder": 5
   },
   {
     "id": "kx7at5abnbheyxbx3rbp2zm2v984gvy2",
@@ -122,7 +133,8 @@ export const projects: Project[] = [
     "githubUrl": "https://github.com/chrislanejones/job-listing-plugin",
     "featured": false,
     "category": "website",
-    "order": 3
+    "order": 5,
+    "allOrder": 8
   },
   {
     "id": "kx7dq0bd0sddw7pn713gfyfqqh8eckwr",
@@ -140,7 +152,9 @@ export const projects: Project[] = [
     "vercelUrl": "https://imagehorse.app/",
     "featured": true,
     "category": "website",
-    "order": 4
+    "order": 1,
+    "allOrder": 2,
+    "homeOrder": 3
   },
   {
     "id": "kx7fdr7an971m0vh3dg56fxdf184hzeg",
@@ -157,9 +171,10 @@ export const projects: Project[] = [
     "customUrl": "https://wheel.chrislanejones.com/",
     "featured": false,
     "category": "website",
-    "order": 5
+    "order": 4,
+    "allOrder": 7
   }
 ];
 
 export const featuredProjects = projects.filter((project) => project.featured)
-  .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  .sort(byHomeOrder);

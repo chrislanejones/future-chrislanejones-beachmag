@@ -11,8 +11,14 @@ import { projectPresentation } from "@/data/project-presentation";
 import { projects as fallbackProjects } from "@/data/projects-data";
 import { projectHref, projectSiteUrl } from "@/lib/projects";
 import { api } from "../../../convex/_generated/api";
+import { byAllOrder, byCategoryOrder } from "../../../convex/projectOrder";
 
-type Project = ProjectCardData & { _id?: string; category: string };
+type Project = ProjectCardData & {
+  _id?: string;
+  category: "app" | "website";
+  order?: number;
+  allOrder?: number;
+};
 type Filter = "all" | "app" | "website";
 
 const FILTERS: { id: Filter; label: string }[] = [
@@ -64,16 +70,16 @@ export default function ProjectGrid({ initialProjects }: { initialProjects: Proj
 }
 
 function LiveGrid({ stillRows }: { stillRows: Project[] }) {
-  const apps = useQuery(api.projects.getByCategory, { category: "app" });
-  const websites = useQuery(api.projects.getByCategory, { category: "website" });
-  // Empty tables read as "nothing yet", so the server rows or the snapshot stay up.
-  const live = apps?.length || websites?.length ? [...(apps ?? []), ...(websites ?? [])] : null;
-  return <GridView all={live ?? stillRows} />;
+  const live = useQuery(api.projects.getAll);
+  // An empty table reads as "nothing yet", so the server rows or the snapshot stay up.
+  return <GridView all={live?.length ? live : stillRows} />;
 }
 
 function GridView({ all }: { all: Project[] }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const visible = filter === "all" ? all : all.filter((project) => project.category === filter);
+  const visible = filter === "all"
+    ? [...all].sort(byAllOrder)
+    : all.filter((project) => project.category === filter).sort(byCategoryOrder);
 
   return (
     <>

@@ -2,6 +2,12 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-28 — Projects: a separate order for each page
+
+- One Display Order number drove the homepage, All work and the category tabs. Each project now has three labelled numbers: Homepage order (dimmed until Featured on home page is on), All work order, and App or Website projects order. Rules: `convex/projectOrder.ts`.
+- Turning Featured on or off and then saving no longer switches it back. An empty order box means last; it used to save as 0, which meant first.
+- Needs a `convex deploy` before the site, then one run of `projects:applyOrder20261228` to set the new order (try `{"dryRun": true}` first). Delete that function afterwards.
+
 ## 2026-12-23 — Christmas Cards says who opened theirs
 
 - Each card in the admin's Christmas Cards tab says Opened or Not opened. Looking at one with the tab's own Open button doesn't count.
