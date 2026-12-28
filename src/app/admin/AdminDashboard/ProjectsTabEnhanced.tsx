@@ -37,9 +37,18 @@ interface Project {
   customUrl?: string;
   featured: boolean;
   order?: number;
+  allOrder?: number;
+  homeOrder?: number;
   createdAt: number;
   updatedAt: number;
 }
+
+// The order boxes hold text so they can be empty; an empty box means "last".
+const orderText = (value?: number) => value?.toString() ?? "";
+const orderNumber = (text: string) => {
+  const value = parseInt(text, 10);
+  return Number.isNaN(value) ? undefined : value;
+};
 
 const ProjectsTabEnhanced = () => {
   const projects = useQuery(api.projects.getAll);
@@ -74,7 +83,9 @@ const ProjectsTabEnhanced = () => {
     vercelUrl: "",
     customUrl: "",
     featured: false,
-    order: 0,
+    order: "",
+    allOrder: "",
+    homeOrder: "",
   });
 
   // Auto-select during render instead of in an effect: setting the selection
@@ -107,7 +118,9 @@ const ProjectsTabEnhanced = () => {
         vercelUrl: selectedProject.vercelUrl || "",
         customUrl: selectedProject.customUrl || "",
         featured: selectedProject.featured,
-        order: selectedProject.order || 0,
+        order: orderText(selectedProject.order),
+        allOrder: orderText(selectedProject.allOrder),
+        homeOrder: orderText(selectedProject.homeOrder),
       });
       setIsEditing(false);
     }
@@ -127,7 +140,9 @@ const ProjectsTabEnhanced = () => {
       vercelUrl: "",
       customUrl: "",
       featured: false,
-      order: 0,
+      order: "",
+      allOrder: "",
+      homeOrder: "",
     });
     setIsEditing(true);
     setActivePanel("edit");
@@ -144,6 +159,12 @@ const ProjectsTabEnhanced = () => {
       .map((f) => f.trim())
       .filter(Boolean);
 
+    const orders = {
+      order: orderNumber(formData.order),
+      allOrder: orderNumber(formData.allOrder),
+      homeOrder: orderNumber(formData.homeOrder),
+    };
+
     setIsSaving(true);
     try {
       if (isCreating) {
@@ -158,7 +179,7 @@ const ProjectsTabEnhanced = () => {
           vercelUrl: formData.vercelUrl || undefined,
           customUrl: formData.customUrl || undefined,
           featured: formData.featured,
-          order: formData.order,
+          ...orders,
         });
         setSaveStatus("success");
         setIsCreating(false);
@@ -177,7 +198,10 @@ const ProjectsTabEnhanced = () => {
           vercelUrl: formData.vercelUrl.trim(),
           customUrl: formData.customUrl.trim(),
           featured: formData.featured,
-          order: formData.order,
+          // null, not undefined: an emptied box removes the number.
+          order: orders.order ?? null,
+          allOrder: orders.allOrder ?? null,
+          homeOrder: orders.homeOrder ?? null,
         });
         setSaveStatus("success");
       }
@@ -208,6 +232,8 @@ const ProjectsTabEnhanced = () => {
     try {
       const { featured } = await toggleFeatured({ id: selectedProject._id });
       setSelectedProject({ ...selectedProject, featured });
+      // Keep the form in step, or the next Save would switch it back.
+      setFormData((p) => ({ ...p, featured }));
     } catch (error) {
       console.error("Failed to toggle featured:", error);
       setSaveStatus("error");
@@ -233,37 +259,48 @@ const ProjectsTabEnhanced = () => {
         vercelUrl: selectedProject.vercelUrl || "",
         customUrl: selectedProject.customUrl || "",
         featured: selectedProject.featured,
-        order: selectedProject.order || 0,
+        order: orderText(selectedProject.order),
+        allOrder: orderText(selectedProject.allOrder),
+        homeOrder: orderText(selectedProject.homeOrder),
       });
     }
     setIsEditing(false);
   };
 
-  const handleMoveUp = async (index: number) => {
-    if (index === 0) return;
+  const handleMove = async (from: number, to: number) => {
+    if (!featuredList[from] || !featuredList[to]) return;
+    const moved = [...featuredList];
+    [moved[from], moved[to]] = [moved[to], moved[from]];
     try {
-      await swapFeaturedOrder({
-        idA: featuredList[index]._id,
-        idB: featuredList[index - 1]._id,
-      });
+      await swapFeaturedOrder({ idA: featuredList[from]._id, idB: featuredList[to]._id });
+      // The swap renumbers the list, so the open form needs its new number too.
+      const position = moved.findIndex((p) => p._id === selectedProject?._id) + 1;
+      if (position > 0) {
+        setSelectedProject((p) => p && { ...p, homeOrder: position });
+        setFormData((p) => ({ ...p, homeOrder: String(position) }));
+      }
     } catch (error) {
       console.error("Failed to reorder:", error);
       setSaveStatus("error");
     }
   };
 
-  const handleMoveDown = async (index: number) => {
-    if (index === featuredList.length - 1) return;
-    try {
-      await swapFeaturedOrder({
-        idA: featuredList[index]._id,
-        idB: featuredList[index + 1]._id,
-      });
-    } catch (error) {
-      console.error("Failed to reorder:", error);
-      setSaveStatus("error");
-    }
-  };
+  const isFeatured = selectedProject ? selectedProject.featured : formData.featured;
+  const orderFields = [
+    {
+      key: "homeOrder",
+      label: "Homepage order",
+      note: isFeatured ? "(featured projects on the homepage)" : "(turn on Featured on home page to use this)",
+      off: !isFeatured,
+    },
+    { key: "allOrder", label: "All work order", note: "(Projects page, All work tab)", off: false },
+    {
+      key: "order",
+      label: formData.category === "app" ? "App projects order" : "Website projects order",
+      note: `(Projects page, ${formData.category === "app" ? "App projects" : "Website projects"} tab)`,
+      off: false,
+    },
+  ] as const;
 
   return (
     <div className="grid grid-cols-3 gap-6 h-full">
@@ -317,7 +354,7 @@ const ProjectsTabEnhanced = () => {
           ))}
         </div>
 
-        {/* Featured Order button */}
+        {/* Homepage Order button */}
         <button
           onClick={() => setActivePanel(activePanel === "order" ? "edit" : "order")}
           className={`mt-4 w-full p-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
@@ -327,7 +364,7 @@ const ProjectsTabEnhanced = () => {
           }`}
         >
           <Star className="w-4 h-4" />
-          Featured Order
+          Homepage Order
         </button>
       </div>
 
@@ -344,13 +381,13 @@ const ProjectsTabEnhanced = () => {
           </div>
         )}
 
-        {/* ── FEATURED ORDER PANEL ── */}
+        {/* ── HOMEPAGE ORDER PANEL ── */}
         {activePanel === "order" && (
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
             <div className="mb-2">
-              <h3 className="font-semibold text-ink">Featured Order</h3>
+              <h3 className="font-semibold text-ink">Homepage Order</h3>
               <p className="text-sm text-muted mt-1">
-                These projects appear on the home page carousel in this order.
+                Featured projects appear on the homepage in this order. The Projects page has its own order boxes on each project.
               </p>
             </div>
 
@@ -374,7 +411,7 @@ const ProjectsTabEnhanced = () => {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() => handleMoveUp(i)}
+                        onClick={() => handleMove(i, i - 1)}
                         disabled={i === 0}
                         className="size-6"
                         aria-label="Move up"
@@ -384,7 +421,7 @@ const ProjectsTabEnhanced = () => {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() => handleMoveDown(i)}
+                        onClick={() => handleMove(i, i + 1)}
                         disabled={i === featuredList.length - 1}
                         className="size-6"
                         aria-label="Move down"
@@ -398,7 +435,7 @@ const ProjectsTabEnhanced = () => {
             )}
 
             <p className="text-xs text-muted pt-2">
-              To add or remove a project from featured, select it from the list and toggle the Featured button.
+              To add or remove a project from featured, select it from the list and turn on Featured on home page.
             </p>
           </div>
         )}
@@ -573,15 +610,26 @@ const ProjectsTabEnhanced = () => {
               </div>
             )}
 
-            {/* Display Order */}
+            {/* Display order, one box per place a project is listed */}
             <div>
-              <label className="block mb-2 text-ink font-medium text-sm">Display Order</label>
-              <Input
-                type="number"
-                value={formData.order}
-                onChange={(e) => { setFormData((p) => ({ ...p, order: parseInt(e.target.value) || 0 })); setIsEditing(true); }}
-                disabled={!isEditing}
-              />
+              <div className="grid grid-cols-3 gap-4">
+                {orderFields.map(({ key, label, note, off }) => (
+                  <div key={key} className={off ? "opacity-50" : undefined}>
+                    <label htmlFor={`project-${key}`} className="block mb-2 text-ink font-medium text-sm">
+                      {label} <span className="block text-muted font-normal text-xs">{note}</span>
+                    </label>
+                    <Input
+                      id={`project-${key}`}
+                      type="number"
+                      value={formData[key]}
+                      onChange={(e) => { setFormData((p) => ({ ...p, [key]: e.target.value })); setIsEditing(true); }}
+                      disabled={!isEditing || off}
+                      placeholder="Last"
+                    />
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted">Lower numbers come first. Leave a box empty to put the project last.</p>
             </div>
 
           </div>

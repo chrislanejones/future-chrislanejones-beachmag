@@ -283,7 +283,10 @@ export default defineSchema({
     vercelUrl: v.optional(v.string()),
     customUrl: v.optional(v.string()),
     featured: v.boolean(),
+    // See projectOrder.ts for which page each order drives.
     order: v.optional(v.number()),
+    allOrder: v.optional(v.number()),
+    homeOrder: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

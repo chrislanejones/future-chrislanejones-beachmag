@@ -1,9 +1,11 @@
 // convex/projects.ts
 import { v } from "convex/values";
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 import schema, { projectCategory } from "./schema";
 
 import { requireAdmin as requireAuth } from "./authz";
+import { byAllOrder, byCategoryOrder, byHomeOrder } from "./projectOrder";
 
 export const getAll = query({
   args: {},
@@ -21,7 +23,7 @@ export const getFeatured = query({
       .query("projects")
       .withIndex("by_featured", (q) => q.eq("featured", true))
       .collect();
-    return items.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    return items.sort(byHomeOrder);
   },
 });
 
@@ -32,7 +34,7 @@ export const getByCategory = query({
       .query("projects")
       .withIndex("by_category", (q) => q.eq("category", args.category))
       .collect();
-    return items.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    return items.sort(byCategoryOrder);
   },
 });
 
@@ -49,6 +51,8 @@ export const create = mutation({
     customUrl: v.optional(v.string()),
     featured: v.boolean(),
     order: v.optional(v.number()),
+    allOrder: v.optional(v.number()),
+    homeOrder: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     await requireAuth(ctx);
@@ -75,14 +79,20 @@ export const update = mutation({
     vercelUrl: v.optional(v.string()),
     customUrl: v.optional(v.string()),
     featured: v.optional(v.boolean()),
-    order: v.optional(v.number()),
+    // null removes the number, which puts the project last.
+    order: v.optional(v.union(v.number(), v.null())),
+    allOrder: v.optional(v.union(v.number(), v.null())),
+    homeOrder: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, { id, ...updateData }) => {
     await requireAuth(ctx);
     // An empty link or image from the admin form means "remove it". Patching a
     // field to undefined deletes it; an omitted field would leave the old value.
     const cleared = Object.fromEntries(
-      Object.entries(updateData).map(([key, value]) => [key, CLEARABLE.has(key) && value === "" ? undefined : value]),
+      Object.entries(updateData).map(([key, value]) => [
+        key,
+        value === null || (CLEARABLE.has(key) && value === "") ? undefined : value,
+      ]),
     );
     await ctx.db.patch(id, {
       ...cleared,
@@ -113,17 +123,79 @@ export const toggleFeatured = mutation({
   },
 });
 
-// Swap the order values of two featured projects (for reordering in admin)
+// Swap two featured projects on the homepage. Renumbers the whole featured list
+// 1, 2, 3..., so projects with a missing or repeated number still move.
 export const swapFeaturedOrder = mutation({
   args: { idA: v.id("projects"), idB: v.id("projects") },
   handler: async (ctx, { idA, idB }) => {
     await requireAuth(ctx);
-    const a = await ctx.db.get(idA);
-    const b = await ctx.db.get(idB);
-    if (!a || !b) throw new Error("Project not found");
+    const list = await ctx.db
+      .query("projects")
+      .withIndex("by_featured", (q) => q.eq("featured", true))
+      .collect();
+    list.sort(byHomeOrder);
+    const a = list.findIndex((p) => p._id === idA);
+    const b = list.findIndex((p) => p._id === idB);
+    if (a < 0 || b < 0) throw new Error("Project not found");
+    [list[a], list[b]] = [list[b], list[a]];
     const now = Date.now();
-    await ctx.db.patch(idA, { order: b.order ?? 999, updatedAt: now });
-    await ctx.db.patch(idB, { order: a.order ?? 999, updatedAt: now });
+    for (const [index, project] of list.entries()) {
+      if (project.homeOrder === index + 1) continue;
+      await ctx.db.patch(project._id, { homeOrder: index + 1, updatedAt: now });
+    }
+  },
+});
+
+// One-time: the order Chris asked for on 12-28-2026. Delete once it has run on
+// production. It keeps the homepage and "App projects" as they are, and any
+// project not named here goes after the named ones.
+//   npx convex run projects:applyOrder20261228 '{"dryRun": true}'
+const NAMED = {
+  imageHorse: { category: "app", title: /image horse|multi image annotator|image editor & optimizer/i },
+  imageHorseSite: { category: "website", title: /image horse/i },
+  vita: { category: "website", title: /\bvita\b/i },
+  pga: { category: "app", title: /\bpga\b/i },
+  music: { category: "app", title: /bckgrnd/i },
+  alembic: { category: "website", title: /alembic/i },
+  wheelock: { category: "website", title: /wheelock/i },
+  jobs: { category: "website", title: /job listing/i },
+} as const;
+const ALL_WORK = ["imageHorse", "imageHorseSite", "vita", "pga", "music", "alembic", "wheelock", "jobs"] as const;
+const WEBSITES = ["imageHorseSite", "alembic", "vita", "wheelock", "jobs"] as const;
+
+export const applyOrder20261228 = internalMutation({
+  args: { dryRun: v.boolean() },
+  returns: v.object({
+    dryRun: v.boolean(),
+    home: v.array(v.string()),
+    allWork: v.array(v.string()),
+    websites: v.array(v.string()),
+  }),
+  handler: async (ctx, { dryRun }) => {
+    const rows = await ctx.db.query("projects").collect();
+    const find = (key: keyof typeof NAMED) => {
+      const { category, title } = NAMED[key];
+      const hits = rows.filter((row) => row.category === category && title.test(row.title));
+      if (hits.length !== 1) throw new Error(`Expected one project for "${key}", found ${hits.length}`);
+      return hits[0];
+    };
+    const namedFirst = (keys: readonly (keyof typeof NAMED)[], pool: Doc<"projects">[]) => {
+      const named = keys.map(find);
+      return [...named, ...pool.filter((row) => !named.includes(row))];
+    };
+
+    const home = rows.filter((row) => row.featured).sort(byHomeOrder);
+    const allWork = namedFirst(ALL_WORK, [...rows].sort(byAllOrder));
+    const websites = namedFirst(WEBSITES, rows.filter((row) => row.category === "website").sort(byCategoryOrder));
+
+    if (!dryRun) {
+      const updatedAt = Date.now();
+      for (const [i, row] of home.entries()) await ctx.db.patch(row._id, { homeOrder: i + 1, updatedAt });
+      for (const [i, row] of allWork.entries()) await ctx.db.patch(row._id, { allOrder: i + 1, updatedAt });
+      for (const [i, row] of websites.entries()) await ctx.db.patch(row._id, { order: i + 1, updatedAt });
+    }
+    const titles = (list: Doc<"projects">[]) => list.map((row) => row.title);
+    return { dryRun, home: titles(home), allWork: titles(allWork), websites: titles(websites) };
   },
 });
 

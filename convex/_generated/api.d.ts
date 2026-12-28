@@ -26,6 +26,7 @@ import type * as navigation from "../navigation.js";
 import type * as ownerPolicy from "../ownerPolicy.js";
 import type * as pageHeaders from "../pageHeaders.js";
 import type * as privateAudio from "../privateAudio.js";
+import type * as projectOrder from "../projectOrder.js";
 import type * as projects from "../projects.js";
 import type * as rateLimits from "../rateLimits.js";
 import type * as redirects from "../redirects.js";
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   ownerPolicy: typeof ownerPolicy;
   pageHeaders: typeof pageHeaders;
   privateAudio: typeof privateAudio;
+  projectOrder: typeof projectOrder;
   projects: typeof projects;
   rateLimits: typeof rateLimits;
   redirects: typeof redirects;
