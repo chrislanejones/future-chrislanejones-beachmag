@@ -35,7 +35,7 @@ Validation: TypeScript, ESLint and all tests passed. The tab was used with sampl
 
 - One Display Order number drove the homepage, All work and the category tabs. Each project now has three labelled numbers: Homepage order (dimmed until Featured on home page is on), All work order, and App or Website projects order. Rules: `convex/projectOrder.ts`.
 - Turning Featured on or off and then saving no longer switches it back. An empty order box means last; it used to save as 0, which meant first.
-- Needs a `convex deploy` before the site, then one run of `projects:applyOrder20261228` to set the new order (try `{"dryRun": true}` first). Delete that function afterwards.
+- Needs a `convex deploy` before the site, then one run of `projects:applyOrder20261228` to set the new order. Done on production on 12-28-2026, and the function is removed.
 
 ## 2026-12-23 — Christmas Cards says who opened theirs
 

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { api, internal } from "./_generated/api";
+import { api } from "./_generated/api";
 import { byAllOrder } from "./projectOrder";
 import schema from "./schema";
 
@@ -76,24 +76,17 @@ describe("project order", () => {
         await ctx.db.insert("projects", { title, category, order, featured, description: "", createdAt: 1, updatedAt: 1 });
       }
     });
-  const short = (titles: string[]) => titles.map((title) => title.split(" ")[0] + (title.includes("Marketing Website") ? " site" : ""));
 
-  test("the one-time order sets All work and websites, and keeps home and apps", async () => {
+  test("All work: numbered projects first, then apps, then websites", async () => {
     const t = convexTest(schema, modules);
     await seed(t);
-    const homeBefore = (await t.query(api.projects.getFeatured)).map((p) => p.title);
-
-    await t.mutation(internal.projects.applyOrder20261228, { dryRun: true });
-    expect((await t.query(api.projects.getAll)).every((p) => p.allOrder === undefined)).toBe(true);
-
-    await t.mutation(internal.projects.applyOrder20261228, { dryRun: false });
-    const all = (await t.query(api.projects.getAll)).sort(byAllOrder).map((p) => p.title);
-    expect(short(all)).toEqual(["Image", "Image site", "VITA", "PGA", "bckgrnd-msc", "Alembic", "Wheelock", "Job", "Something"]);
-    const websites = await t.query(api.projects.getByCategory, { category: "website" });
-    expect(short(websites.map((p) => p.title))).toEqual(["Image site", "Alembic", "VITA", "Wheelock", "Job", "Something"]);
-    const apps = await t.query(api.projects.getByCategory, { category: "app" });
-    expect(short(apps.map((p) => p.title))).toEqual(["Image", "PGA", "bckgrnd-msc"]);
-    expect((await t.query(api.projects.getFeatured)).map((p) => p.title)).toEqual(homeBefore);
+    const all = await t.query(api.projects.getAll);
+    const site = all.find((p) => p.title === "Something New")!;
+    await t.withIdentity({ subject: OWNER }).mutation(api.projects.update, { id: site._id, allOrder: 1 });
+    const titles = (await t.query(api.projects.getAll)).sort(byAllOrder).map((p) => p.title);
+    expect(titles.slice(0, 5)).toEqual([
+      "Something New", "Image Horse", "PGA Golf Game", "bckgrnd-msc", "Alembic - AI Marketing Analytics Platform",
+    ]);
   });
 
   test("moving a homepage project works before any homepage number exists, and leaves the other orders", async () => {

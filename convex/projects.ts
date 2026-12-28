@@ -1,11 +1,10 @@
 // convex/projects.ts
 import { v } from "convex/values";
-import { query, mutation, internalMutation } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import { query, mutation } from "./_generated/server";
 import schema, { projectCategory } from "./schema";
 
 import { requireAdmin as requireAuth } from "./authz";
-import { byAllOrder, byCategoryOrder, byHomeOrder } from "./projectOrder";
+import { byCategoryOrder, byHomeOrder } from "./projectOrder";
 
 export const getAll = query({
   args: {},
@@ -143,59 +142,6 @@ export const swapFeaturedOrder = mutation({
       if (project.homeOrder === index + 1) continue;
       await ctx.db.patch(project._id, { homeOrder: index + 1, updatedAt: now });
     }
-  },
-});
-
-// One-time: the order Chris asked for on 12-28-2026. Delete once it has run on
-// production. It keeps the homepage and "App projects" as they are, and any
-// project not named here goes after the named ones.
-//   npx convex run projects:applyOrder20261228 '{"dryRun": true}'
-const NAMED = {
-  imageHorse: { category: "app", title: /image horse|multi image annotator|image editor & optimizer/i },
-  imageHorseSite: { category: "website", title: /image horse/i },
-  vita: { category: "website", title: /\bvita\b/i },
-  pga: { category: "app", title: /\bpga\b/i },
-  music: { category: "app", title: /bckgrnd/i },
-  alembic: { category: "website", title: /alembic/i },
-  wheelock: { category: "website", title: /wheelock/i },
-  jobs: { category: "website", title: /job listing/i },
-} as const;
-const ALL_WORK = ["imageHorse", "imageHorseSite", "vita", "pga", "music", "alembic", "wheelock", "jobs"] as const;
-const WEBSITES = ["imageHorseSite", "alembic", "vita", "wheelock", "jobs"] as const;
-
-export const applyOrder20261228 = internalMutation({
-  args: { dryRun: v.boolean() },
-  returns: v.object({
-    dryRun: v.boolean(),
-    home: v.array(v.string()),
-    allWork: v.array(v.string()),
-    websites: v.array(v.string()),
-  }),
-  handler: async (ctx, { dryRun }) => {
-    const rows = await ctx.db.query("projects").collect();
-    const find = (key: keyof typeof NAMED) => {
-      const { category, title } = NAMED[key];
-      const hits = rows.filter((row) => row.category === category && title.test(row.title));
-      if (hits.length !== 1) throw new Error(`Expected one project for "${key}", found ${hits.length}`);
-      return hits[0];
-    };
-    const namedFirst = (keys: readonly (keyof typeof NAMED)[], pool: Doc<"projects">[]) => {
-      const named = keys.map(find);
-      return [...named, ...pool.filter((row) => !named.includes(row))];
-    };
-
-    const home = rows.filter((row) => row.featured).sort(byHomeOrder);
-    const allWork = namedFirst(ALL_WORK, [...rows].sort(byAllOrder));
-    const websites = namedFirst(WEBSITES, rows.filter((row) => row.category === "website").sort(byCategoryOrder));
-
-    if (!dryRun) {
-      const updatedAt = Date.now();
-      for (const [i, row] of home.entries()) await ctx.db.patch(row._id, { homeOrder: i + 1, updatedAt });
-      for (const [i, row] of allWork.entries()) await ctx.db.patch(row._id, { allOrder: i + 1, updatedAt });
-      for (const [i, row] of websites.entries()) await ctx.db.patch(row._id, { order: i + 1, updatedAt });
-    }
-    const titles = (list: Doc<"projects">[]) => list.map((row) => row.title);
-    return { dryRun, home: titles(home), allWork: titles(allWork), websites: titles(websites) };
   },
 });
 
