@@ -18,12 +18,11 @@ function run(now: string, search = "", stored?: string) {
   return { active, stored };
 }
 
-test("Christmas runs December 1 through 25 in Florida, whatever the UTC date", () => {
+test("Christmas follows December in Florida even across the UTC year boundary", () => {
   expect(run("2026-12-01T04:59:59Z").active).toBe(false);
   expect(run("2026-12-01T05:00:00Z").active).toBe(true);
-  expect(run("2026-12-26T04:59:59Z").active).toBe(true);
-  expect(run("2026-12-26T05:00:00Z").active).toBe(false);
-  expect(run("2026-12-31T23:00:00Z").active).toBe(false);
+  expect(run("2027-01-01T04:59:59Z").active).toBe(true);
+  expect(run("2027-01-01T05:00:00Z").active).toBe(false);
 });
 
 test("preview overrides persist in the tab until reset", () => {
