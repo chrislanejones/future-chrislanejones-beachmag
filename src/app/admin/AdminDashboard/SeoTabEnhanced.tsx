@@ -55,6 +55,62 @@ interface PageEntry {
   headerEntry?: PageHeaderEntry;
 }
 
+// What Google actually shows: the layout appends " | Chris Lane Jones" to
+// every title except home and titles that already name Chris (see
+// pageTitle in src/lib/seo.ts). Count and preview that, not the raw field.
+const shownTitle = (path: string, title: string) =>
+  !title || path === "/" || title.includes("Chris Lane Jones") ? title : `${title} | Chris Lane Jones`;
+
+type SeoFields = Pick<SEOEntry, "path" | "title" | "description" | "canonicalUrl" | "ogImage">;
+
+/** 25 points each for title, description, canonical URL and image. */
+const seoScoreOf = ({ path, title, description, canonicalUrl, ogImage }: SeoFields) => {
+  const t = shownTitle(path, title).length;
+  const d = description.length;
+  return (
+    (t >= 30 && t <= 60 ? 25 : t > 0 ? 10 : 0) +
+    (d >= 120 && d <= 160 ? 25 : d > 0 ? 10 : 0) +
+    (canonicalUrl ? 25 : 0) +
+    (ogImage ? 25 : 0)
+  );
+};
+
+// Tint and border around ink text: the words carry the meaning, not the color.
+const scoreTint = (score: number) =>
+  score >= 80
+    ? "bg-(--color-success)/15 border-(--color-success)"
+    : score >= 50
+      ? "bg-(--color-warn)/15 border-(--color-warn)"
+      : "bg-(--color-danger)/15 border-(--color-danger)";
+
+/** What a page has, in words: its saved SEO score, and banner text if any. */
+function PageTags({ entry, stale }: { entry: PageEntry; stale: boolean }) {
+  const score = entry.seoEntry && seoScoreOf(entry.seoEntry);
+  const tags = [
+    stale && { text: "Stale", title: "Not a page on the site", tint: scoreTint(50) },
+    score === undefined
+      ? { text: "No SEO", title: "No SEO saved for this page yet", tint: "border-(--color-control-border)" }
+      : { text: `SEO ${score}`, title: `SEO score: ${score} out of 100`, tint: scoreTint(score) },
+    entry.headerEntry && { text: "Banner", title: "Has its own banner text", tint: "border-(--color-control-border)" },
+  ];
+  return (
+    <span className="flex shrink-0 flex-col items-stretch gap-1 text-center text-xs">
+      {tags.map(
+        (tag) =>
+          tag && (
+            <span
+              key={tag.text}
+              title={tag.title}
+              className={`rounded-md border px-1.5 leading-5 group-data-selected/row:border-current group-data-selected/row:bg-transparent ${tag.tint}`}
+            >
+              {tag.text}
+            </span>
+          ),
+      )}
+    </span>
+  );
+}
+
 export const SeoTabEnhanced = () => {
   // Raw results (undefined while loading). Defaulting with `?? []` here would
   // hand useMemo a new array every render, so the re-sync below would re-run
@@ -308,15 +364,7 @@ export const SeoTabEnhanced = () => {
     setIsEditing(true);
   };
 
-  // What Google actually shows: the layout appends " | Chris Lane Jones" to
-  // every title except home and titles that already name Chris (see
-  // pageTitle in src/lib/seo.ts). Count and preview that, not the raw field.
-  const renderedTitle =
-    !formData.title ||
-    formData.path === "/" ||
-    formData.title.includes("Chris Lane Jones")
-      ? formData.title
-      : `${formData.title} | Chris Lane Jones`;
+  const renderedTitle = shownTitle(formData.path, formData.title);
 
   const previewUrl = (() => {
     const c = formData.canonicalUrl;
@@ -324,31 +372,7 @@ export const SeoTabEnhanced = () => {
     return `${SITE_URL}${c || formData.path}`;
   })();
 
-  const calculateSEOScore = () => {
-    let score = 0;
-    const t = renderedTitle.length;
-    if (t >= 30 && t <= 60) score += 25;
-    else if (t > 0) score += 10;
-
-    const d = formData.description.length;
-    if (d >= 120 && d <= 160) score += 25;
-    else if (d > 0) score += 10;
-
-    if (formData.canonicalUrl) score += 25;
-    if (formData.ogImage) score += 25;
-    return score;
-  };
-
-  const seoScore = calculateSEOScore();
-
-  // Status tint and ring around an ink number: the number carries the
-  // score, so the badge stays readable (design guide: status colors only for
-  // status, with text).
-  const getScoreBadge = (score: number) => {
-    if (score >= 80) return "bg-(--color-success)/15 border-2 border-(--color-success)";
-    if (score >= 50) return "bg-(--color-warn)/15 border-2 border-(--color-warn)";
-    return "bg-(--color-danger)/15 border-2 border-(--color-danger)";
-  };
+  const seoScore = seoScoreOf(formData);
 
   // /fallback is the default banner for unknown paths (src/lib/page-headers.ts).
   const canDelete =
@@ -389,6 +413,7 @@ export const SeoTabEnhanced = () => {
       <ListPanel label="Pages">
         <ListHeader title="Pages" />
         <SearchBox label="Search pages" value={searchQuery} onChange={setSearchQuery} />
+        <p className="-mt-1 mb-3 text-xs text-muted">SEO score out of 100. Banner: has its own banner text.</p>
         <div className={LIST}>
           {sortedFilteredPages.map((entry) => (
             <ListRow key={entry.path} selected={selectedPage?.path === entry.path} onSelect={() => handlePageSelect(entry)}>
@@ -397,18 +422,7 @@ export const SeoTabEnhanced = () => {
                 <span className="block truncate">{getPageName(entry.path)}</span>
                 <span className={`${ROW_NOTE} block truncate`}>{entry.path}</span>
               </span>
-              <span className="flex gap-1">
-                {[
-                  { on: stalePaths.some((s) => s.path === entry.path), color: "bg-(--color-warn)", label: "Stale: not a page on the site" },
-                  { on: !!entry.seoEntry, color: "bg-(--color-accent)", label: "Has SEO data" },
-                  { on: !!entry.headerEntry, color: "bg-(--color-success)", label: "Has header data" },
-                ].map(
-                  (dot) =>
-                    dot.on && (
-                      <span key={dot.label} role="img" aria-label={dot.label} title={dot.label} className={`size-2 rounded-full group-data-selected/row:bg-current ${dot.color}`} />
-                    ),
-                )}
-              </span>
+              <PageTags entry={entry} stale={stalePaths.some((s) => s.path === entry.path)} />
             </ListRow>
           ))}
           {sortedFilteredPages.length === 0 && <EmptyList>No pages found</EmptyList>}
@@ -428,7 +442,7 @@ export const SeoTabEnhanced = () => {
               note={selectedPage.path}
             >
               <span className="flex items-center gap-2 text-sm font-medium text-muted">
-                <span className={`flex size-10 items-center justify-center rounded-full font-bold text-ink ${getScoreBadge(seoScore)}`}>
+                <span className={`flex size-10 items-center justify-center rounded-full font-bold text-ink border-2 ${scoreTint(seoScore)}`}>
                   {seoScore}
                 </span>
                 SEO Score

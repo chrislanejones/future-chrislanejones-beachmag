@@ -229,8 +229,8 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                 </Button>
                 <Button
                   onClick={() => setConfirmDelete(true)}
-                  variant="ghost"
-                  className="w-full text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10 gap-2"
+                  variant="danger"
+                  className="w-full"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete Permanently

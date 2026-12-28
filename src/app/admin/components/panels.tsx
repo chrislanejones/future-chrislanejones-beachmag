@@ -172,12 +172,12 @@ export function EmptyDetail({ icon: Icon, children }: { icon: LucideIcon; childr
 export function DeleteButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Button
-      variant="ghost"
-      size="icon-sm"
+      variant="danger"
+      size="icon-md"
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="text-(--color-danger) hover:text-(--color-danger) hover:bg-(--color-danger)/10"
+      className="shrink-0"
     >
       <Trash2 className="w-4 h-4" aria-hidden="true" />
     </Button>
@@ -230,7 +230,7 @@ export function EditActions({
 /** Opens the item's own page in a new tab. */
 export function OpenLink({ href, label }: { href: string; label: string }) {
   return (
-    <Button asChild variant="ghost" size="icon-sm">
+    <Button asChild variant="secondary" size="icon-md" className="shrink-0">
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
         <ExternalLink className="w-4 h-4" aria-hidden="true" />
       </a>

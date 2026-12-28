@@ -14,13 +14,13 @@ import {
   Pin,
   Plus,
   Save,
-  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "../../../../convex/_generated/api";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
 import { Button } from "@/components/ui/button";
 import {
+  DeleteButton,
   EmptyList,
   ListHeader,
   ListPanel,
@@ -302,16 +302,7 @@ export default function ChristmasCardsTab() {
                     <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Change the name ${card.name}`} title="Change the name" onClick={() => setEditing({ card, name: card.name })}>
                       <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="text-muted hover:text-(--color-danger) hover:bg-(--color-danger)/10"
-                      aria-label={`Remove ${card.name}`}
-                      title="Remove"
-                      onClick={() => setRemoving(card)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Button>
+                    <DeleteButton label={`Remove ${card.name}`} onClick={() => setRemoving(card)} />
                   </div>
                 </>
               )}

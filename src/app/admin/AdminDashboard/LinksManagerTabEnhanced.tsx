@@ -543,9 +543,9 @@ const LinksManagerTabEnhanced = () => {
                     Featured On Other Pages
                   </label>
                 </div>
-                <div className="flex items-center ml-auto">
+                <div className="flex items-center gap-2 ml-auto">
                   <OpenLink href={link.href} label={`Open ${link.label}`} />
-                  <Button onClick={() => handleOpenModal(link._id)} variant="ghost" size="icon-sm" aria-label={`Edit ${link.label}`}>
+                  <Button onClick={() => handleOpenModal(link._id)} variant="secondary" size="icon-md" aria-label={`Edit ${link.label}`}>
                     <Edit2 className="w-4 h-4" aria-hidden="true" />
                   </Button>
                   <DeleteButton label={`Delete ${link.label}`} onClick={() => setDeleteConfirm(link._id)} />

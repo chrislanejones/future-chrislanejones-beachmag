@@ -25,11 +25,14 @@ export const buttonVariants = cva(
           boxy,
           "bg-(--color-accent) shadow-glow text-(--color-on-accent)",
           "border border-transparent hover:bg-(--color-accent)/90",
+          // Off is an outline with readable words, not a faded fill.
+          "disabled:opacity-100 disabled:saturate-100 disabled:bg-(--color-panel)",
+          "disabled:text-(--color-muted) disabled:border-(--color-control-border)",
         ),
         // Outlined, the default admin action.
         secondary: cn(
           boxy,
-          "bg-transparent text-foreground border border-(--color-border)",
+          "bg-transparent text-foreground border border-(--color-border) dark:border-(--color-control-border)/70",
         ),
         ghost: cn(
           boxy,
@@ -41,6 +44,11 @@ export const buttonVariants = cva(
           "bg-(--color-surface-hover) shadow-glow text-foreground",
           "hover:border-(--color-border)",
         ),
+        // Outlined danger: the trash cans, a button at rest and not only on hover.
+        danger: [
+          "rounded-lg border border-(--color-danger)/70",
+          "bg-(--color-danger)/10 text-(--color-danger) hover:bg-(--color-danger)/20 hover:border-(--color-danger)",
+        ].join(" "),
         // Filled danger for deletes; no teal glow on a red control.
         destructive: [
           "rounded-lg border border-transparent",
@@ -72,6 +80,8 @@ export const buttonVariants = cva(
         lg: "h-11 px-5 py-3 text-base",
         icon: "size-10 p-0",
         "icon-sm": "size-8 p-0",
+        // As tall as an sm button, to sit beside one.
+        "icon-md": "size-9 p-0",
       },
       round: { true: "rounded-full", false: "" },
     },
