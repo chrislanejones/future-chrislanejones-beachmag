@@ -2662,12 +2662,15 @@ html.dark .christmas-bulb { filter: drop-shadow(0 0 2px currentColor) drop-shado
    the seek bar and level are hairlines the accent fills. */
 .interior .post-audio {
   --audio-accent: light-dark(var(--bm-accent), var(--bm-accent-dark));
+  /* Mixed from the ink, which every edition sets. --line is only defined here
+     in Beach City, and an undefined color drops the whole gradient. */
+  --audio-line: color-mix(in srgb, var(--ink) 55%, var(--sheet));
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 0 0 28px;
   padding: 10px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--audio-line);
   border-radius: var(--radius-pill);
   background: var(--sheet);
   color: var(--ink);
@@ -2721,7 +2724,7 @@ html.dark .christmas-bulb { filter: drop-shadow(0 0 2px currentColor) drop-shado
   margin: 0;
   appearance: none;
   border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--audio-accent) var(--narration-fill, 0%), var(--line) var(--narration-fill, 0%));
+  background: linear-gradient(to right, var(--audio-accent) var(--narration-fill, 0%), var(--audio-line) var(--narration-fill, 0%));
   cursor: pointer;
 }
 .interior .narration-range::-webkit-slider-thumb {
