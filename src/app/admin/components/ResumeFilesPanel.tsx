@@ -7,6 +7,7 @@ import { useUploadThing } from "@/utils/uploadthing";
 import { Download, FileText, Upload } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
+import { PANEL } from "./panels";
 
 type Kind = "pdf" | "docx";
 
@@ -56,12 +57,12 @@ export function ResumeFilesPanel() {
   };
 
   return (
-    <section className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4" aria-labelledby="resume-files-title">
-      <div className="flex items-center justify-between gap-4 mb-3">
-        <h3 id="resume-files-title" className="font-semibold text-ink flex items-center gap-2">
-          <FileText className="w-4 h-4 text-accent" aria-hidden="true" />
+    <section className={`${PANEL} p-4`} aria-labelledby="resume-files-title">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 id="resume-files-title" className="text-base font-semibold text-ink flex items-center gap-2">
+          <FileText className="w-4 h-4 text-(--color-accent)" aria-hidden="true" />
           Resume files
-        </h3>
+        </h2>
         {message && (
           <p role="status" className={`text-sm ${message.tone === "ok" ? "text-(--color-success)" : "text-(--color-danger)"}`}>
             {message.text}

@@ -5,8 +5,6 @@ import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import {
   Briefcase,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Edit2,
   ExternalLink,
@@ -16,17 +14,29 @@ import {
   Pin,
   Plus,
   Save,
-  Search,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "../../../../convex/_generated/api";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
 import { Button } from "@/components/ui/button";
+import {
+  EmptyList,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  Pager,
+  PANEL,
+  ROW_NOTE,
+  SearchBox,
+  TwoColumns,
+} from "../components/panels";
+import { usePager } from "../components/paging";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { KINDS, kindOf, pageOf, searchCards, type Card, type CardKind } from "./holiday-cards";
+import { KINDS, kindOf, searchCards, type Card, type CardKind } from "./holiday-cards";
 
+const PAGE_SIZE = 20;
 const ICON = "text-muted hover:text-ink"; // the row buttons, like the Redirects list in Settings
 
 const linkFor = (code: string) => `https://christmas.chrislanejones.com/${code}`;
@@ -71,7 +81,6 @@ export default function ChristmasCardsTab() {
   const remove = useMutation(api.christmasCards.remove);
   const [kindId, setKindId] = useState<CardKind>("christmas");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<{ card: Card; name: string } | null>(null);
@@ -80,17 +89,13 @@ export default function ChristmasCardsTab() {
   const kind = KINDS.find((item) => item.id === kindId)!;
   const inKind = cards?.filter((card) => kindOf(card) === kindId);
   const found = searchCards(inKind ?? [], search);
-  const shown = pageOf(found, page);
+  const shown = usePager(found, PAGE_SIZE, `${kindId} ${search}`);
   const pinned = everyone?.find((card) => kindOf(card) === kindId);
   const onProjects = projects?.some((project) => pinned && project.customUrl === linkFor(pinned.code));
 
-  const find = (text: string) => {
-    setSearch(text);
-    setPage(1);
-  };
   const pickKind = (id: CardKind) => {
     setKindId(id);
-    find("");
+    setSearch("");
     setEditing(null);
   };
 
@@ -123,7 +128,8 @@ export default function ChristmasCardsTab() {
     try {
       const code = await create({ name, kind: kindId });
       setName("");
-      find(""); // the new card is first on page 1
+      setSearch("");
+      shown.setPage(1); // where the new card is
       await copy(wordsFor(kind, name.trim(), code), "Card made. The message is copied");
     } catch (error) {
       toast.error(why(error));
@@ -145,36 +151,21 @@ export default function ChristmasCardsTab() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
-      <section aria-labelledby="card-kinds" className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4">
-        <h2 id="card-kinds" className="font-semibold text-ink mb-4">Cards</h2>
+    <TwoColumns className="lg:items-start">
+      <ListPanel label="Kinds of cards">
+        <ListHeader title="Cards" />
         <div className="space-y-2">
-          {KINDS.map((item) => {
-            const picked = item.id === kindId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={picked}
-                onClick={() => pickKind(item.id)}
-                className={`w-full text-left px-3 py-2 rounded-lg transition focus-ring text-sm flex items-center justify-between ${
-                  picked
-                    ? "bg-(--color-foreground) text-(--color-panel)"
-                    : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-                }`}
-              >
-                <span>{item.label}</span>
-                <span className={`text-xs ${picked ? "text-(--color-panel)/70" : "text-muted"}`}>
-                  {cards?.filter((card) => kindOf(card) === item.id).length ?? ""}
-                </span>
-              </button>
-            );
-          })}
+          {KINDS.map((item) => (
+            <ListRow key={item.id} selected={item.id === kindId} onSelect={() => pickKind(item.id)}>
+              <span className="flex-1">{item.label}</span>
+              <span className={ROW_NOTE}>{cards?.filter((card) => kindOf(card) === item.id).length ?? ""}</span>
+            </ListRow>
+          ))}
         </div>
-      </section>
+      </ListPanel>
 
-      <section aria-labelledby="card-list" className="lg:col-span-2 min-w-0 bg-(--color-panel) border border-(--color-border) rounded-2xl p-4">
-        <h2 id="card-list" className="font-semibold text-ink">{kind.label}</h2>
+      <section aria-label={kind.label} className={`${PANEL} lg:col-span-2 min-w-0 p-4`}>
+        <h2 className="text-lg font-bold text-ink">{kind.label}</h2>
         <p className="text-sm text-muted mb-4">Each person gets their own private link</p>
 
         <form
@@ -205,23 +196,12 @@ export default function ChristmasCardsTab() {
           </p>
         </form>
 
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" aria-hidden="true" />
-          <Input
-            type="search"
-            aria-label={`Search ${kind.label}`}
-            className="pl-9"
-            value={search}
-            autoComplete="off"
-            onChange={(e) => find(e.target.value)}
-            placeholder="Search by name or link code"
-          />
-        </div>
+        <SearchBox label="Search by name or link code" value={search} onChange={setSearch} />
 
         {/* Stays put: search and pages only move the people below it. */}
         {everyone && (
-          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-xl bg-(--color-panel) border-2 border-accent">
-            <Pin className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-xl bg-(--color-panel) border-2 border-(--color-accent)">
+            <Pin className="w-4 h-4 text-(--color-accent) shrink-0" aria-hidden="true" />
             <div className="flex-1 min-w-40">
               <p className="text-sm font-medium text-ink">{kind.greeting}, everyone</p>
               <p className="text-xs text-muted">The public link, for the blog and the site</p>
@@ -257,9 +237,9 @@ export default function ChristmasCardsTab() {
 
         {cards === undefined && <p role="status" className="text-sm text-muted">Loading…</p>}
         {inKind && found.length === 0 && (
-          <p role="status" className="text-sm text-muted text-center py-8">
+          <EmptyList>
             {inKind.length ? `Nobody matches “${search.trim()}”.` : "No cards yet. Type a name above to make the first link."}
-          </p>
+          </EmptyList>
         )}
         <ul className="space-y-2">
           {shown.items.map((card) => (
@@ -291,7 +271,7 @@ export default function ChristmasCardsTab() {
                   <p className="flex-1 min-w-32 text-sm font-medium text-ink break-words">{card.name}</p>
                   <span className={`flex items-center gap-1.5 text-xs ${card.openedAt ? "font-medium text-ink" : "text-muted"}`}>
                     {card.openedAt ? (
-                      <MailOpen className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                      <MailOpen className="w-3.5 h-3.5 text-(--color-accent)" aria-hidden="true" />
                     ) : (
                       <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
@@ -339,26 +319,7 @@ export default function ChristmasCardsTab() {
           ))}
         </ul>
 
-        {found.length > 0 && (
-          <nav aria-label="Pages of cards" className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <p role="status" className="text-sm text-muted">
-              {shown.start + 1}–{shown.start + shown.items.length} of {found.length}
-            </p>
-            {shown.pages > 1 && (
-              <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" disabled={shown.current === 1} onClick={() => setPage(shown.current - 1)}>
-                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                  Previous
-                </Button>
-                <span className="text-sm text-muted">Page {shown.current} of {shown.pages}</span>
-                <Button variant="secondary" size="sm" disabled={shown.current === shown.pages} onClick={() => setPage(shown.current + 1)}>
-                  Next
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </Button>
-              </div>
-            )}
-          </nav>
-        )}
+        <Pager label="Pages of cards" pager={shown} />
       </section>
 
       {removing && (
@@ -378,6 +339,6 @@ export default function ChristmasCardsTab() {
           }}
         />
       )}
-    </div>
+    </TwoColumns>
   );
 }

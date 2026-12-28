@@ -12,7 +12,6 @@ import {
   DrawerDescription,
 } from "@/components/ui/drawer";
 import {
-  Search,
   Check,
   Upload,
   Loader2,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { SearchBox } from "./panels";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -118,27 +118,19 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
   return (
     <Drawer open={isOpen} onOpenChange={onClose}>
       <DrawerContent className="h-[90vh] flex flex-col border-t border-(--color-border) bg-(--color-panel)">
-        <DrawerHeader className="px-6 py-5 border-b border-(--color-border)">
+        <DrawerHeader className="px-4 py-4 lg:px-6 lg:py-5 border-b border-(--color-border)">
           <DrawerTitle className="text-xl font-bold tracking-tight">
             {title}
           </DrawerTitle>
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
 
-        <div className="flex-1 overflow-hidden flex flex-row">
+        <div className="flex-1 overflow-hidden flex flex-col lg:flex-row">
           {/* SIDEBAR: 1/4 Width */}
-          <aside className="w-1/4 flex flex-col border-r border-(--color-border) px-6 py-6 overflow-y-auto shrink-0">
-            <div className="space-y-6 flex-1">
-              <div className="space-y-3">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                  <Input
-                    placeholder="Search library..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
+          <aside className="max-lg:contents lg:w-1/4 flex flex-col border-r border-(--color-border) px-6 py-6 overflow-y-auto shrink-0">
+            <div className="space-y-6 lg:flex-1 max-lg:p-4 max-lg:border-b max-lg:border-(--color-border)">
+              <div className="flex flex-col gap-3">
+                <SearchBox label="Search library" className="mb-0" value={searchQuery} onChange={setSearchQuery} />
                 <Button
                   onClick={() => fileInputRef.current?.click()}
                   variant="primary"
@@ -168,7 +160,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
               </div>
 
               {selectedItem && (
-                <div className="space-y-6">
+                <div className="space-y-6 max-lg:hidden">
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label
@@ -227,7 +219,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
             </div>
 
             {selectedItem && (
-              <div className="pt-6 mt-6 border-t border-(--color-border) space-y-3 px-1 pb-1">
+              <div className="border-t border-(--color-border) space-y-2 max-lg:order-last max-lg:p-4 lg:pt-6 lg:mt-6 lg:space-y-3 lg:px-1 lg:pb-1">
                 <Button
                   onClick={() => onSelect(selectedItem.url)}
                   variant="neutral"
@@ -263,8 +255,8 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
           </aside>
 
           {/* PHOTO GRID: 3/4 Width */}
-          <div className="flex-1 overflow-y-auto py-6 px-8">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+          <div className="flex-1 overflow-y-auto p-4 lg:py-6 lg:px-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 lg:gap-6">
               {filteredMedia.map((media: MediaItem) => (
                 <button
                   key={media._id}
@@ -272,8 +264,8 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                   onDoubleClick={() => onSelect(media.url)}
                   className={`group relative aspect-square rounded-xl transition-all duration-200 bg-(--color-muted-accent) ${
                     selectedItem?._id === media._id
-                      ? "ring-4 ring-inset ring-accent"
-                      : "hover:ring-2 hover:ring-inset hover:ring-accent/40"
+                      ? "ring-4 ring-inset ring-(--color-accent)"
+                      : "hover:ring-2 hover:ring-inset hover:ring-(--color-accent)/40"
                   }`}
                 >
                   <Image
@@ -284,9 +276,9 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                     sizes="200px"
                   />
                   {selectedItem?._id === media._id && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-accent/10 rounded-xl">
-                      <div className="p-2 bg-accent rounded-full shadow-xl">
-                        <Check className="w-5 h-5 text-black" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-(--color-accent)/10 rounded-xl">
+                      <div className="p-2 bg-(--color-accent) rounded-full shadow-xl">
+                        <Check className="w-5 h-5 text-(--color-on-accent)" />
                       </div>
                     </div>
                   )}

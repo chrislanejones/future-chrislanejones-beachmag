@@ -5,8 +5,18 @@ import { useQuery } from "convex/react";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
-import { GripVertical, Trash2, Plus, ExternalLink } from "lucide-react";
+import { GripVertical, Plus, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DeleteButton,
+  EmptyList,
+  ListHeader,
+  ListPanel,
+  PANEL,
+  Select,
+  TwoColumns,
+} from "../components/panels";
 import { getPageName } from "../components/page-name";
 
 /* ─── Types ─────────────────────────────────────────────────────────────── */
@@ -56,17 +66,33 @@ type DragPayload =
   | { type: "page"; title: string; path: string }
   | { type: "external"; label: string; href: string; isExternal: boolean };
 
+/** Somewhere a page or link can go: the header, a header item or a footer section. */
+type MenuPlace = { id: string; label: string; add: (item: DragPayload) => Promise<void> };
+
+/** Dragging needs a mouse, so touch screens and keyboards get a menu instead. */
+const AddTo = ({ name, item, places }: { name: string; item: DragPayload; places: MenuPlace[] }) => (
+  <Select
+    aria-label={`Add ${name} to a menu`}
+    value=""
+    onChange={(e) => void places.find((place) => place.id === e.target.value)?.add(item)}
+    className="w-28 shrink-0 pointer-fine:sr-only pointer-fine:focus:not-sr-only"
+  >
+    <option value="">Add to…</option>
+    {places.map((place) => (
+      <option key={place.id} value={place.id}>{place.label}</option>
+    ))}
+  </Select>
+);
+
 /* ─── Helpers ────────────────────────────────────────────────────────────── */
 
 
 /* ─── DraggablePageItem ──────────────────────────────────────────────────── */
 
-const DraggablePageItem = ({ page }: { page: SEOPage }) => {
+const DraggablePageItem = ({ page, places }: { page: SEOPage; places: MenuPlace[] }) => {
+  const item: DragPayload = { type: "page", title: getPageName(page.path), path: page.path };
   const handleDragStart = (e: React.DragEvent) => {
-    e.dataTransfer.setData(
-      "application/json",
-      JSON.stringify({ type: "page", title: getPageName(page.path), path: page.path })
-    );
+    e.dataTransfer.setData("application/json", JSON.stringify(item));
     e.dataTransfer.effectAllowed = "copy";
   };
 
@@ -77,8 +103,9 @@ const DraggablePageItem = ({ page }: { page: SEOPage }) => {
       className="p-2 bg-(--color-muted-accent) rounded-lg text-sm text-(--color-ink) cursor-move hover:opacity-80 transition-opacity"
     >
       <div className="flex items-center gap-2">
-        <GripVertical className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
-        <span>{getPageName(page.path)}</span>
+        <GripVertical className="w-4 h-4 text-muted shrink-0 pointer-coarse:hidden" aria-hidden="true" />
+        <span className="flex-1 min-w-0 truncate">{getPageName(page.path)}</span>
+        <AddTo name={item.title} item={item} places={places} />
       </div>
     </div>
   );
@@ -88,21 +115,16 @@ const DraggablePageItem = ({ page }: { page: SEOPage }) => {
 
 const DraggableExternalLinkItem = ({
   link,
+  places,
   onDelete,
 }: {
   link: ExternalLinkItem;
+  places: MenuPlace[];
   onDelete: () => void;
 }) => {
+  const item: DragPayload = { type: "external", label: link.label, href: link.href, isExternal: link.isExternal };
   const handleDragStart = (e: React.DragEvent) => {
-    e.dataTransfer.setData(
-      "application/json",
-      JSON.stringify({
-        type: "external",
-        label: link.label,
-        href: link.href,
-        isExternal: link.isExternal,
-      })
-    );
+    e.dataTransfer.setData("application/json", JSON.stringify(item));
     e.dataTransfer.effectAllowed = "copy";
   };
 
@@ -113,21 +135,13 @@ const DraggableExternalLinkItem = ({
       className="p-2 bg-(--color-muted-accent) rounded-lg text-sm text-(--color-ink) cursor-move group hover:opacity-80 transition-opacity"
     >
       <div className="flex items-center gap-2">
-        <GripVertical className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+        <GripVertical className="w-4 h-4 text-muted shrink-0 pointer-coarse:hidden" aria-hidden="true" />
         <span className="flex-1 truncate">{link.label}</span>
         {link.isExternal && (
           <ExternalLink className="w-3 h-3 text-muted shrink-0" aria-hidden="true" />
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onDelete}
-          className="size-5 shrink-0 text-(--color-danger) opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-(--color-danger)/10"
-          aria-label={`Delete "${link.label}"`}
-          title={`Delete "${link.label}"`}
-        >
-          <Trash2 className="w-3 h-3" aria-hidden="true" />
-        </Button>
+        <AddTo name={link.label} item={item} places={places} />
+        <DeleteButton label={`Delete "${link.label}"`} onClick={onDelete} />
       </div>
     </div>
   );
@@ -137,10 +151,12 @@ const DraggableExternalLinkItem = ({
 
 const ExternalLinksPanel = ({
   links,
+  places,
   onAdd,
   onDelete,
 }: {
   links: ExternalLinkItem[];
+  places: MenuPlace[];
   onAdd: (label: string, href: string, isExternal: boolean) => void;
   onDelete: (id: string) => void;
 }) => {
@@ -167,7 +183,7 @@ const ExternalLinksPanel = ({
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-1 text-xs text-accent hover:underline"
+            className="flex items-center gap-1 py-2 rounded-lg text-xs text-(--color-accent) hover:underline focus-ring"
           >
             <Plus className="w-3 h-3" />
             Add Link
@@ -176,22 +192,21 @@ const ExternalLinksPanel = ({
       </div>
 
       <p className="text-xs text-muted mb-3">
-        Create links here, then drag to header or footer sections.
+        Create links here, then add them to header or footer sections.
       </p>
 
       {/* Add form */}
       {showForm && (
         <form onSubmit={handleSubmit} className="mb-3 space-y-2">
-          <input
+          <Input
             type="text"
             placeholder="Label (e.g. GitHub)"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-full px-2 py-1.5 text-sm border border-(--color-border) rounded-lg bg-(--color-panel) text-(--color-ink) focus:outline-none focus:ring-1 focus:ring-accent"
             autoFocus
             required
           />
-          <input
+          <Input
             type="text"
             placeholder="URL (e.g. https://old.example.com)"
             value={href}
@@ -199,7 +214,6 @@ const ExternalLinksPanel = ({
               setHref(e.target.value);
               if (e.target.value.startsWith("http")) setIsExternal(true);
             }}
-            className="w-full px-2 py-1.5 text-sm border border-(--color-border) rounded-lg bg-(--color-panel) text-(--color-ink) focus:outline-none focus:ring-1 focus:ring-accent"
             required
           />
           <label className="flex items-center gap-2 text-xs text-muted cursor-pointer">
@@ -216,7 +230,7 @@ const ExternalLinksPanel = ({
               type="submit"
               variant="primary"
               size="sm"
-              className="flex-1 h-7 px-2 text-xs"
+              className="flex-1"
             >
               Create Link
             </Button>
@@ -229,7 +243,7 @@ const ExternalLinksPanel = ({
                 setHref("");
                 setIsExternal(false);
               }}
-              className="flex-1 h-7 px-2 text-xs"
+              className="flex-1"
             >
               Cancel
             </Button>
@@ -248,6 +262,7 @@ const ExternalLinksPanel = ({
           <DraggableExternalLinkItem
             key={link.id}
             link={link}
+            places={places}
             onDelete={() => onDelete(link.id)}
           />
         ))}
@@ -273,8 +288,8 @@ const HeaderNavItemComponent = ({
 
   return (
     <div
-      className={`p-3 bg-(--color-base) border rounded-lg group hover:border-accent/30 transition-colors ${
-        isDragOver ? "border-accent bg-accent/5" : "border-(--color-border)"
+      className={`p-3 bg-(--color-base) border rounded-lg group hover:border-(--color-accent)/30 transition-colors ${
+        isDragOver ? "border-(--color-accent) bg-(--color-accent)/5" : "border-(--color-border)"
       }`}
       onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(true); }}
       onDragLeave={() => setIsDragOver(false)}
@@ -282,19 +297,9 @@ const HeaderNavItemComponent = ({
     >
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 flex-1">
-          <GripVertical className="w-4 h-4 text-muted shrink-0 cursor-move" aria-hidden="true" />
           <span className="font-medium text-(--color-ink)">{item.label}</span>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onDelete}
-          className="size-6 shrink-0 text-(--color-danger) opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-(--color-danger)/10"
-          aria-label={`Delete "${item.label}"`}
-          title={`Delete "${item.label}"`}
-        >
-          <Trash2 className="w-4 h-4" aria-hidden="true" />
-        </Button>
+        <DeleteButton label={`Delete "${item.label}"`} onClick={onDelete} />
       </div>
       {item.children && item.children.length > 0 && (
         <div className="ml-2 space-y-2 pt-2 border-t border-(--color-border)">
@@ -305,19 +310,9 @@ const HeaderNavItemComponent = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <GripVertical className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
                   <span>{child.label}</span>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => onDeleteChild(child._id)}
-                  className="size-5 shrink-0 text-(--color-danger) opacity-0 group-hover/child:opacity-100 focus-visible:opacity-100 hover:bg-(--color-danger)/10"
-                  aria-label={`Delete "${child.label}"`}
-                  title={`Delete "${child.label}"`}
-                >
-                  <Trash2 className="w-3 h-3" aria-hidden="true" />
-                </Button>
+                <DeleteButton label={`Delete "${child.label}"`} onClick={() => onDeleteChild(child._id)} />
               </div>
             </div>
           ))}
@@ -344,8 +339,8 @@ const FooterSectionComponent = ({
 
   return (
     <div
-      className={`p-3 bg-(--color-base) border rounded-lg group hover:border-accent/30 transition-colors ${
-        isDragOver ? "border-accent bg-accent/5" : "border-(--color-border)"
+      className={`p-3 bg-(--color-base) border rounded-lg group hover:border-(--color-accent)/30 transition-colors ${
+        isDragOver ? "border-(--color-accent) bg-(--color-accent)/5" : "border-(--color-border)"
       }`}
       onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(true); }}
       onDragLeave={() => setIsDragOver(false)}
@@ -353,19 +348,9 @@ const FooterSectionComponent = ({
     >
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 flex-1">
-          <GripVertical className="w-4 h-4 text-muted shrink-0 cursor-move" aria-hidden="true" />
           <span className="font-medium text-(--color-ink)">{section.title}</span>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onDelete}
-          className="size-6 shrink-0 text-(--color-danger) opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-(--color-danger)/10"
-          aria-label={`Delete "${section.title}"`}
-          title={`Delete "${section.title}"`}
-        >
-          <Trash2 className="w-4 h-4" aria-hidden="true" />
-        </Button>
+        <DeleteButton label={`Delete "${section.title}"`} onClick={onDelete} />
       </div>
 
       {section.links && section.links.length > 0 ? (
@@ -377,29 +362,19 @@ const FooterSectionComponent = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <GripVertical className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
                   <span className="truncate">{link.label}</span>
                   {link.isExternal && (
                     <span className="text-xs text-muted shrink-0">(ext)</span>
                   )}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => onDeleteLink(link._id)}
-                  className="size-5 shrink-0 text-(--color-danger) opacity-0 group-hover/link:opacity-100 focus-visible:opacity-100 hover:bg-(--color-danger)/10"
-                  aria-label={`Delete "${link.label}"`}
-                  title={`Delete "${link.label}"`}
-                >
-                  <Trash2 className="w-3 h-3" aria-hidden="true" />
-                </Button>
+                <DeleteButton label={`Delete "${link.label}"`} onClick={() => onDeleteLink(link._id)} />
               </div>
             </div>
           ))}
         </div>
       ) : (
         <p className="text-xs text-muted mt-2 text-center py-1">
-          Drag links here
+          No links yet
         </p>
       )}
     </div>
@@ -513,50 +488,45 @@ const PagesMenuTabEnhanced = () => {
     }
   };
 
-  /* ── Drop handlers ── */
+  /* ── Adding a page or link, dropped or picked from its menu ── */
 
-  const handleDropOnHeaderItem = async (parentId: Id<"headerNavItems">, e: React.DragEvent) => {
-    const data = parseDragPayload(e);
-    if (!data) return;
-    const parent = headerItems?.find((item) => item._id === parentId);
-    const childOrder = parent?.children?.length ?? 0;
+  const addToHeader = async (item: DragPayload, parentId?: Id<"headerNavItems">) => {
+    const parent = headerItems?.find((i) => i._id === parentId);
+    const order = parentId ? (parent?.children?.length ?? 0) : getNextHeaderOrder();
     try {
-      if (data.type === "page") {
-        await addHeaderNavItem({ label: data.title, href: data.path, parentId, order: childOrder });
-      } else if (data.type === "external") {
-        await addHeaderNavItem({ label: data.label, href: data.href, isExternal: data.isExternal || undefined, parentId, order: childOrder });
-      }
+      await addHeaderNavItem(
+        item.type === "page"
+          ? { label: item.title, href: item.path, parentId, order }
+          : { label: item.label, href: item.href, isExternal: item.isExternal || undefined, parentId, order },
+      );
     } catch (err) {
-      console.error("Drop error:", err);
+      console.error("Failed to add to the header:", err);
     }
   };
 
-  const handleDropOnHeaderColumn = async (e: React.DragEvent) => {
-    const data = parseDragPayload(e);
-    if (!data) return;
-    try {
-      if (data.type === "page") {
-        await addHeaderNavItem({ label: data.title, href: data.path, order: getNextHeaderOrder() });
-      } else if (data.type === "external") {
-        await addHeaderNavItem({ label: data.label, href: data.href, isExternal: data.isExternal || undefined, order: getNextHeaderOrder() });
-      }
-    } catch (err) {
-      console.error("Drop error:", err);
-    }
-  };
+  const addToFooter = (item: DragPayload, sectionId: Id<"footerNavSections">) =>
+    item.type === "page"
+      ? handleAddFooterLink(sectionId, item.title, item.path, false)
+      : handleAddFooterLink(sectionId, item.label, item.href, item.isExternal);
 
-  const handleDropOnFooterSection = async (sectionId: Id<"footerNavSections">, e: React.DragEvent) => {
-    const data = parseDragPayload(e);
-    if (!data) return;
-    try {
-      if (data.type === "page") {
-        await addFooterNavLink({ sectionId, label: data.title, href: data.path, order: getNextFooterLinkOrder(sectionId) });
-      } else if (data.type === "external") {
-        await handleAddFooterLink(sectionId, data.label, data.href, data.isExternal);
-      }
-    } catch (err) {
-      console.error("Drop error:", err);
-    }
+  const places: MenuPlace[] = [
+    { id: "header", label: "Header", add: (item) => addToHeader(item) },
+    ...(headerItems ?? []).map((parent) => ({
+      id: parent._id as string,
+      label: `Header › ${parent.label}`,
+      add: (item: DragPayload) => addToHeader(item, parent._id),
+    })),
+    ...(footerSections ?? []).map((section) => ({
+      id: section._id as string,
+      label: `Footer › ${section.title}`,
+      add: (item: DragPayload) => addToFooter(item, section._id),
+    })),
+  ];
+
+  /** Runs `add` with whatever was dropped. */
+  const dropped = (add: (item: DragPayload) => Promise<void>) => (e: React.DragEvent) => {
+    const item = parseDragPayload(e);
+    if (item) void add(item);
   };
 
   /* ── Loading state ── */
@@ -578,37 +548,41 @@ const PagesMenuTabEnhanced = () => {
   /* ── Render ── */
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
+    <TwoColumns className="lg:h-full">
       {/* ── Left column: Pages + External Links ── */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col overflow-y-auto">
-        <h3 className="font-semibold text-(--color-ink) mb-1">Available Pages</h3>
-        <p className="text-xs text-muted mb-4">Drag pages to header or footer sections</p>
+      <ListPanel label="Available pages" className="lg:overflow-y-auto">
+        <ListHeader title="Available Pages" />
+        <p className="text-xs text-muted mb-4">
+          <span className="pointer-coarse:hidden">Drag pages to header or footer sections</span>
+          <span className="hidden pointer-coarse:inline">Add pages to header or footer sections</span>
+        </p>
         <div className="space-y-2">
           {sortedPages.map((page) => (
-            <DraggablePageItem key={page._id} page={page} />
+            <DraggablePageItem key={page._id} page={page} places={places} />
           ))}
         </div>
 
         <ExternalLinksPanel
           links={externalLinks}
+          places={places}
           onAdd={handleAddExternalLink}
           onDelete={handleDeleteExternalLink}
         />
-      </div>
+      </ListPanel>
 
       {/* ── Header Navigation column ── */}
       <div
-        className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col transition-colors"
-        onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("border-accent"); }}
-        onDragLeave={(e) => { e.currentTarget.classList.remove("border-accent"); }}
+        className={`${PANEL} min-w-0 lg:min-h-0 p-4 flex flex-col transition-colors`}
+        onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("border-(--color-accent)"); }}
+        onDragLeave={(e) => { e.currentTarget.classList.remove("border-(--color-accent)"); }}
         onDrop={(e) => {
-          e.currentTarget.classList.remove("border-accent");
+          e.currentTarget.classList.remove("border-(--color-accent)");
           const target = e.target as HTMLElement;
-          if (!target.closest(".group")) handleDropOnHeaderColumn(e);
+          if (!target.closest(".group")) dropped(addToHeader)(e);
         }}
       >
-        <h3 className="font-semibold text-(--color-ink) mb-4">Header Navigation</h3>
-        <div className="flex-1 overflow-y-auto">
+        <ListHeader title="Header Navigation" />
+        <div className="flex-1 lg:overflow-y-auto">
           <div className="space-y-3">
             <Button variant="secondary" className="w-full gap-2" onClick={handleAddHeaderItem}>
               <Plus className="w-4 h-4" />
@@ -621,22 +595,20 @@ const PagesMenuTabEnhanced = () => {
                 item={item}
                 onDelete={() => handleDeleteHeaderItem(item._id)}
                 onDeleteChild={(childId) => handleDeleteHeaderItem(childId)}
-                onDrop={(e) => handleDropOnHeaderItem(item._id, e)}
+                onDrop={dropped((dragged) => addToHeader(dragged, item._id))}
               />
             ))}
             {headerItems.length === 0 && (
-              <p className="text-sm text-muted text-center py-4">
-                Drag pages here to add to header navigation
-              </p>
+              <EmptyList>No header items yet</EmptyList>
             )}
           </div>
         </div>
       </div>
 
       {/* ── Footer Sections column ── */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <h3 className="font-semibold text-(--color-ink) mb-4">Footer Sections</h3>
-        <div className="flex-1 overflow-y-auto">
+      <ListPanel label="Footer sections">
+        <ListHeader title="Footer Sections" />
+        <div className="flex-1 lg:overflow-y-auto">
           <div className="space-y-3">
             <Button variant="secondary" className="w-full gap-2" onClick={handleAddFooterSection}>
               <Plus className="w-4 h-4" />
@@ -649,18 +621,16 @@ const PagesMenuTabEnhanced = () => {
                 section={section}
                 onDelete={() => handleDeleteFooterSection(section._id)}
                 onDeleteLink={handleDeleteFooterLink}
-                onDrop={(e) => handleDropOnFooterSection(section._id, e)}
+                onDrop={dropped((dragged) => addToFooter(dragged, section._id))}
               />
             ))}
             {footerSections.length === 0 && (
-              <p className="text-sm text-muted text-center py-4">
-                Add sections to organize footer links
-              </p>
+              <EmptyList>Add sections to organize footer links</EmptyList>
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </ListPanel>
+    </TwoColumns>
   );
 };
 

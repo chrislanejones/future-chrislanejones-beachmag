@@ -12,7 +12,7 @@ export default function AccessDenied() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-base p-6">
       <div className="max-w-md w-full flex flex-col items-center gap-4 text-center">
-        <ShieldAlert className="w-10 h-10 text-accent" aria-hidden="true" />
+        <ShieldAlert className="w-10 h-10 text-(--color-accent)" aria-hidden="true" />
         <h1 className="text-2xl font-semibold text-ink">Access denied</h1>
         <p className="text-muted">
           This account isn&apos;t allowed to use the admin dashboard. If you

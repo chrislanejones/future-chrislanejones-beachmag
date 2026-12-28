@@ -3,10 +3,6 @@
 import React, { useState } from "react";
 import {
   Plus,
-  Edit2,
-  Trash2,
-  Save,
-  GripVertical,
   Calendar,
 } from "lucide-react";
 import { useQuery } from "convex/react";
@@ -17,6 +13,24 @@ import { ErrorDisplay } from "../components/ErrorDisplay";
 import { SuccessDisplay } from "../components/SuccessDisplay";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EditActions,
+  EmptyDetail,
+  EmptyList,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  ROW_NOTE,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
+import { useReorder } from "../components/useReorder";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { ResumeFilesPanel } from "../components/ResumeFilesPanel";
 import { CAREER_ICONS, getCareerIcon } from "@/lib/career-icons";
@@ -35,6 +49,7 @@ const CareerTimelineTabEnhanced = () => {
   const deleteEvent = useSiteMutation(api.careerTimeline.deleteEvent);
   const reorderEvents = useSiteMutation(api.careerTimeline.reorderEvents);
 
+  const pane = usePane();
   const [selectedEvent, setSelectedEvent] = useState<CareerEvent | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -42,10 +57,6 @@ const CareerTimelineTabEnhanced = () => {
   const [success, setSuccess] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-
-  /* drag-to-reorder state */
-  const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     year: "",
@@ -80,6 +91,7 @@ const CareerTimelineTabEnhanced = () => {
   }
 
   const handleCreateNew = () => {
+    pane.open();
     setIsCreating(true);
     setSelectedEvent(null);
     setFormData({
@@ -134,6 +146,7 @@ const CareerTimelineTabEnhanced = () => {
       setDeleteConfirm(null);
       if (selectedEvent?._id === id) {
         setSelectedEvent(null);
+        pane.close();
       }
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
@@ -146,6 +159,7 @@ const CareerTimelineTabEnhanced = () => {
   const handleCancel = () => {
     if (isCreating) {
       setIsCreating(false);
+      pane.close();
       if (events.length > 0) {
         setSelectedEvent(events[0] as CareerEvent);
       }
@@ -164,31 +178,13 @@ const CareerTimelineTabEnhanced = () => {
   // Sort events by order
   const sortedEvents = [...events].sort((a, b) => a.order - b.order);
 
-  /* ── drag-to-reorder ── */
-  const handleDragStart = (id: string) => setDraggedId(id);
-  const handleDragOver = (e: React.DragEvent, id: string) => {
-    e.preventDefault();
-    if (id !== draggedId) setDragOverId(id);
-  };
-  const handleDragLeave = () => setDragOverId(null);
-  const handleDragEnd = () => { setDraggedId(null); setDragOverId(null); };
-
-  const handleDrop = async (targetId: string) => {
-    setDragOverId(null);
-    if (!draggedId || draggedId === targetId) return;
-    const ordered = [...sortedEvents];
-    const fromIdx = ordered.findIndex((e) => e._id === draggedId);
-    const toIdx = ordered.findIndex((e) => e._id === targetId);
-    if (fromIdx === -1 || toIdx === -1) return;
-    const [moved] = ordered.splice(fromIdx, 1);
-    ordered.splice(toIdx, 0, moved);
+  const drag = useReorder(sortedEvents.map((e) => e._id), async (ids) => {
     try {
-      await reorderEvents({ updates: ordered.map((e, i) => ({ id: e._id, order: i })) });
+      await reorderEvents({ updates: ids.map((id, order) => ({ id, order })) });
     } catch (err) {
-      console.error("Failed to reorder timeline:", err);
+      setError(err instanceof Error ? err : new Error("Failed to reorder timeline"));
     }
-    setDraggedId(null);
-  };
+  });
 
   const renderIcon = (iconName: string, className?: string) => {
     const IconComponent = getCareerIcon(iconName);
@@ -200,17 +196,17 @@ const CareerTimelineTabEnhanced = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6 h-full">
+    <div className="flex flex-col gap-4 lg:gap-6 lg:h-full">
     <ResumeFilesPanel />
-    <div className="grid grid-cols-3 gap-6 flex-1 min-h-0">
+    <TwoColumns pane={pane} className="flex-1 lg:min-h-0">
       {/* Status Messages */}
       {error && (
-        <div className="col-span-3">
+        <div className="col-span-full">
           <ErrorDisplay error={error} onDismiss={() => setError(null)} />
         </div>
       )}
       {success && (
-        <div className="col-span-3">
+        <div className="col-span-full">
           <SuccessDisplay
             message={success}
             onDismiss={() => setSuccess(null)}
@@ -218,182 +214,98 @@ const CareerTimelineTabEnhanced = () => {
         </div>
       )}
 
-      {/* Left Panel - Event List */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-(--color-ink)">Timeline Events</h3>
-        </div>
-
-        {/* Add Event Button */}
-        <div className="flex items-center justify-between mb-3">
-          <Button onClick={handleCreateNew} variant="primary" size="sm" className="gap-2 w-full">
-            <Plus className="w-4 h-4" />
-            Add Event
+      <ListPanel label="Timeline events">
+        <ListHeader title="Timeline Events">
+          <Button onClick={handleCreateNew} variant="primary" size="sm">
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            New
           </Button>
+        </ListHeader>
+        <p className="text-xs text-muted mb-3 pointer-coarse:hidden">Drag to reorder</p>
+        <div className={LIST}>
+          {sortedEvents.length === 0 && <EmptyList>No events yet. Add your first career milestone!</EmptyList>}
+          {sortedEvents.map((event) => (
+            <ListRow
+              key={event._id}
+              name={event.title}
+              drag={drag(event._id)}
+              selected={selectedEvent?._id === event._id && !isCreating}
+              onSelect={() => {
+                setIsCreating(false);
+                setSelectedEvent(event as CareerEvent);
+                pane.open();
+              }}
+            >
+              {renderIcon(event.iconName, "w-4 h-4 shrink-0 text-(--color-accent) group-data-selected/row:text-current")}
+              <span className="flex-1 min-w-0">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-medium truncate">{event.title}</span>
+                  <span className={`${ROW_NOTE} shrink-0`}>{event.year}</span>
+                </span>
+                {event.location && <span className={`${ROW_NOTE} block truncate`}>{event.location}</span>}
+              </span>
+            </ListRow>
+          ))}
         </div>
+      </ListPanel>
 
-        <p className="text-xs text-muted mb-3">Drag to reorder</p>
-
-        {/* Event List */}
-        <div className="flex-1 overflow-y-auto space-y-1.5">
-          {sortedEvents.length === 0 ? (
-            <p className="text-sm text-muted text-center py-8">
-              No events yet. Add your first career milestone!
-            </p>
-          ) : (
-            sortedEvents.map((event) => (
-              <div
-                key={event._id}
-                draggable
-                onDragStart={() => handleDragStart(event._id)}
-                onDragOver={(e) => handleDragOver(e, event._id)}
-                onDragLeave={handleDragLeave}
-                onDrop={() => handleDrop(event._id)}
-                onDragEnd={handleDragEnd}
-                onClick={() => {
-                  setIsCreating(false);
-                  setSelectedEvent(event as CareerEvent);
-                }}
-                className={`flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-all
-                  ${dragOverId === event._id ? "border-2 border-accent bg-accent/5" : "border border-transparent"}
-                  ${draggedId === event._id ? "opacity-40" : ""}
-                  ${selectedEvent?._id === event._id && !isCreating
-                    ? "bg-(--color-foreground) text-(--color-panel)"
-                    : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-                  }`}
-              >
-                <GripVertical className="w-4 h-4 shrink-0 text-muted cursor-grab" />
-                <div
-                  className={`shrink-0 ${
-                    selectedEvent?._id === event._id && !isCreating
-                      ? "text-(--color-panel)"
-                      : "text-accent"
-                  }`}
-                >
-                  {renderIcon(event.iconName, "w-4 h-4")}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium truncate">{event.title}</span>
-                    <span className={`text-xs shrink-0 ${selectedEvent?._id === event._id && !isCreating ? "opacity-70" : "text-muted"}`}>
-                      {event.year}
-                    </span>
-                  </div>
-                  {event.location && (
-                    <p className={`text-xs truncate ${selectedEvent?._id === event._id && !isCreating ? "opacity-70" : "text-muted"}`}>
-                      {event.location}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Right Panel - Event Editor */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
+      <DetailPanel label="Timeline event" back="All events">
         {selectedEvent || isCreating ? (
           <>
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent)">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-accent/10 rounded-lg">
-                  {renderIcon(formData.iconName, "w-5 h-5 text-accent")}
-                </div>
-                <div>
-                  <h2 className="font-bold text-ink">
-                    {isCreating ? "New Event" : formData.title || "Untitled"}
-                  </h2>
-                  <p className="text-sm text-muted">
-                    {formData.year}
-                    {formData.location && ` • ${formData.location}`}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {isEditing ? (
-                  <>
-                    <Button onClick={handleCancel} variant="secondary" size="sm">
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      variant="primary"
-                      size="sm"
-                      className="gap-2"
-                      disabled={isSaving}
-                    >
-                      <Save className="w-4 h-4" />
-                      {isSaving ? "Saving..." : "Save"}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setIsEditing(true)}
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      Edit
-                    </Button>
-                    {selectedEvent && (
-                      <Button
-                        onClick={() => setDeleteConfirm(selectedEvent._id)}
-                        variant="secondary"
-                        size="sm"
-                        className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
+            <DetailHeader
+              icon={
+                <span className="p-2 bg-(--color-accent)/10 rounded-lg">{renderIcon(formData.iconName, "w-5 h-5 text-(--color-accent)")}</span>
+              }
+              title={isCreating ? "New Event" : formData.title || "Untitled"}
+              note={[formData.year, formData.location].filter(Boolean).join(" • ")}
+            >
+              <EditActions
+                isEditing={isEditing}
+                isSaving={isSaving}
+                onEdit={() => setIsEditing(true)}
+                onCancel={handleCancel}
+                onSave={handleSave}
+                onDelete={selectedEvent ? () => setDeleteConfirm(selectedEvent._id) : undefined}
+                deleteLabel="Delete event"
+              />
+            </DetailHeader>
 
             {/* Form Fields */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className={DETAIL_BODY}>
               {/* Year */}
               <div>
-                <label className="block mb-2 text-ink font-medium">Year</label>
-                <input
-                  type="text"
+                <label className="block mb-2 text-sm font-medium text-ink">Year</label>
+                <Input
                   value={formData.year}
                   onChange={(e) => {
                     setFormData({ ...formData, year: e.target.value });
                     setIsEditing(true);
                   }}
                   disabled={!isEditing}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-60"
                   placeholder="2024 or 2020-2024"
                 />
               </div>
 
               {/* Title */}
               <div>
-                <label className="block mb-2 text-ink font-medium">Title</label>
-                <input
-                  type="text"
+                <label className="block mb-2 text-sm font-medium text-ink">Title</label>
+                <Input
                   value={formData.title}
                   onChange={(e) => {
                     setFormData({ ...formData, title: e.target.value });
                     setIsEditing(true);
                   }}
                   disabled={!isEditing}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-60"
                   placeholder="Job title or milestone"
                 />
               </div>
 
               {/* Description */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Description
                 </label>
-                <textarea
+                <Textarea
                   value={formData.description}
                   onChange={(e) => {
                     setFormData({ ...formData, description: e.target.value });
@@ -401,33 +313,30 @@ const CareerTimelineTabEnhanced = () => {
                   }}
                   disabled={!isEditing}
                   rows={4}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none disabled:opacity-60"
                   placeholder="Describe this milestone..."
                 />
               </div>
 
               {/* Location */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Location (optional)
                 </label>
-                <input
-                  type="text"
+                <Input
                   value={formData.location}
                   onChange={(e) => {
                     setFormData({ ...formData, location: e.target.value });
                     setIsEditing(true);
                   }}
                   disabled={!isEditing}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-60"
                   placeholder="City, State or Company"
                 />
               </div>
 
               {/* Icon Selection */}
               <div>
-                <label className="block mb-2 text-ink font-medium">Icon</label>
-                <div className="grid grid-cols-7 gap-2">
+                <label className="block mb-2 text-sm font-medium text-ink">Icon</label>
+                <div className="grid grid-cols-5 sm:grid-cols-7 gap-2">
                   {VALID_ICONS.map((iconName) => (
                     <button
                       key={iconName}
@@ -438,9 +347,9 @@ const CareerTimelineTabEnhanced = () => {
                         }
                       }}
                       disabled={!isEditing}
-                      className={`p-3 rounded-lg transition ${
+                      className={`flex justify-center p-3 rounded-lg transition focus-ring ${
                         formData.iconName === iconName
-                          ? "bg-accent/20 text-accent ring-2 ring-accent"
+                          ? "bg-(--color-accent)/20 text-(--color-accent) ring-2 ring-(--color-accent)"
                           : "bg-(--color-muted-accent) text-muted hover:text-ink disabled:opacity-40"
                       }`}
                       title={iconName}
@@ -455,14 +364,9 @@ const CareerTimelineTabEnhanced = () => {
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            <div className="text-center">
-              <Calendar className="w-12 h-12 mx-auto opacity-40 mb-4" />
-              <p>Select an event to view or edit</p>
-            </div>
-          </div>
+          <EmptyDetail icon={Calendar}>Select an event to view or edit</EmptyDetail>
         )}
-      </div>
+      </DetailPanel>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -473,7 +377,7 @@ const CareerTimelineTabEnhanced = () => {
           onConfirm={() => handleDelete(deleteConfirm as Id<"careerTimeline">)}
         />
       )}
-    </div>
+    </TwoColumns>
     </div>
   );
 };

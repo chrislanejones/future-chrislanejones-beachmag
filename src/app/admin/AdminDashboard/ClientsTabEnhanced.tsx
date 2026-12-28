@@ -3,12 +3,7 @@
 import React, { useState } from "react";
 import {
   Plus,
-  Trash2,
-  Save,
-  Edit2,
-  GripVertical,
   Image as ImageIcon,
-  ExternalLink,
 } from "lucide-react";
 import { useQuery } from "convex/react";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
@@ -16,16 +11,30 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id, Doc } from "../../../../convex/_generated/dataModel";
 import { MediaDrawer } from "../components/MediaDrawer";
 import { Button } from "@/components/ui/button";
+import {
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EditActions,
+  EmptyDetail,
+  EmptyList,
+  ImageSlot,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  OpenLink,
+  SaveStatus,
+  Thumb,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
+import { useReorder } from "../components/useReorder";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ErrorDisplay } from "../components/ErrorDisplay";
-import { SuccessDisplay } from "../components/SuccessDisplay";
-import Image from "next/image";
 
 // Derived from the Convex schema (SSOT) instead of a hand-rolled shape.
 type Client = Doc<"clients">;
-
-/* ─── Inline Logo Uploader ───────────────────────────────────────────────── */
 
 /* ─── Main Component ─────────────────────────────────────────────────────── */
 
@@ -38,6 +47,7 @@ const ClientsTabEnhanced = () => {
   const deleteClientMutation = useSiteMutation(api.clients.deleteClient);
   const reorderClients = useSiteMutation(api.clients.reorder);
 
+  const pane = usePane();
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -47,10 +57,6 @@ const ClientsTabEnhanced = () => {
   const [saveStatus, setSaveStatus] = useState<"success" | "error" | null>(null);
 
   const [formData, setFormData] = useState({ name: "", url: "", logo: "", logoAlt: "" });
-
-  /* drag-to-reorder state */
-  const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   // Auto-select during render instead of in an effect: setting the selection
   // makes the condition false on the very next pass, so this converges without
@@ -90,6 +96,7 @@ const ClientsTabEnhanced = () => {
   /* ── form handlers ── */
 
   const handleCreateNew = () => {
+    pane.open();
     setIsCreating(true);
     setSelectedClient(null);
     setFormData({ name: "", url: "", logo: "", logoAlt: "" });
@@ -140,6 +147,7 @@ const ClientsTabEnhanced = () => {
       await deleteClientMutation({ id });
       setDeleteConfirm(null);
       if (selectedClient?._id === id) setSelectedClient(null);
+      pane.close();
       setSaveStatus("success");
       setTimeout(() => setSaveStatus(null), 3000);
     } catch {
@@ -150,6 +158,7 @@ const ClientsTabEnhanced = () => {
   const handleCancel = () => {
     if (isCreating) {
       setIsCreating(false);
+      pane.close();
       if (clientList.length > 0) setSelectedClient(clientList[0]);
     } else if (selectedClient) {
       setFormData({
@@ -162,199 +171,77 @@ const ClientsTabEnhanced = () => {
     setIsEditing(false);
   };
 
-  /* ── drag-to-reorder ── */
-
-  const handleDragStart = (id: string) => setDraggedId(id);
-  const handleDragOver = (e: React.DragEvent, id: string) => {
-    e.preventDefault();
-    if (id !== draggedId) setDragOverId(id);
-  };
-  const handleDragLeave = () => setDragOverId(null);
-
-  const handleDrop = async (targetId: string) => {
-    setDragOverId(null);
-    if (!draggedId || draggedId === targetId) return;
-
-    const ordered = [...clientList];
-    const fromIdx = ordered.findIndex((c) => c._id === draggedId);
-    const toIdx = ordered.findIndex((c) => c._id === targetId);
-    if (fromIdx === -1 || toIdx === -1) return;
-
-    const [moved] = ordered.splice(fromIdx, 1);
-    ordered.splice(toIdx, 0, moved);
-
-    const updates = ordered.map((c, i) => ({ id: c._id, order: i }));
+  const drag = useReorder(clientList.map((c) => c._id), async (ids) => {
     try {
-      await reorderClients({ items: updates });
+      await reorderClients({ items: ids.map((id, order) => ({ id, order })) });
     } catch (err) {
       console.error("Failed to reorder clients:", err);
+      setSaveStatus("error");
     }
-    setDraggedId(null);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedId(null);
-    setDragOverId(null);
-  };
+  });
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
-      {/* ── Left: Client List ── */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-(--color-ink)">Clients</h3>
-          <Button onClick={handleCreateNew} variant="primary" size="sm" className="gap-2">
-            <Plus className="w-4 h-4" />
+    <TwoColumns pane={pane} className="lg:h-full">
+      <ListPanel label="Clients">
+        <ListHeader title="Clients">
+          <Button onClick={handleCreateNew} variant="primary" size="sm">
+            <Plus className="w-4 h-4" aria-hidden="true" />
             New
           </Button>
-        </div>
-
-        <p className="text-xs text-muted mb-3">Drag to reorder</p>
-
-        <div className="flex-1 overflow-y-auto space-y-1.5">
+        </ListHeader>
+        <p className="text-xs text-muted mb-3 pointer-coarse:hidden">Drag to reorder</p>
+        <div className={LIST}>
           {clientList.map((client) => (
-            <div
+            <ListRow
               key={client._id}
-              draggable
-              onDragStart={() => handleDragStart(client._id)}
-              onDragOver={(e) => handleDragOver(e, client._id)}
-              onDragLeave={handleDragLeave}
-              onDrop={() => handleDrop(client._id)}
-              onDragEnd={handleDragEnd}
-              onClick={() => {
+              name={client.name}
+              drag={drag(client._id)}
+              selected={selectedClient?._id === client._id && !isCreating}
+              onSelect={() => {
                 setSelectedClient(client);
                 setIsCreating(false);
                 setIsEditing(false);
+                pane.open();
               }}
-              className={`flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-all
-                ${dragOverId === client._id ? "border-2 border-accent bg-accent/5" : "border border-transparent"}
-                ${draggedId === client._id ? "opacity-40" : ""}
-                ${selectedClient?._id === client._id && !isCreating
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-                }`}
             >
-              <GripVertical className="w-4 h-4 shrink-0 text-muted cursor-grab" />
-              {client.logo && (
-                <div className="relative w-8 h-8 shrink-0 rounded overflow-hidden bg-(--color-panel)">
-                  <Image
-                    src={client.logo}
-                    alt={client.name}
-                    fill
-                    sizes="32px"
-                    className="object-contain p-0.5"
-                  />
-                </div>
-              )}
-              <span className="text-sm font-medium truncate flex-1">{client.name}</span>
-            </div>
+              <Thumb src={client.logo} />
+              <span className="font-medium truncate">{client.name}</span>
+            </ListRow>
           ))}
-
-          {clientList.length === 0 && (
-            <p className="text-sm text-muted text-center py-8">
-              No clients yet. Click + New to add one.
-            </p>
-          )}
+          {clientList.length === 0 && <EmptyList>No clients yet. Click + New to add one.</EmptyList>}
         </div>
-      </div>
+      </ListPanel>
 
-      {/* ── Right: Detail / Form ── */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
-        {saveStatus === "success" && (
-          <div className="px-6 pt-4">
-            <SuccessDisplay message="Client saved!" onDismiss={() => setSaveStatus(null)} compact />
-          </div>
-        )}
-        {saveStatus === "error" && (
-          <div className="px-6 pt-4">
-            <ErrorDisplay
-              error={new Error(!formData.name.trim() || !formData.url.trim() ? "Name and URL are required" : "Failed to save client")}
-              onDismiss={() => setSaveStatus(null)}
-              compact
-            />
-          </div>
-        )}
+      <DetailPanel label="Client" back="All clients">
+        <SaveStatus
+          status={saveStatus}
+          saved="Client saved!"
+          error={!formData.name.trim() || !formData.url.trim() ? "Name and URL are required" : "Failed to save client"}
+          onDismiss={() => setSaveStatus(null)}
+        />
 
         {(selectedClient || isCreating) ? (
           <>
-            {/* Banner */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent) shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                {formData.logo && (
-                  <div className="relative w-10 h-10 shrink-0 rounded-lg overflow-hidden bg-(--color-panel)">
-                    <Image
-                      src={formData.logo}
-                      alt={formData.name}
-                      fill
-                      sizes="40px"
-                      className="object-contain p-1"
-                    />
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <h2 className="font-bold text-ink truncate">
-                    {isCreating ? "New Client" : formData.name || "Untitled"}
-                  </h2>
-                  {formData.url && (
-                    <p className="text-sm text-muted truncate">{formData.url}</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {isEditing ? (
-                  <>
-                    <Button onClick={handleCancel} variant="secondary" size="sm">
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      variant="primary"
-                      size="sm"
-                      className="gap-2"
-                      disabled={isSaving}
-                    >
-                      <Save className="w-4 h-4" />
-                      {isSaving ? "Saving…" : "Save"}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setIsEditing(true)}
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      Edit
-                    </Button>
-                    {selectedClient && (
-                      <Button
-                        onClick={() => setDeleteConfirm(selectedClient._id)}
-                        variant="secondary"
-                        size="sm"
-                        className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                    {formData.url && (
-                      <a
-                        href={formData.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 text-muted hover:text-ink transition rounded-lg hover:bg-(--color-muted-accent)"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
+            <DetailHeader
+              icon={<Thumb src={formData.logo} className="size-10" />}
+              title={isCreating ? "New Client" : formData.name || "Untitled"}
+              note={formData.url}
+            >
+              <EditActions
+                isEditing={isEditing}
+                isSaving={isSaving}
+                onEdit={() => setIsEditing(true)}
+                onCancel={handleCancel}
+                onSave={handleSave}
+                onDelete={selectedClient ? () => setDeleteConfirm(selectedClient._id) : undefined}
+                deleteLabel="Delete client"
+              >
+                {formData.url && <OpenLink href={formData.url} label="Open the client's website" />}
+              </EditActions>
+            </DetailHeader>
 
             {/* Form */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className={DETAIL_BODY}>
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-ink">
                   Company Name <span className="text-(--color-danger)">*</span>
@@ -398,49 +285,20 @@ const ClientsTabEnhanced = () => {
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-ink">Logo Image</label>
-                {formData.logo ? (
-                  <div
-                    className={`relative w-full h-40 rounded-xl border border-(--color-border) overflow-hidden bg-(--color-muted-accent) ${isEditing ? "cursor-pointer group" : ""}`}
-                    onClick={isEditing ? () => setIsMediaDrawerOpen(true) : undefined}
-                  >
-                    <Image
-                      src={formData.logo}
-                      alt={formData.name}
-                      fill
-                      sizes="400px"
-                      className="object-contain p-4"
-                    />
-                    {isEditing && (
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 rounded-xl transition-opacity">
-                        <span className="bg-(--color-panel) rounded-lg px-3 py-2 text-sm font-medium text-ink">
-                          Change Image
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    className={`h-40 rounded-xl border-2 border-dashed border-(--color-border) bg-(--color-muted-accent) flex items-center justify-center ${isEditing ? "cursor-pointer hover:border-accent hover:bg-accent/5 transition-all" : ""}`}
-                    onClick={isEditing ? () => setIsMediaDrawerOpen(true) : undefined}
-                  >
-                    <div className="flex flex-col items-center gap-2 text-muted">
-                      <ImageIcon className="w-8 h-8" />
-                      <span className="text-sm">{isEditing ? "Select Image for Featured Slot" : "No image set"}</span>
-                    </div>
-                  </div>
-                )}
+                <ImageSlot
+                  src={formData.logo}
+                  alt={formData.logoAlt || formData.name}
+                  empty="Select a logo from the media library"
+                  disabled={!isEditing}
+                  onPick={() => setIsMediaDrawerOpen(true)}
+                />
               </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            <div className="text-center">
-              <ImageIcon className="w-12 h-12 mx-auto opacity-40 mb-4" />
-              <p>Select a client to view or edit</p>
-            </div>
-          </div>
+          <EmptyDetail icon={ImageIcon}>Select a client to view or edit</EmptyDetail>
         )}
-      </div>
+      </DetailPanel>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -464,7 +322,7 @@ const ClientsTabEnhanced = () => {
         title="Select Image for Featured Slot"
         description="Choose an image from your media library or upload a new one"
       />
-    </div>
+    </TwoColumns>
   );
 };
 

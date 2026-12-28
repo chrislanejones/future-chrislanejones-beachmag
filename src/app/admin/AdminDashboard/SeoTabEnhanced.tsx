@@ -18,8 +18,26 @@ import { Doc } from "../../../../convex/_generated/dataModel";
 import { MediaDrawer } from "../components/MediaDrawer";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { ErrorDisplay } from "../components/ErrorDisplay";
-import { SuccessDisplay } from "../components/SuccessDisplay";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DeleteButton,
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EmptyDetail,
+  EmptyList,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  ROW_NOTE,
+  SaveStatus,
+  SearchBox,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { getPageName } from "../components/page-name";
 import { SITE_URL } from "@/lib/structured-data";
 import { DEFAULT_SEO } from "@/lib/seo-defaults";
@@ -50,6 +68,7 @@ export const SeoTabEnhanced = () => {
   const deletePageHeader = useSiteMutation(api.pageHeaders.deletePageHeader);
   const cleanupStale = useSiteMutation(api.seo.cleanupStaleSEOPublic);
 
+  const pane = usePane();
   const [selectedPage, setSelectedPage] = useState<PageEntry | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -58,7 +77,6 @@ export const SeoTabEnhanced = () => {
   );
   const [isMediaDrawerOpen, setIsMediaDrawerOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
 
@@ -202,7 +220,7 @@ export const SeoTabEnhanced = () => {
   const handlePageSelect = (page: PageEntry) => {
     setSelectedPage(page);
     setSaveStatus(null);
-    setConfirmDelete(false);
+    pane.open();
   };
 
   const handleSave = async () => {
@@ -248,20 +266,18 @@ export const SeoTabEnhanced = () => {
   // row. Header-only rows (e.g. /career after it redirected) had no delete.
   const handleDelete = async () => {
     if (!selectedPage || !canDelete) return;
-    setIsDeleting(true);
     try {
       if (selectedPage.seoEntry) await deleteSEO({ path: selectedPage.path });
       if (selectedPage.headerEntry) {
         await deletePageHeader({ id: selectedPage.headerEntry._id });
       }
       setConfirmDelete(false);
+      pane.close();
       setSelectedPage(null);
       setSaveStatus(null);
     } catch (error) {
       console.error("Failed to delete:", error);
       setSaveStatus("error");
-    } finally {
-      setIsDeleting(false);
     }
   };
 
@@ -341,13 +357,13 @@ export const SeoTabEnhanced = () => {
     !!(selectedPage.seoEntry || selectedPage.headerEntry);
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
+    <TwoColumns pane={pane} className="lg:h-full">
       {/* Stale SEO Banner */}
       {stalePaths.length > 0 && (
-        <div className="col-span-3 flex items-center justify-between gap-4 px-4 py-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-sm">
-          <div className="flex items-center gap-2 text-yellow-500">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>
+        <div className="col-span-full flex flex-wrap items-center justify-between gap-4 px-4 py-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-sm">
+          <div className="flex items-center gap-2 text-ink">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-(--color-warn)" aria-hidden="true" />
+            <span className="min-w-0 break-words">
               <span className="font-semibold">
                 {stalePaths.length} stale SEO{" "}
                 {stalePaths.length === 1 ? "entry" : "entries"}
@@ -363,227 +379,100 @@ export const SeoTabEnhanced = () => {
             disabled={isCleaningUp}
             variant="secondary"
             size="sm"
-            className="shrink-0 border-yellow-500/40 text-yellow-500 hover:bg-yellow-500/10"
+            className="shrink-0"
           >
             {isCleaningUp ? "Cleaning…" : "Clean up"}
           </Button>
         </div>
       )}
 
-      {/* Left Panel - Page List */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <h3 className="font-semibold text-(--color-ink) mb-4">Pages</h3>
-
-        {/* Search */}
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-          <input
-            type="text"
-            placeholder="Search pages..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink text-sm focus:ring-2 focus:ring-accent focus:outline-none"
-          />
-        </div>
-
-        {/* Page List */}
-        <div className="flex-1 overflow-y-auto space-y-2">
+      <ListPanel label="Pages">
+        <ListHeader title="Pages" />
+        <SearchBox label="Search pages" value={searchQuery} onChange={setSearchQuery} />
+        <div className={LIST}>
           {sortedFilteredPages.map((entry) => (
-            <button
-              key={entry.path}
-              onClick={() => handlePageSelect(entry)}
-              className={`w-full text-left px-3 py-2 rounded-lg transition text-sm ${
-                selectedPage?.path === entry.path
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Globe
-                  className={`w-4 h-4 ${
-                    selectedPage?.path === entry.path
-                      ? "text-(--color-panel)"
-                      : "text-muted"
-                  }`}
-                />
-                <span className="truncate">{getPageName(entry.path)}</span>
-                {/* Data indicators */}
-                <div className="flex gap-1 ml-auto">
-                  {stalePaths.some((s) => s.path === entry.path) && (
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        selectedPage?.path === entry.path
-                          ? "bg-(--color-panel)/50"
-                          : "bg-yellow-500"
-                      }`}
-                      title="Stale — path not in known routes"
-                    />
-                  )}
-                  {entry.seoEntry && (
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        selectedPage?.path === entry.path
-                          ? "bg-(--color-panel)/50"
-                          : "bg-blue-500"
-                      }`}
-                      title="Has SEO data"
-                    />
-                  )}
-                  {entry.headerEntry && (
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        selectedPage?.path === entry.path
-                          ? "bg-(--color-panel)/50"
-                          : "bg-green-500"
-                      }`}
-                      title="Has header data"
-                    />
-                  )}
-                </div>
-              </div>
-              <p
-                className={`text-xs truncate mt-1 ${
-                  selectedPage?.path === entry.path
-                    ? "text-(--color-panel)/70"
-                    : "text-muted"
-                }`}
-              >
-                {entry.path}
-              </p>
-            </button>
+            <ListRow key={entry.path} selected={selectedPage?.path === entry.path} onSelect={() => handlePageSelect(entry)}>
+              <Globe className="w-4 h-4 shrink-0 text-muted group-data-selected/row:text-current" aria-hidden="true" />
+              <span className="flex-1 min-w-0">
+                <span className="block truncate">{getPageName(entry.path)}</span>
+                <span className={`${ROW_NOTE} block truncate`}>{entry.path}</span>
+              </span>
+              <span className="flex gap-1">
+                {[
+                  { on: stalePaths.some((s) => s.path === entry.path), color: "bg-(--color-warn)", label: "Stale: not a page on the site" },
+                  { on: !!entry.seoEntry, color: "bg-(--color-accent)", label: "Has SEO data" },
+                  { on: !!entry.headerEntry, color: "bg-(--color-success)", label: "Has header data" },
+                ].map(
+                  (dot) =>
+                    dot.on && (
+                      <span key={dot.label} role="img" aria-label={dot.label} title={dot.label} className={`size-2 rounded-full group-data-selected/row:bg-current ${dot.color}`} />
+                    ),
+                )}
+              </span>
+            </ListRow>
           ))}
-          {sortedFilteredPages.length === 0 && (
-            <p className="text-sm text-muted text-center py-4">
-              No pages found
-            </p>
-          )}
+          {sortedFilteredPages.length === 0 && <EmptyList>No pages found</EmptyList>}
         </div>
-      </div>
+      </ListPanel>
 
-      {/* Right Panel - SEO Editor */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
+      <DetailPanel label="SEO and titles" back="All pages">
         {selectedPage ? (
           <>
-            {/* Header with Save Button */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent)">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-accent/10 rounded-lg">
-                  <FileText className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <h2 className="font-bold text-ink">SEO and Title Manager</h2>
-                  <p className="text-sm text-muted">{selectedPage.path}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {/* SEO Score */}
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center ${getScoreBadge(seoScore)}`}
-                  >
-                    <span className="text-sm font-bold text-ink">
-                      {seoScore}
-                    </span>
-                  </div>
-                  <span
-                    className="text-sm font-medium text-muted"
-                  >
-                    SEO Score
-                  </span>
-                </div>
-
-                {/* Delete SEO record for this page */}
-                {canDelete &&
-                  (confirmDelete ? (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-(--color-danger)">
-                        Delete this entry?
-                      </span>
-                      <Button
-                        onClick={handleDelete}
-                        disabled={isDeleting}
-                        variant="secondary"
-                        size="sm"
-                        className="gap-1 text-(--color-danger) border-red-500/40 hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        {isDeleting ? "Deleting..." : "Confirm"}
-                      </Button>
-                      <Button
-                        onClick={() => setConfirmDelete(false)}
-                        variant="secondary"
-                        size="sm"
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      onClick={() => setConfirmDelete(true)}
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2 text-(--color-danger) border-red-500/40 hover:bg-red-500/10"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Delete
-                    </Button>
-                  ))}
-
-                {/* Save Button */}
-                <Button
-                  onClick={handleSave}
-                  disabled={!isEditing || isSaving}
-                  variant="secondary"
-                  className="gap-2"
-                >
-                  <Save className="w-4 h-4" />
-                  {isSaving ? "Saving..." : "Save All"}
-                </Button>
-              </div>
-            </div>
-
-            {/* Status Messages */}
-            {saveStatus === "success" && (
-              <div className="mx-6 mt-4">
-                <SuccessDisplay
-                  message="SEO and header settings saved successfully!"
-                  onDismiss={() => setSaveStatus(null)}
-                  compact
-                />
-              </div>
-            )}
-            {saveStatus === "error" && (
-              <div className="mx-6 mt-4">
-                <ErrorDisplay
-                  error={new Error("Failed to save settings")}
-                  onDismiss={() => setSaveStatus(null)}
-                  compact
-                />
-              </div>
-            )}
+            <DetailHeader
+              icon={
+                <span className="p-2 bg-(--color-accent)/10 rounded-lg">
+                  <FileText className="w-5 h-5 text-(--color-accent)" aria-hidden="true" />
+                </span>
+              }
+              title={getPageName(selectedPage.path)}
+              note={selectedPage.path}
+            >
+              <span className="flex items-center gap-2 text-sm font-medium text-muted">
+                <span className={`flex size-10 items-center justify-center rounded-full font-bold text-ink ${getScoreBadge(seoScore)}`}>
+                  {seoScore}
+                </span>
+                SEO Score
+              </span>
+              <Button onClick={handleSave} disabled={!isEditing || isSaving} variant="primary" size="sm">
+                <Save className="w-4 h-4" aria-hidden="true" />
+                {isSaving ? "Saving…" : "Save All"}
+              </Button>
+              {canDelete && <DeleteButton label="Delete this page's SEO entry" onClick={() => setConfirmDelete(true)} />}
+            </DetailHeader>
+            <ConfirmDialog
+              open={confirmDelete}
+              onOpenChange={setConfirmDelete}
+              title="Delete SEO Entry?"
+              description={`This removes the SEO and header text saved for ${selectedPage.path}.`}
+              onConfirm={handleDelete}
+            />
+            <SaveStatus
+              status={saveStatus}
+              saved="SEO and header settings saved successfully!"
+              error="Failed to save settings"
+              onDismiss={() => setSaveStatus(null)}
+            />
 
             {/* Form Fields */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className={DETAIL_BODY}>
               {/* Page Title */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Page Title
                   <span className="ml-2 text-sm text-muted">
                     ({renderedTitle.length}/60 chars with site name)
                   </span>
                 </label>
-                <input
-                  type="text"
+                <Input
                   value={formData.title}
                   onChange={(e) => {
                     setFormData({ ...formData, title: e.target.value });
                     setIsEditing(true);
                   }}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none"
                   placeholder="Enter page title..."
                 />
                 {renderedTitle.length > 60 && (
-                  <p className="mt-1 text-sm text-yellow-500">
+                  <p className="mt-1 text-sm text-(--color-warn)">
                     Title may be truncated in search results
                   </p>
                 )}
@@ -591,24 +480,23 @@ export const SeoTabEnhanced = () => {
 
               {/* Meta Description */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Meta Description
                   <span className="ml-2 text-sm text-muted">
                     ({formData.description.length}/160 chars)
                   </span>
                 </label>
-                <textarea
+                <Textarea
                   value={formData.description}
                   onChange={(e) => {
                     setFormData({ ...formData, description: e.target.value });
                     setIsEditing(true);
                   }}
                   rows={3}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none"
                   placeholder="Enter meta description..."
                 />
                 {formData.description.length > 160 && (
-                  <p className="mt-1 text-sm text-yellow-500">
+                  <p className="mt-1 text-sm text-(--color-warn)">
                     Description may be truncated in search results
                   </p>
                 )}
@@ -616,24 +504,23 @@ export const SeoTabEnhanced = () => {
 
               {/* Canonical URL */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Canonical URL
                 </label>
-                <input
+                <Input
                   type="url"
                   value={formData.canonicalUrl}
                   onChange={(e) => {
                     setFormData({ ...formData, canonicalUrl: e.target.value });
                     setIsEditing(true);
                   }}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none"
                   placeholder="https://example.com/page"
                 />
               </div>
 
               {/* OG Image */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   OpenGraph Image
                 </label>
                 {formData.ogImage ? (
@@ -658,7 +545,7 @@ export const SeoTabEnhanced = () => {
                 ) : (
                   <button
                     onClick={() => setIsMediaDrawerOpen(true)}
-                    className="w-full px-4 py-8 border-2 border-dashed border-(--color-muted-accent) rounded-xl text-muted hover:border-accent hover:text-accent transition flex flex-col items-center gap-2 bg-(--color-muted-accent)/30"
+                    className="w-full px-4 py-8 border-2 border-dashed border-(--color-muted-accent) rounded-xl text-muted hover:border-(--color-accent) hover:text-(--color-accent) transition flex flex-col items-center gap-2 bg-(--color-muted-accent)/30"
                   >
                     <ImageIcon className="w-8 h-8" />
                     <span>Click to select an image</span>
@@ -669,7 +556,7 @@ export const SeoTabEnhanced = () => {
 
               {/* Search Preview Card */}
               <div className="p-4 bg-(--color-muted-accent) rounded-xl border border-(--color-border)">
-                <h3 className="mb-3 text-ink font-semibold flex items-center gap-2">
+                <h3 className="text-base mb-3 text-ink font-semibold flex items-center gap-2">
                   <Search className="w-4 h-4" />
                   Search Preview
                 </h3>
@@ -677,7 +564,7 @@ export const SeoTabEnhanced = () => {
                   <p className="text-blue-600 dark:text-blue-400 text-lg hover:underline cursor-pointer font-medium">
                     {renderedTitle || "Page Title"}
                   </p>
-                  <p className="text-green-700 dark:text-green-400 text-sm">
+                  <p className="text-green-700 dark:text-green-400 text-sm break-all">
                     {previewUrl}
                   </p>
                   <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
@@ -689,7 +576,7 @@ export const SeoTabEnhanced = () => {
 
               {/* === PAGE HEADER / TITLE FIELDS === */}
               <div className="pt-4 border-t border-(--color-border)">
-                <h3 className="mb-1 text-ink font-semibold flex items-center gap-2">
+                <h3 className="text-base mb-1 text-ink font-semibold flex items-center gap-2">
                   <Layout className="w-4 h-4" />
                   Page Header &amp; Banner
                 </h3>
@@ -701,11 +588,10 @@ export const SeoTabEnhanced = () => {
 
               {/* Banner Title */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Banner Title
                 </label>
-                <input
-                  type="text"
+                <Input
                   value={headerFormData.title}
                   onChange={(e) => {
                     setHeaderFormData({
@@ -714,18 +600,16 @@ export const SeoTabEnhanced = () => {
                     });
                     setIsEditing(true);
                   }}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none"
                   placeholder="e.g. About, Projects, Career"
                 />
               </div>
 
               {/* Breadcrumb Label */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Breadcrumb Label
                 </label>
-                <input
-                  type="text"
+                <Input
                   value={headerFormData.breadcrumbPage}
                   onChange={(e) => {
                     setHeaderFormData({
@@ -734,7 +618,6 @@ export const SeoTabEnhanced = () => {
                     });
                     setIsEditing(true);
                   }}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none"
                   placeholder="e.g. About, Apps, Websites"
                 />
                 <p className="text-xs text-muted mt-1">
@@ -745,10 +628,10 @@ export const SeoTabEnhanced = () => {
 
               {/* Banner Description */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Banner Description
                 </label>
-                <textarea
+                <Textarea
                   value={headerFormData.description}
                   onChange={(e) => {
                     setHeaderFormData({
@@ -758,19 +641,18 @@ export const SeoTabEnhanced = () => {
                     setIsEditing(true);
                   }}
                   rows={2}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none"
                   placeholder="Short description shown in the page banner"
                 />
               </div>
 
               {/* Banner Preview Card */}
               <div className="p-4 bg-(--color-muted-accent) rounded-xl border border-(--color-border)">
-                <h3 className="mb-3 text-ink font-semibold flex items-center gap-2">
+                <h3 className="text-base mb-3 text-ink font-semibold flex items-center gap-2">
                   <Layout className="w-4 h-4" />
                   Banner Preview
                 </h3>
                 <div className="bg-(--color-panel) rounded-lg overflow-hidden">
-                  <div className="bg-linear-to-r from-accent/10 to-transparent px-6 py-5">
+                  <div className="bg-linear-to-r from-(--color-accent)/10 to-transparent px-6 py-5">
                     <p className="text-xs text-muted mb-1">
                       Home / {headerFormData.breadcrumbPage || "Page"}
                     </p>
@@ -795,12 +677,10 @@ export const SeoTabEnhanced = () => {
             />
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            Select a page to edit SEO settings
-          </div>
+          <EmptyDetail icon={Globe}>Select a page to edit SEO settings</EmptyDetail>
         )}
-      </div>
-    </div>
+      </DetailPanel>
+    </TwoColumns>
   );
 };
 

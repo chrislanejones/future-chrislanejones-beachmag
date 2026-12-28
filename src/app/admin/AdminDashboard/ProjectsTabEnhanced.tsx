@@ -3,13 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Plus,
-  Trash2,
-  Save,
   Image as ImageIcon,
   Star,
   ChevronUp,
   ChevronDown,
-  Edit2,
 } from "lucide-react";
 import { useQuery } from "convex/react";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
@@ -17,11 +14,28 @@ import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import { MediaDrawer } from "../components/MediaDrawer";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EditActions,
+  EmptyDetail,
+  EmptyList,
+  FilterTabs,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  ROW_NOTE,
+  SaveStatus,
+  Select,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { ErrorDisplay } from "../components/ErrorDisplay";
-import { SuccessDisplay } from "../components/SuccessDisplay";
 import Image from "next/image";
 
 interface Project {
@@ -62,6 +76,7 @@ const ProjectsTabEnhanced = () => {
   const toggleFeatured = useSiteMutation(api.projects.toggleFeatured);
   const swapFeaturedOrder = useSiteMutation(api.projects.swapFeaturedOrder);
 
+  const pane = usePane();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -127,6 +142,7 @@ const ProjectsTabEnhanced = () => {
   }, [selectedProject, isCreating]);
 
   const handleCreateNew = () => {
+    pane.open();
     setIsCreating(true);
     setSelectedProject(null);
     setFormData({
@@ -220,6 +236,7 @@ const ProjectsTabEnhanced = () => {
       await deleteProjectMutation({ id });
       setDeleteConfirm(null);
       if (selectedProject?._id === id) setSelectedProject(null);
+      pane.close();
       setSaveStatus("success");
       setTimeout(() => setSaveStatus(null), 3000);
     } catch {
@@ -243,6 +260,7 @@ const ProjectsTabEnhanced = () => {
   const handleCancel = () => {
     if (isCreating) {
       setIsCreating(false);
+      pane.close();
       if (projectList.length > 0) {
         const p = projectList[0];
         setSelectedProject({ ...p, category: p.category });
@@ -285,6 +303,7 @@ const ProjectsTabEnhanced = () => {
     }
   };
 
+  const shownProjects = projectList.filter((p) => categoryFilter === "all" || p.category === categoryFilter);
   const isFeatured = selectedProject ? selectedProject.featured : formData.featured;
   const orderFields = [
     {
@@ -303,89 +322,73 @@ const ProjectsTabEnhanced = () => {
   ] as const;
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
-      {/* Projects List */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-(--color-ink)">Projects</h3>
-          <Button onClick={handleCreateNew} variant="primary" size="sm" className="gap-2">
-            <Plus className="w-4 h-4" />
+    <TwoColumns pane={pane} className="lg:h-full">
+      <ListPanel label="Projects">
+        <ListHeader title="Projects">
+          <Button onClick={handleCreateNew} variant="primary" size="sm">
+            <Plus className="w-4 h-4" aria-hidden="true" />
             New
           </Button>
-        </div>
-
-        {/* Category filter tabs */}
-        <div className="flex gap-1 mb-3 p-1 bg-(--color-muted-accent) rounded-lg">
-          {(["all", "app", "website"] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategoryFilter(cat)}
-              className={`flex-1 py-1 text-xs font-medium rounded-md transition-all ${
-                categoryFilter === cat
-                  ? "bg-(--color-panel) text-(--color-ink) shadow-sm"
-                  : "text-muted hover:text-(--color-ink)"
-              }`}
-            >
-              {cat === "all" ? "All" : cat === "app" ? "App / Tool" : "Website"}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex-1 overflow-y-auto space-y-2">
-          {projectList
-            .filter((p) => categoryFilter === "all" || p.category === categoryFilter)
-            .map((project) => (
-            <button
+        </ListHeader>
+        <FilterTabs
+          label="Show projects"
+          options={[
+            { id: "all", label: "All" },
+            { id: "app", label: "App / Tool" },
+            { id: "website", label: "Website" },
+          ]}
+          value={categoryFilter}
+          onChange={setCategoryFilter}
+        />
+        <div className={LIST}>
+          {shownProjects.length === 0 && <EmptyList>No projects here yet</EmptyList>}
+          {shownProjects.map((project) => (
+            <ListRow
               key={project._id}
-              onClick={() => {
+              selected={selectedProject?._id === project._id && !isCreating && activePanel === "edit"}
+              onSelect={() => {
+                setIsCreating(false);
                 setSelectedProject({ ...project, category: project.category });
                 setActivePanel("edit");
+                pane.open();
               }}
-              className={`w-full text-left p-3 rounded-lg transition ${
-                selectedProject?._id === project._id
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover)"
-              }`}
             >
-              <p className="font-medium line-clamp-1">{project.title}</p>
-              <p className="text-xs opacity-75">{project.category === "app" ? "App / Tool" : "Client Website"}</p>
-              {project.featured && <p className="text-xs opacity-75">⭐ Featured</p>}
-            </button>
+              <span className="flex-1 min-w-0">
+                <span className="block font-medium truncate">{project.title}</span>
+                <span className={`${ROW_NOTE} block`}>{project.category === "app" ? "App / Tool" : "Client Website"}</span>
+              </span>
+              {project.featured && <Star className="w-4 h-4 shrink-0 fill-current text-(--color-accent) group-data-selected/row:text-current" aria-label="Featured" />}
+            </ListRow>
           ))}
         </div>
 
-        {/* Homepage Order button */}
-        <button
-          onClick={() => setActivePanel(activePanel === "order" ? "edit" : "order")}
-          className={`mt-4 w-full p-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-            activePanel === "order"
-              ? "ring-2 ring-accent bg-accent/10 text-accent"
-              : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-muted"
-          }`}
+        <Button
+          variant="secondary"
+          className="mt-4 w-full aria-pressed:border-(--color-accent) aria-pressed:text-(--color-accent)"
+          aria-pressed={activePanel === "order"}
+          onClick={() => {
+            setActivePanel(activePanel === "order" ? "edit" : "order");
+            if (activePanel !== "order") pane.open();
+          }}
         >
-          <Star className="w-4 h-4" />
+          <Star className="w-4 h-4" aria-hidden="true" />
           Homepage Order
-        </button>
-      </div>
+        </Button>
+      </ListPanel>
 
-      {/* Right panel */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
-        {saveStatus === "success" && (
-          <div className="px-6 pt-4">
-            <SuccessDisplay message="Project saved successfully!" onDismiss={() => setSaveStatus(null)} compact />
-          </div>
-        )}
-        {saveStatus === "error" && (
-          <div className="px-6 pt-4">
-            <ErrorDisplay error={new Error("Failed to save project")} onDismiss={() => setSaveStatus(null)} compact />
-          </div>
-        )}
+      <DetailPanel label="Project" back="All projects">
+        <SaveStatus
+          status={saveStatus}
+          saved="Project saved successfully!"
+          error="Failed to save project"
+          onDismiss={() => setSaveStatus(null)}
+        />
 
         {/* ── HOMEPAGE ORDER PANEL ── */}
         {activePanel === "order" && (
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          <div className={DETAIL_BODY}>
             <div className="mb-2">
-              <h3 className="font-semibold text-ink">Homepage Order</h3>
+              <h3 className="text-base font-semibold text-ink">Homepage Order</h3>
               <p className="text-sm text-muted mt-1">
                 Featured projects appear on the homepage in this order. The Projects page has its own order boxes on each project.
               </p>
@@ -400,21 +403,20 @@ const ProjectsTabEnhanced = () => {
                     key={project._id}
                     className="flex items-center gap-3 p-3 rounded-xl bg-(--color-muted-accent) border border-(--color-border)"
                   >
-                    <span className="w-7 h-7 flex items-center justify-center rounded-lg bg-accent/10 text-accent text-sm font-bold shrink-0">
+                    <span className="w-7 h-7 flex items-center justify-center rounded-lg bg-(--color-accent)/10 text-(--color-accent) text-sm font-bold shrink-0">
                       {i + 1}
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-ink text-sm line-clamp-1">{project.title}</p>
                       <p className="text-xs text-muted capitalize">{project.category}</p>
                     </div>
-                    <div className="flex flex-col gap-1 shrink-0">
+                    <div className="flex gap-1 shrink-0">
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => handleMove(i, i - 1)}
                         disabled={i === 0}
-                        className="size-6"
-                        aria-label="Move up"
+                        aria-label={`Move ${project.title} up`}
                       >
                         <ChevronUp className="w-4 h-4 text-muted" />
                       </Button>
@@ -423,8 +425,7 @@ const ProjectsTabEnhanced = () => {
                         size="icon-sm"
                         onClick={() => handleMove(i, i + 1)}
                         disabled={i === featuredList.length - 1}
-                        className="size-6"
-                        aria-label="Move down"
+                        aria-label={`Move ${project.title} down`}
                       >
                         <ChevronDown className="w-4 h-4 text-muted" />
                       </Button>
@@ -443,60 +444,22 @@ const ProjectsTabEnhanced = () => {
         {/* ── EDIT PANEL ── */}
         {activePanel === "edit" && (selectedProject || isCreating) && (
           <>
-            {/* Banner header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent) shrink-0">
-              <div>
-                <h2 className="font-bold text-ink">
-                  {isCreating ? "New Project" : formData.title || "Untitled"}
-                </h2>
-                <p className="text-sm text-muted">
-                  {formData.category === "app" ? "App / Tool" : "Client Website"}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {isEditing ? (
-                  <>
-                    <Button onClick={handleCancel} variant="secondary" size="sm">
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      variant="primary"
-                      size="sm"
-                      className="gap-2"
-                      disabled={isSaving}
-                    >
-                      <Save className="w-4 h-4" />
-                      {isSaving ? "Saving..." : "Save"}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setIsEditing(true)}
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      Edit
-                    </Button>
-                    {selectedProject && (
-                      <Button
-                        onClick={() => setDeleteConfirm(selectedProject._id)}
-                        variant="secondary"
-                        size="sm"
-                        className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
+            <DetailHeader
+              title={isCreating ? "New Project" : formData.title || "Untitled"}
+              note={formData.category === "app" ? "App / Tool" : "Client Website"}
+            >
+              <EditActions
+                isEditing={isEditing}
+                isSaving={isSaving}
+                onEdit={() => setIsEditing(true)}
+                onCancel={handleCancel}
+                onSave={handleSave}
+                onDelete={selectedProject ? () => setDeleteConfirm(selectedProject._id) : undefined}
+                deleteLabel="Delete project"
+              />
+            </DetailHeader>
 
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          <div className={DETAIL_BODY}>
             {formData.image && (
               <div className="relative w-full aspect-video rounded-xl overflow-hidden">
                 <Image src={formData.image} alt={formData.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 66vw" />
@@ -504,7 +467,7 @@ const ProjectsTabEnhanced = () => {
             )}
 
             <div>
-              <label className="block mb-2 text-ink font-medium">Title *</label>
+              <label className="block mb-2 text-sm font-medium text-ink">Title *</label>
               <Input
                 value={formData.title}
                 onChange={(e) => { setFormData((p) => ({ ...p, title: e.target.value })); setIsEditing(true); }}
@@ -514,58 +477,56 @@ const ProjectsTabEnhanced = () => {
             </div>
 
             <div>
-              <label className="block mb-2 text-ink font-medium">Category</label>
-              <select
+              <label className="block mb-2 text-sm font-medium text-ink">Category</label>
+              <Select
                 value={formData.category}
                 onChange={(e) => { setFormData({ ...formData, category: e.target.value as Doc<"projects">["category"] }); setIsEditing(true); }}
                 disabled={!isEditing}
-                className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-60"
               >
                 <option value="app">App / Tool</option>
                 <option value="website">Client Website</option>
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label className="block mb-2 text-ink font-medium">Description *</label>
-              <textarea
+              <label className="block mb-2 text-sm font-medium text-ink">Description *</label>
+              <Textarea
                 value={formData.description}
                 onChange={(e) => { setFormData((p) => ({ ...p, description: e.target.value })); setIsEditing(true); }}
                 disabled={!isEditing}
                 rows={3}
-                className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none disabled:opacity-60"
                 placeholder="Project description"
               />
             </div>
 
             <div>
-              <label className="block mb-2 text-ink font-medium">
+              <label className="block mb-2 text-sm font-medium text-ink">
                 Features{" "}
                 <span className="text-muted font-normal text-sm">(one per line)</span>
               </label>
-              <textarea
+              <Textarea
                 value={formData.features}
                 onChange={(e) => { setFormData((p) => ({ ...p, features: e.target.value })); setIsEditing(true); }}
                 disabled={!isEditing}
                 rows={5}
-                className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none disabled:opacity-60 font-mono text-sm"
+ className="font-mono"
                 placeholder={"Offline-friendly and keyboard-navigable\nUndo/redo, rotation/flip, pagination\nBulk crop mirroring across selected images"}
               />
             </div>
 
             <div>
-              <label className="block mb-2 text-ink font-medium">Image</label>
+              <label className="block mb-2 text-sm font-medium text-ink">Image</label>
               {isEditing ? (
                 <Button onClick={() => setIsMediaDrawerOpen(true)} variant="secondary" className="w-full gap-2">
                   <ImageIcon className="w-4 h-4" />
                   Select Image
                 </Button>
               ) : (
-                <p className="text-muted text-sm">{formData.image || "No image"}</p>
+                <p className="text-muted text-sm break-all">{formData.image || "No image"}</p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {([
                 { key: "githubUrl", label: "GitHub URL", placeholder: "https://github.com/..." },
                 { key: "codebergUrl", label: "Codeberg URL", placeholder: "https://codeberg.org/..." },
@@ -573,7 +534,7 @@ const ProjectsTabEnhanced = () => {
                 { key: "customUrl", label: "Custom URL", placeholder: "https://..." },
               ] as const).map(({ key, label, placeholder }) => (
                 <div key={key}>
-                  <label className="block mb-2 text-ink font-medium text-sm">{label}</label>
+                  <label className="block mb-2 text-sm font-medium text-ink">{label}</label>
                   <Input
                     value={formData[key]}
                     onChange={(e) => { setFormData((p) => ({ ...p, [key]: e.target.value })); setIsEditing(true); }}
@@ -612,10 +573,10 @@ const ProjectsTabEnhanced = () => {
 
             {/* Display order, one box per place a project is listed */}
             <div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:items-end">
                 {orderFields.map(({ key, label, note, off }) => (
                   <div key={key} className={off ? "opacity-50" : undefined}>
-                    <label htmlFor={`project-${key}`} className="block mb-2 text-ink font-medium text-sm">
+                    <label htmlFor={`project-${key}`} className="block mb-2 text-sm font-medium text-ink">
                       {label} <span className="block text-muted font-normal text-xs">{note}</span>
                     </label>
                     <Input
@@ -637,14 +598,9 @@ const ProjectsTabEnhanced = () => {
         )}
 
         {activePanel === "edit" && !selectedProject && !isCreating && (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            <div className="text-center">
-              <ImageIcon className="w-12 h-12 mx-auto opacity-40 mb-4" />
-              <p>Select a project to view or edit</p>
-            </div>
-          </div>
+          <EmptyDetail icon={ImageIcon}>Select a project to view or edit</EmptyDetail>
         )}
-      </div>
+      </DetailPanel>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -663,7 +619,7 @@ const ProjectsTabEnhanced = () => {
         title="Select Project Image"
         description="Choose an image for your project"
       />
-    </div>
+    </TwoColumns>
   );
 };
 

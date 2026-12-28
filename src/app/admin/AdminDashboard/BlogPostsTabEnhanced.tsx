@@ -3,13 +3,10 @@
 import { renderPostHtml } from "@/lib/blog-content";
 import React, { useState } from "react";
 import {
-  Search,
   Plus,
-  Edit2,
   Trash2,
   Eye,
   EyeOff,
-  Save,
   X,
   Tag,
   Image as ImageIcon,
@@ -23,6 +20,26 @@ import { HtmlEditorEnhanced } from "../components/HtmlEditorEnhanced";
 import { MediaDrawer } from "../components/MediaDrawer";
 import { useUploadThing } from "@/utils/uploadthing";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EditActions,
+  EmptyDetail,
+  EmptyList,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  Pager,
+  ROW_NOTE,
+  SearchBox,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
+import { usePager } from "../components/paging";
 import { ConfirmDialog } from "@/components/ui/dialog";
 
 import { ErrorDisplay } from "../components/ErrorDisplay";
@@ -35,6 +52,8 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import Image from "next/image";
+
+const PAGE_SIZE = 10;
 
 // Derived from the Convex schema (SSOT) instead of a hand-rolled shape.
 type BlogPost = Doc<"blogPosts">;
@@ -52,6 +71,7 @@ const BlogPostsTabEnhanced = () => {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const pane = usePane();
   const [searchQuery, setSearchQuery] = useState("");
   const [saveStatus, setSaveStatus] = useState<"success" | "error" | null>(
     null
@@ -132,6 +152,7 @@ const BlogPostsTabEnhanced = () => {
   }
 
   const handleCreateNew = () => {
+    pane.open();
     setIsCreating(true);
     setSelectedPost(null);
     setFormData({
@@ -235,6 +256,7 @@ const BlogPostsTabEnhanced = () => {
       setDeleteConfirm(null);
       if (selectedPost?._id === id) {
         setSelectedPost(null);
+        pane.close();
       }
       setSaveStatus("success");
       setTimeout(() => setSaveStatus(null), 3000);
@@ -247,6 +269,7 @@ const BlogPostsTabEnhanced = () => {
   const handleCancel = () => {
     if (isCreating) {
       setIsCreating(false);
+      pane.close();
       if (posts.length > 0) {
         setSelectedPost(posts[0] as BlogPost);
       }
@@ -278,6 +301,8 @@ const BlogPostsTabEnhanced = () => {
       post.slug.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const pager = usePager(filteredPosts, PAGE_SIZE, searchQuery);
+
   const formatDate = (timestamp: number) => {
     return new Date(timestamp).toLocaleDateString("en-US", {
       month: "short",
@@ -287,10 +312,10 @@ const BlogPostsTabEnhanced = () => {
   };
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
+    <TwoColumns pane={pane} className="lg:h-full">
       {/* Status Messages */}
       {saveStatus === "success" && (
-        <div className="col-span-3">
+        <div className="col-span-full">
           <SuccessDisplay
             message="Changes saved successfully!"
             onDismiss={() => setSaveStatus(null)}
@@ -299,7 +324,7 @@ const BlogPostsTabEnhanced = () => {
         </div>
       )}
       {saveStatus === "error" && (
-        <div className="col-span-3">
+        <div className="col-span-full">
           <ErrorDisplay
             error={
               new Error("Failed to save changes. Please check required fields.")
@@ -310,184 +335,91 @@ const BlogPostsTabEnhanced = () => {
         </div>
       )}
 
-      {/* Left Panel - Post List */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-(--color-ink)">Blog Posts</h3>
-        </div>
-
-        {/* New Post Button - Homepage style */}
-        <Button
-          onClick={handleCreateNew}
-          variant="primary"
-          className="w-full gap-2 mb-4"
-        >
-          <Plus className="w-4 h-4" />
-          New Post
-        </Button>
-
-        {/* Search */}
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-          <input
-            type="text"
-            placeholder="Search posts..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink text-sm focus:ring-2 focus:ring-accent focus:outline-none"
-          />
-        </div>
-
-        {/* Post List */}
-        <div className="flex-1 overflow-y-auto space-y-2">
-          {filteredPosts.length === 0 ? (
-            <p className="text-sm text-muted text-center py-8">
-              {searchQuery
-                ? "No posts found"
-                : "No posts yet. Create your first one!"}
-            </p>
-          ) : (
-            filteredPosts.map((post) => (
-              <button
-                key={post._id}
-                onClick={() => {
-                  setIsCreating(false);
-                  setSelectedPost(post as BlogPost);
-                }}
-                className={`w-full text-left p-3 rounded-lg transition ${
-                  selectedPost?._id === post._id && !isCreating
-                    ? "bg-(--color-foreground) text-(--color-panel)"
-                    : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`mt-1 ${
-                      selectedPost?._id === post._id && !isCreating
-                        ? "text-(--color-panel)"
-                        : post.published
-                          ? "text-green-500"
-                          : "text-muted"
-                    }`}
-                  >
-                    {post.published ? (
-                      <Eye className="w-4 h-4" />
-                    ) : (
-                      <EyeOff className="w-4 h-4" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="font-medium truncate block">
-                      {post.title}
-                    </span>
-                    <span
-                      className={`text-xs ${
-                        selectedPost?._id === post._id && !isCreating
-                          ? "opacity-70"
-                          : "text-muted"
-                      }`}
-                    >
-                      {formatDate(post.createdAt)}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            ))
+      <ListPanel label="Blog posts">
+        <ListHeader title="Blog Posts">
+          <Button onClick={handleCreateNew} variant="primary" size="sm">
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            New
+          </Button>
+        </ListHeader>
+        <SearchBox label="Search posts" value={searchQuery} onChange={setSearchQuery} />
+        <div className={LIST}>
+          {pager.total === 0 && (
+            <EmptyList>{searchQuery ? "No posts found" : "No posts yet. Create your first one!"}</EmptyList>
           )}
+          {pager.items.map((post) => (
+            <ListRow
+              key={post._id}
+              selected={selectedPost?._id === post._id && !isCreating}
+              onSelect={() => {
+                setIsCreating(false);
+                setSelectedPost(post as BlogPost);
+                pane.open();
+              }}
+            >
+              {post.published ? (
+                <Eye className="w-4 h-4 shrink-0 text-(--color-success) group-data-selected/row:text-current" aria-label="Published" />
+              ) : (
+                <EyeOff className="w-4 h-4 shrink-0 text-muted group-data-selected/row:text-current" aria-label="Draft" />
+              )}
+              <span className="flex-1 min-w-0">
+                <span className="font-medium truncate block">{post.title}</span>
+                <span className={`${ROW_NOTE} block`}>{formatDate(post.createdAt)}</span>
+              </span>
+            </ListRow>
+          ))}
         </div>
-      </div>
+        <Pager label="Pages of posts" pager={pager} />
+      </ListPanel>
 
-      {/* Right Panel - Post Editor */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
+      <DetailPanel label="Post" back="All posts">
         {selectedPost || isCreating ? (
           <>
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent)">
-              <div>
-                <h2 className="font-bold text-ink">
-                  {isCreating ? "New Post" : formData.title || "Untitled"}
-                </h2>
-                <p className="text-sm text-muted">
-                  {formData.slug && `/${formData.slug}`}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {isEditing ? (
-                  <>
-                    <Button onClick={handleCancel} variant="secondary" size="sm">
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      variant="primary"
-                      size="sm"
-                      className="gap-2"
-                      disabled={isSaving}
-                    >
-                      <Save className="w-4 h-4" />
-                      {isSaving ? "Saving..." : "Save"}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setIsEditing(true)}
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      Edit
-                    </Button>
-                    {selectedPost && (
-                      <Button
-                        onClick={() => setDeleteConfirm(selectedPost._id)}
-                        variant="ghost"
-                        size="sm"
-                        className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
+            <DetailHeader
+              title={isCreating ? "New Post" : formData.title || "Untitled"}
+              note={formData.slug && `/${formData.slug}`}
+            >
+              <EditActions
+                isEditing={isEditing}
+                isSaving={isSaving}
+                onEdit={() => setIsEditing(true)}
+                onCancel={handleCancel}
+                onSave={handleSave}
+                onDelete={selectedPost ? () => setDeleteConfirm(selectedPost._id) : undefined}
+                deleteLabel="Delete post"
+              />
+            </DetailHeader>
 
             {/* Form Fields */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className={DETAIL_BODY}>
               {/* Title */}
               <div>
-                <label className="block mb-2 text-ink font-medium">Title</label>
-                <input
-                  type="text"
+                <label className="block mb-2 text-sm font-medium text-ink">Title</label>
+                <Input
                   value={formData.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   disabled={!isEditing}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-60"
                   placeholder="Enter post title..."
                 />
               </div>
 
               {/* Slug */}
               <div>
-                <label className="block mb-2 text-ink font-medium">Slug</label>
-                <input
-                  type="text"
+                <label className="block mb-2 text-sm font-medium text-ink">Slug</label>
+                <Input
                   value={formData.slug}
                   onChange={(e) => {
                     setFormData({ ...formData, slug: e.target.value });
                     setIsEditing(true);
                   }}
                   disabled={!isEditing}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-60"
                   placeholder="post-url-slug"
                 />
               </div>
 
               {/* Publish Date */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   <span className="flex items-center gap-2">
                     <CalendarIcon className="w-4 h-4" />
                     Publish Date
@@ -531,10 +463,10 @@ const BlogPostsTabEnhanced = () => {
 
               {/* Excerpt */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Excerpt
                 </label>
-                <textarea
+                <Textarea
                   value={formData.excerpt}
                   onChange={(e) => {
                     setFormData({ ...formData, excerpt: e.target.value });
@@ -542,14 +474,13 @@ const BlogPostsTabEnhanced = () => {
                   }}
                   disabled={!isEditing}
                   rows={2}
-                  className="w-full px-4 py-3 bg-(--color-muted-accent) rounded-xl text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none disabled:opacity-60"
                   placeholder="Brief description of the post..."
                 />
               </div>
 
               {/* Cover Image */}
               <div>
-                <label className="block mb-2 text-ink font-medium" htmlFor="post-audio">
+                <label className="block mb-2 text-sm font-medium text-ink" htmlFor="post-audio">
                   Audio track (MP3)
                 </label>
                 <p className="text-xs text-muted mb-2">One recording per post, read on the page under the date. Uploads go to UploadThing and show under Media Manager → Documents.</p>
@@ -586,7 +517,7 @@ const BlogPostsTabEnhanced = () => {
                 )}
               </div>
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Cover Image
                 </label>
                 {formData.coverImage ? (
@@ -628,7 +559,7 @@ const BlogPostsTabEnhanced = () => {
                   <button
                     onClick={() => isEditing && setIsMediaDrawerOpen(true)}
                     disabled={!isEditing}
-                    className="w-full px-4 py-8 border-2 border-dashed border-(--color-muted-accent) rounded-xl text-muted hover:border-accent hover:text-accent transition flex flex-col items-center gap-2 bg-(--color-muted-accent)/30 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full px-4 py-8 border-2 border-dashed border-(--color-muted-accent) rounded-xl text-muted hover:border-(--color-accent) hover:text-(--color-accent) transition flex flex-col items-center gap-2 bg-(--color-muted-accent)/30 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <ImageIcon className="w-8 h-8" />
                     <span>Click to select a cover image</span>
@@ -638,12 +569,12 @@ const BlogPostsTabEnhanced = () => {
 
               {/* Tags */}
               <div>
-                <label className="block mb-2 text-ink font-medium">Tags</label>
+                <label className="block mb-2 text-sm font-medium text-ink">Tags</label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {formData.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="flex items-center gap-1 px-3 py-1 bg-accent/10 text-accent rounded-full text-sm"
+                      className="flex items-center gap-1 px-3 py-1 bg-(--color-accent)/10 text-(--color-accent) rounded-full text-sm"
                     >
                       <Tag className="w-3 h-3" />
                       {tag}
@@ -652,7 +583,7 @@ const BlogPostsTabEnhanced = () => {
                           type="button"
                           onClick={() => handleRemoveTag(tag)}
                           aria-label={`Remove tag ${tag}`}
-                          className="ml-1 hover:text-(--color-danger) transition"
+                          className="-my-1 -mr-2 p-1.5 rounded-full hover:text-(--color-danger) transition focus-ring"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -662,12 +593,11 @@ const BlogPostsTabEnhanced = () => {
                 </div>
                 {isEditing && (
                   <div className="flex gap-2">
-                    <input
+                    <Input
                       type="text"
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
-                      className="flex-1 px-3 py-2 bg-(--color-muted-accent) rounded-lg text-ink text-sm focus:ring-2 focus:ring-accent focus:outline-none"
                       placeholder="Add a tag..."
                     />
                     <Button onClick={handleAddTag} variant="secondary" size="sm">
@@ -714,7 +644,7 @@ const BlogPostsTabEnhanced = () => {
 
               {/* Content Editor */}
               <div>
-                <label className="block mb-2 text-ink font-medium">
+                <label className="block mb-2 text-sm font-medium text-ink">
                   Content
                 </label>
                 {isEditing ? (
@@ -745,14 +675,9 @@ const BlogPostsTabEnhanced = () => {
             />
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            <div className="text-center">
-              <Tag className="w-12 h-12 mx-auto opacity-40 mb-4" />
-              <p>Select a post to view or edit</p>
-            </div>
-          </div>
+          <EmptyDetail icon={Tag}>Select a post to view or edit</EmptyDetail>
         )}
-      </div>
+      </DetailPanel>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -763,7 +688,7 @@ const BlogPostsTabEnhanced = () => {
           onConfirm={() => handleDelete(deleteConfirm as Id<"blogPosts">)}
         />
       )}
-    </div>
+    </TwoColumns>
   );
 };
 

@@ -86,6 +86,7 @@ export const SidebarProvider = React.forwardRef<
 
     React.useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") setOpenMobile(false)
         if (
           event.key.toLowerCase() === SIDEBAR_KEYBOARD_SHORTCUT &&
           (event.metaKey || event.ctrlKey)
@@ -163,12 +164,13 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
           className={cn(
             "bg-sidebar text-sidebar-foreground flex h-svh w-[var(--sidebar-width)] flex-col transition-all duration-300",
             variant === "floating" && "rounded-lg border m-2",
-            collapsible === "icon" && "group-data-[state=collapsed]/sidebar-wrapper:w-16",
+            collapsible === "icon" && !isMobile && "group-data-[state=collapsed]/sidebar-wrapper:w-16",
             isMobile &&
               cn(
                 "fixed inset-y-0 z-50 border-r",
-                side === "left" && "-translate-x-full transition-transform duration-300",
-                openMobile && "translate-x-0"
+                side === "left" && "-translate-x-full transition-[translate,visibility] duration-300",
+                // Hidden, not just off screen, so Tab does not land in it.
+                openMobile ? "translate-x-0" : "invisible"
               ),
             className
           )}

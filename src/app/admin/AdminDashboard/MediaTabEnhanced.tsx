@@ -1,13 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
-  Search,
   Upload,
-  Trash2,
   LayoutGrid,
   List,
-  ChevronDown,
   ChevronRight,
   ImageIcon,
   FileText,
@@ -22,6 +19,21 @@ import { ErrorDisplay } from "../components/ErrorDisplay";
 import { SuccessDisplay } from "../components/SuccessDisplay";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DeleteButton,
+  DetailPanel,
+  FilterTabs,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  ROW_NOTE,
+  SearchBox,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import Image from "next/image";
 import { MediaDrawer } from "../components/MediaDrawer";
@@ -35,6 +47,17 @@ const isDocument = (file: MediaFile) => file.assignedToType === "document";
 const extensionOf = (filename: string) => (filename.split(".").pop() || "file").toUpperCase();
 
 type GalleryItem = Doc<"homeGallery">;
+
+/** A group in the library list that opens and closes. */
+const Shelf = ({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) => (
+  <details open={open} className="group/shelf">
+    <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-muted hover:text-ink focus-ring">
+      <ChevronRight className="w-4 h-4 transition-transform group-open/shelf:rotate-90" aria-hidden="true" />
+      {title}
+    </summary>
+    <div className="space-y-2 pl-2">{children}</div>
+  </details>
+);
 
 const MediaTabEnhanced = () => {
   const organizedMedia = useQuery(api.media.getOrganized);
@@ -71,14 +94,11 @@ const MediaTabEnhanced = () => {
   const removeGalleryPosition = useSiteMutation(api.homeGallery.removePosition);
   const updateGalleryMetadata = useSiteMutation(api.homeGallery.updateMetadata);
 
+  // Phones start on the images; the button above them goes to the library list.
+  const pane = usePane(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedView, setSelectedView] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [expandedPages, setExpandedPages] = useState<Set<string>>(new Set());
-  const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
-  const [expandedGalleries, setExpandedGalleries] = useState<Set<string>>(
-    new Set(["galleries"])
-  );
   const [error, setError] = useState<Error | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -139,36 +159,6 @@ const MediaTabEnhanced = () => {
     }
     setIsEditDrawerOpen(false);
     setEditingImageId(null);
-  };
-
-  const togglePageExpanded = (pageId: string) => {
-    const newExpanded = new Set(expandedPages);
-    if (newExpanded.has(pageId)) {
-      newExpanded.delete(pageId);
-    } else {
-      newExpanded.add(pageId);
-    }
-    setExpandedPages(newExpanded);
-  };
-
-  const togglePostExpanded = (postId: string) => {
-    const newExpanded = new Set(expandedPosts);
-    if (newExpanded.has(postId)) {
-      newExpanded.delete(postId);
-    } else {
-      newExpanded.add(postId);
-    }
-    setExpandedPosts(newExpanded);
-  };
-
-  const toggleGalleriesExpanded = (id: string) => {
-    const newExpanded = new Set(expandedGalleries);
-    if (newExpanded.has(id)) {
-      newExpanded.delete(id);
-    } else {
-      newExpanded.add(id);
-    }
-    setExpandedGalleries(newExpanded);
   };
 
   // Gallery handlers
@@ -286,13 +276,28 @@ const MediaTabEnhanced = () => {
     );
   });
 
+  const shelfRow = (id: string, label: string, count: number | string, icon?: ReactNode) => (
+    <ListRow
+      key={id}
+      selected={selectedView === id}
+      onSelect={() => {
+        setSelectedView(id);
+        pane.open();
+      }}
+    >
+      {icon}
+      <span className="flex-1 min-w-0 truncate">{label}</span>
+      <span className={ROW_NOTE}>{count}</span>
+    </ListRow>
+  );
+
   const totalImages =
     organizedMedia.pages.reduce((sum, p) => sum + p.images.length, 0) +
     organizedMedia.blogPosts.reduce((sum, p) => sum + p.images.length, 0) +
     organizedMedia.unassigned.length;
 
   return (
-    <div className="space-y-6 h-full flex flex-col">
+    <div className="flex flex-col gap-4 lg:h-full">
       {/* Status Messages */}
       {error && <ErrorDisplay error={error} onDismiss={() => setError(null)} />}
       {success && (
@@ -300,57 +305,32 @@ const MediaTabEnhanced = () => {
       )}
 
       {/* Header Actions */}
-      <div className="grid grid-cols-12 items-center gap-4">
-        <div className="col-span-4 flex items-center gap-4 flex-wrap">
-          <div className="flex items-center gap-2 text-ink font-medium">
-            <ImageIcon className="w-5 h-5 text-accent" />
-            <span>{totalImages} images</span>
-          </div>
-
-          {/* View Mode Toggle */}
-          <div className="flex items-center gap-1 bg-(--color-muted-accent) rounded-lg p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              aria-label="Grid view"
-              aria-pressed={viewMode === "grid"}
-              className={`p-2 rounded transition ${
-                viewMode === "grid"
-                  ? "bg-(--color-foreground) text-(--color-base)"
-                  : "text-muted hover:text-ink"
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              aria-label="List view"
-              aria-pressed={viewMode === "list"}
-              className={`p-2 rounded transition ${
-                viewMode === "list"
-                  ? "bg-(--color-foreground) text-(--color-base)"
-                  : "text-muted hover:text-ink"
-              }`}
-            >
-              <List className="w-4 h-4" />
-            </button>
-          </div>
+      <div className="flex flex-wrap items-center gap-3 lg:gap-4">
+        <div className="flex items-center gap-2 text-ink font-medium">
+          <ImageIcon className="w-5 h-5 text-(--color-accent)" aria-hidden="true" />
+          <span>{totalImages} images</span>
         </div>
-        {/* Search Bar */}
-        <div className="relative col-span-6">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-          <input
-            type="text"
-            placeholder="Search images..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink text-sm focus:ring-2 focus:ring-accent focus:outline-none"
-          />
-        </div>
+        <FilterTabs
+          label="Show images as"
+          className="mb-0"
+          options={[
+            { id: "grid", label: "Grid", icon: LayoutGrid },
+            { id: "list", label: "List", icon: List },
+          ]}
+          value={viewMode}
+          onChange={setViewMode}
+        />
+        <SearchBox
+          label="Search images"
+          className="mb-0 flex-1 basis-60"
+          value={searchQuery}
+          onChange={(value) => {
+            setSearchQuery(value);
+            pane.open();
+          }}
+        />
 
-        {/* Upload Button */}
-        <div className="col-span-2 flex justify-end">
+        <div className="max-sm:w-full">
           {selectedView === "documents" ? (
             <>
               <input
@@ -364,7 +344,7 @@ const MediaTabEnhanced = () => {
                   e.target.value = "";
                 }}
               />
-              <Button variant="primary" className="gap-2 w-full md:w-auto" disabled={documentBusy} onClick={() => document.getElementById("document-upload")?.click()}>
+              <Button variant="primary" className="w-full sm:w-auto" disabled={documentBusy} onClick={() => document.getElementById("document-upload")?.click()}>
                 <Upload className="w-4 h-4" aria-hidden="true" />
                 {documentBusy ? "Uploading..." : "Upload Document"}
               </Button>
@@ -372,7 +352,7 @@ const MediaTabEnhanced = () => {
           ) : (
           <Button
             variant="primary"
-            className="gap-2 w-full md:w-auto"
+            className="w-full sm:w-auto"
             onClick={() => {
               setSelectedGallerySlot(null);
               setIsMediaDrawerOpen(true);
@@ -386,191 +366,38 @@ const MediaTabEnhanced = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex gap-6 flex-1 min-h-0">
-        {/* Sidebar - Library */}
-        <div className="w-64 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col shrink-0">
-          <div className="p-4 bg-(--color-muted-accent)">
-            <h3 className="font-semibold text-ink">Library</h3>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            {/* All Images */}
-            <button
-              onClick={() => setSelectedView("all")}
-              className={`w-full text-left px-3 py-2 rounded-lg transition text-sm ${
-                selectedView === "all"
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-              }`}
-            >
-              All Images
-              <span
-                className="text-xs ml-2"
-              >
-                ({totalImages})
-              </span>
-            </button>
-
-            {/* Unassigned */}
-            <button
-              onClick={() => setSelectedView("unassigned")}
-              className={`w-full text-left px-3 py-2 rounded-lg transition text-sm ${
-                selectedView === "unassigned"
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-              }`}
-            >
-              Unassigned
-              <span
-                className="text-xs ml-2"
-              >
-                ({organizedMedia.unassigned.length})
-              </span>
-            </button>
-            {/* Documents: PDFs and Word files (the resumes live here) */}
-            <button
-              onClick={() => setSelectedView("documents")}
-              className={`w-full text-left px-3 py-2 rounded-lg transition text-sm ${
-                selectedView === "documents"
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-              }`}
-            >
-              Documents
-              <span className="text-xs ml-2">({organizedMedia.documents.length})</span>
-            </button>
-
-            {/* Pages Section */}
+      <TwoColumns pane={pane} className="flex-1 lg:min-h-0 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <ListPanel label="Library">
+          <ListHeader title="Library" />
+          <div className={LIST}>
+            {shelfRow("all", "All Images", totalImages)}
+            {shelfRow("unassigned", "Unassigned", organizedMedia.unassigned.length)}
+            {shelfRow("documents", "Documents", organizedMedia.documents.length)}
             {organizedMedia.pages.length > 0 && (
-              <div>
-                <button
-                  onClick={() => togglePageExpanded("pages")}
-                  className="w-full text-left px-3 py-2 flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition"
-                >
-                  {expandedPages.has("pages") ? (
-                    <ChevronDown className="w-4 h-4" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4" />
-                  )}
-                  Pages
-                </button>
-                {expandedPages.has("pages") && (
-                  <div className="space-y-1 pl-2">
-                    {organizedMedia.pages.map((page) => (
-                      <button
-                        key={page.id}
-                        onClick={() => setSelectedView(`page-${page.id}`)}
-                        className={`w-full text-left px-3 py-2 rounded-lg transition text-sm ${
-                          selectedView === `page-${page.id}`
-                            ? "bg-(--color-foreground) text-(--color-panel)"
-                            : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-                        }`}
-                      >
-                        {page.title}
-                        <span
-                          className={`text-xs ml-2 ${
-                            selectedView === `page-${page.id}`
-                              ? ""
-                              : "text-muted"
-                          }`}
-                        >
-                          ({page.images.length})
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <Shelf title="Pages">
+                {organizedMedia.pages.map((page) => shelfRow(`page-${page.id}`, page.title, page.images.length))}
+              </Shelf>
             )}
-
-            {/* Blog Posts Section */}
             {organizedMedia.blogPosts.length > 0 && (
-              <div>
-                <button
-                  onClick={() => togglePostExpanded("posts")}
-                  className="w-full text-left px-3 py-2 flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition"
-                >
-                  {expandedPosts.has("posts") ? (
-                    <ChevronDown className="w-4 h-4" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4" />
-                  )}
-                  Blog Posts
-                </button>
-                {expandedPosts.has("posts") && (
-                  <div className="space-y-1 pl-2">
-                    {organizedMedia.blogPosts.map((post) => (
-                      <button
-                        key={post.id}
-                        onClick={() => setSelectedView(`post-${post.id}`)}
-                        className={`w-full text-left px-3 py-2 rounded-lg transition text-sm ${
-                          selectedView === `post-${post.id}`
-                            ? "bg-(--color-foreground) text-(--color-panel)"
-                            : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-                        }`}
-                      >
-                        {post.title}
-                        <span
-                          className={`text-xs ml-2 ${
-                            selectedView === `post-${post.id}`
-                              ? ""
-                              : "text-muted"
-                          }`}
-                        >
-                          ({post.images.length})
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <Shelf title="Blog Posts">
+                {organizedMedia.blogPosts.map((post) => shelfRow(`post-${post.id}`, post.title, post.images.length))}
+              </Shelf>
             )}
-
-            {/* Galleries Section */}
-            <div className="mt-4 pt-4 border-t border-(--color-border)">
-              <button
-                onClick={() => toggleGalleriesExpanded("galleries")}
-                className="w-full text-left px-3 py-2 flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition"
-              >
-                {expandedGalleries.has("galleries") ? (
-                  <ChevronDown className="w-4 h-4" />
-                ) : (
-                  <ChevronRight className="w-4 h-4" />
-                )}
-                Galleries
-              </button>
-              {expandedGalleries.has("galleries") && (
-                <div className="space-y-1 pl-2">
-                  <button
-                    onClick={() => setSelectedView("home-gallery")}
-                    className={`w-full text-left px-3 py-2 rounded-lg transition text-sm flex items-center gap-2 ${
-                      selectedView === "home-gallery"
-                        ? "bg-(--color-foreground) text-(--color-panel)"
-                        : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-ink"
-                    }`}
-                  >
-                    <Home className="w-4 h-4" />
-                    Home Page Gallery
-                    <span
-                      className={`text-xs ml-auto ${
-                        selectedView === "home-gallery"
-                          ? ""
-                          : "text-muted"
-                      }`}
-                    >
-                      ({galleryItems?.length || 0}/6)
-                    </span>
-                  </button>
-                </div>
+            <Shelf title="Galleries" open>
+              {shelfRow(
+                "home-gallery",
+                "Home Page Gallery",
+                `${galleryItems?.length || 0}/6`,
+                <Home className="w-4 h-4 shrink-0" aria-hidden="true" />,
               )}
-            </div>
+            </Shelf>
           </div>
-        </div>
+        </ListPanel>
 
         {/* Main panel: the home gallery's six slots, or the selected library view. */}
-        <div className="flex-1 min-w-0 overflow-auto">
+        <DetailPanel label="Images" back="Library" className="lg:col-span-1 bg-transparent border-0 rounded-none lg:overflow-auto">
           {selectedView === "home-gallery" ? (
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map((position) => {
                 const item = getGalleryItemByPosition(position);
                 return (
@@ -580,10 +407,10 @@ const MediaTabEnhanced = () => {
                     </p>
                     <button
                       onClick={() => handleGallerySlotClick(position)}
-                      className={`relative w-full aspect-square rounded-xl overflow-hidden transition group ${
+                      className={`relative w-full aspect-square rounded-xl overflow-hidden transition focus-ring ${
                         item
                           ? "bg-(--color-muted-accent)"
-                          : "bg-(--color-muted-accent) border-2 border-dashed border-(--color-border) hover:border-accent"
+                          : "bg-(--color-muted-accent) border-2 border-dashed border-(--color-border) hover:border-(--color-accent)"
                       }`}
                     >
                       {item ? (
@@ -593,25 +420,11 @@ const MediaTabEnhanced = () => {
                             alt={item.alt}
                             fill
                             className="object-cover"
-                            sizes="200px"
+                            sizes="(max-width: 1024px) 50vw, 300px"
                           />
-                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-                            <span className="px-2 py-1 bg-accent text-black rounded text-xs font-medium">
-                              Replace
-                            </span>
-                            <Button
-                              variant="destructive"
-                              size="icon-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRemoveGalleryImage(position);
-                              }}
-                              className="size-6"
-                              aria-label="Remove image from slot"
-                            >
-                              <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            </Button>
-                          </div>
+                          <span className="absolute bottom-2 left-2 rounded-lg border border-(--color-border) bg-(--color-panel) px-2 py-1 text-xs font-medium text-ink">
+                            Replace
+                          </span>
                         </>
                       ) : (
                         <div className="flex flex-col items-center justify-center h-full text-muted">
@@ -621,20 +434,25 @@ const MediaTabEnhanced = () => {
                       )}
                     </button>
                     {item && (
-                      <div className="mt-2 flex items-start justify-between gap-2">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs text-muted line-clamp-2" title={item.alt}>
                           {item.alt || "No alt text"}
                         </p>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          className="shrink-0 gap-1"
+                        <div className="flex items-center">
+                          <Button
+                            variant="secondary"
+                            size="sm"
                           onClick={() => handleEditGalleryMetadata(position)}
                           aria-label={`Edit details for ${position === 1 ? "the featured image" : `slot ${position}`}`}
                         >
                           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                           Edit details
                         </Button>
+                          <DeleteButton
+                            label={`Remove ${position === 1 ? "the featured image" : `the image in slot ${position}`}`}
+                            onClick={() => handleRemoveGalleryImage(position)}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -669,10 +487,7 @@ const MediaTabEnhanced = () => {
                       <Button variant="secondary" size="sm" className="flex-1" onClick={() => handleEditImage(img)}>
                         Edit
                       </Button>
-                      <Button variant="ghost" size="icon-sm" onClick={() => setDeleteConfirm(img._id)}
-                        aria-label={`Delete ${img.filename}`} className="text-(--color-danger) hover:bg-(--color-danger)/10">
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </Button>
+                      <DeleteButton label={`Delete ${img.filename}`} onClick={() => setDeleteConfirm(img._id)} />
                     </div>
                   </div>
                 </li>
@@ -699,16 +514,13 @@ const MediaTabEnhanced = () => {
                     </p>
                   </div>
                   <Button variant="secondary" size="sm" onClick={() => handleEditImage(img)}>Edit</Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setDeleteConfirm(img._id)}
-                    aria-label={`Delete ${img.filename}`} className="text-(--color-danger) hover:bg-(--color-danger)/10">
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
-                  </Button>
+                  <DeleteButton label={`Delete ${img.filename}`} onClick={() => setDeleteConfirm(img._id)} />
                 </li>
               ))}
             </ul>
           )}
-        </div>
-      </div>
+        </DetailPanel>
+      </TwoColumns>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -729,28 +541,26 @@ const MediaTabEnhanced = () => {
       >
         <div className="space-y-4">
           <div>
-            <label htmlFor="gallery-alt" className="block text-sm font-medium text-ink mb-2">
+            <label htmlFor="gallery-alt" className="block mb-2 text-sm font-medium text-ink">
               Alt Text
             </label>
-            <input
+            <Input
               id="gallery-alt"
               type="text"
               value={galleryAltText}
               onChange={(e) => setGalleryAltText(e.target.value)}
-              className="w-full px-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink focus:ring-2 focus:ring-accent focus:outline-none"
               placeholder="Describe the image for screen readers..."
             />
           </div>
           <div>
-            <label htmlFor="gallery-description" className="block text-sm font-medium text-ink mb-2">
+            <label htmlFor="gallery-description" className="block mb-2 text-sm font-medium text-ink">
               Caption
             </label>
-            <textarea
+            <Textarea
               id="gallery-description"
               value={galleryDescription}
               onChange={(e) => setGalleryDescription(e.target.value)}
               rows={3}
-              className="w-full px-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink focus:ring-2 focus:ring-accent focus:outline-none resize-none"
               placeholder="Shown under the photo in the gallery..."
             />
           </div>
@@ -779,27 +589,25 @@ const MediaTabEnhanced = () => {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-ink mb-2">
+            <label className="block mb-2 text-sm font-medium text-ink">
               Alt Text
             </label>
-            <input
+            <Input
               type="text"
               value={editImageAlt}
               onChange={(e) => setEditImageAlt(e.target.value)}
-              className="w-full px-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink focus:ring-2 focus:ring-accent focus:outline-none"
               placeholder="Describe the image..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-2">
+            <label className="block mb-2 text-sm font-medium text-ink">
               Filename
             </label>
-            <input
+            <Input
               type="text"
               value={editImageFilename}
               onChange={(e) => setEditImageFilename(e.target.value)}
-              className="w-full px-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink focus:ring-2 focus:ring-accent focus:outline-none"
               placeholder="Image filename..."
             />
           </div>

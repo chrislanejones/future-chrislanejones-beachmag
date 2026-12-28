@@ -3,15 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowDownUp,
-  Edit2,
-  ExternalLink,
-  GripVertical,
   Link2,
   Plus,
   RefreshCw,
   Save,
   Share2,
-  Trash2,
   Trash,
   User,
   type LucideIcon,
@@ -22,6 +18,24 @@ import Image from "next/image";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EditActions,
+  EmptyDetail,
+  EmptyList,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  OpenLink,
+  SectionCard,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
+import { useReorder } from "../components/useReorder";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -66,38 +80,6 @@ export const profileSocialSubsections: {
   { id: "extra-links", label: "Other Links", icon: Link2 },
 ];
 
-/* ── Section chrome, matching the other admin panels ──────────────────────── */
-
-const SectionCard = ({
-  icon: Icon,
-  title,
-  description,
-  children,
-  action,
-}: {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  children: React.ReactNode;
-  action?: React.ReactNode;
-}) => (
-  <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6">
-    <div className="flex items-start justify-between gap-4 mb-6">
-      <div className="flex items-center gap-3">
-        <div className="p-2 bg-accent/10 rounded-lg">
-          <Icon className="w-5 h-5 text-accent" />
-        </div>
-        <div>
-          <h2 className="text-lg font-bold text-ink">{title}</h2>
-          <p className="text-sm text-muted">{description}</p>
-        </div>
-      </div>
-      {action}
-    </div>
-    {children}
-  </div>
-);
-
 /* ── Surface slot preview ─────────────────────────────────────────────────────
    Answers "which order is the header / footer pulling from" at a glance: the
    icons in the exact order the site renders them, each with its slot number. */
@@ -124,7 +106,7 @@ const SurfacePreview = ({
 
   return (
     <div className="rounded-xl border border-(--color-border) bg-(--color-base) p-4">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h4 className="text-sm font-semibold text-ink">{title}</h4>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted">
@@ -156,7 +138,7 @@ const SurfacePreview = ({
               className="flex items-center gap-2 rounded-lg bg-(--color-muted-accent) pl-1.5 pr-2.5 py-1.5"
               title={`${link.label} — slot ${slotOf(link)}`}
             >
-              <span className="grid h-5 w-5 place-items-center rounded-md bg-accent text-on-accent text-[11px] font-bold tabular-nums">
+              <span className="grid h-5 w-5 place-items-center rounded-md bg-(--color-accent) text-(--color-on-accent) text-[11px] font-bold tabular-nums">
                 {slotOf(link)}
               </span>
               <span className="text-ink">
@@ -202,6 +184,7 @@ const LinksGroup = ({
   const reorderLinks = useSiteMutation(api.socialLinks.reorder);
   const setSurfaceOrder = useSiteMutation(api.socialLinks.setSurfaceOrder);
 
+  const pane = usePane();
   const [selectedId, setSelectedId] = useState<Id<"socialLinks"> | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -210,9 +193,6 @@ const LinksGroup = ({
     null,
   );
   const [formData, setFormData] = useState(emptyForm);
-
-  const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   const selected = links.find((l) => l._id === selectedId) ?? null;
 
@@ -266,6 +246,7 @@ const LinksGroup = ({
   };
 
   const handleCreateNew = () => {
+    pane.open();
     setIsCreating(true);
     setSelectedId(null);
     setLoadedId(null);
@@ -339,6 +320,7 @@ const LinksGroup = ({
   const handleCancel = () => {
     if (isCreating) {
       setIsCreating(false);
+      pane.close();
       setSelectedId(links[0]?._id ?? null);
       setLoadedId(null);
     } else if (selected) {
@@ -354,6 +336,7 @@ const LinksGroup = ({
       if (selectedId === id) {
         setSelectedId(null);
         setLoadedId(null);
+        pane.close();
       }
       onNotify("Link deleted");
     } catch (err) {
@@ -362,30 +345,14 @@ const LinksGroup = ({
     }
   };
 
-  /* ── drag-to-reorder within this group ── */
-
-  const handleDrop = async (targetId: string) => {
-    setDragOverId(null);
-    if (!draggedId || draggedId === targetId) return;
-
-    const ordered = [...links];
-    const fromIdx = ordered.findIndex((l) => l._id === draggedId);
-    const toIdx = ordered.findIndex((l) => l._id === targetId);
-    if (fromIdx === -1 || toIdx === -1) return;
-
-    const [moved] = ordered.splice(fromIdx, 1);
-    ordered.splice(toIdx, 0, moved);
-
+  const drag = useReorder(links.map((l) => l._id), async (ids) => {
     try {
-      await reorderLinks({
-        items: ordered.map((l, i) => ({ id: l._id, order: i })),
-      });
+      await reorderLinks({ items: ids.map((id, order) => ({ id, order })) });
     } catch (err) {
       console.error("Failed to reorder links:", err);
       onError("Failed to reorder links");
     }
-    setDraggedId(null);
-  };
+  });
 
   const handleRenumber = async (surface: Surface) => {
     const field = SURFACE_FIELD[surface];
@@ -416,173 +383,84 @@ const LinksGroup = ({
         ))}
       </div>
 
-      <div className="grid grid-cols-3 gap-6 min-h-[28rem]">
-        {/* ── Left: list ── */}
-        <div className="bg-(--color-base) border border-(--color-border) rounded-xl p-4 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-(--color-ink)">
-              {kind === "social" ? "Social" : "Other"}
-            </h3>
-            <Button
-              onClick={handleCreateNew}
-              variant="primary"
-              size="sm"
-              className="gap-2"
-            >
-              <Plus className="w-4 h-4" />
+      <TwoColumns pane={pane} className="lg:min-h-[28rem]">
+        <ListPanel label={kind === "social" ? "Social links" : "Other links"} className="bg-(--color-base) rounded-xl">
+          <ListHeader title={kind === "social" ? "Social" : "Other"}>
+            <Button onClick={handleCreateNew} variant="primary" size="sm">
+              <Plus className="w-4 h-4" aria-hidden="true" />
               New
             </Button>
-          </div>
-
+          </ListHeader>
           <p className="text-xs text-muted mb-3">
-            Drag to reorder; H / F / L are the header, footer and link-page slots
+            <span className="pointer-coarse:hidden">Drag to reorder. </span>H / F / L are the header, footer and link-page slots
           </p>
-
-          <div className="flex-1 overflow-y-auto space-y-1.5">
+          <div className={LIST}>
             {links.map((link) => (
-              <div
+              <ListRow
                 key={link._id}
-                draggable
-                onDragStart={() => setDraggedId(link._id)}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  if (link._id !== draggedId) setDragOverId(link._id);
-                }}
-                onDragLeave={() => setDragOverId(null)}
-                onDrop={() => handleDrop(link._id)}
-                onDragEnd={() => {
-                  setDraggedId(null);
-                  setDragOverId(null);
-                }}
-                onClick={() => {
+                name={link.label}
+                drag={drag(link._id)}
+                selected={selectedId === link._id && !isCreating}
+                onSelect={() => {
                   setSelectedId(link._id);
                   setIsCreating(false);
                   setIsEditing(false);
+                  pane.open();
                 }}
-                className={`flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-all
-                  ${dragOverId === link._id ? "border-2 border-accent bg-accent/5" : "border border-transparent"}
-                  ${draggedId === link._id ? "opacity-40" : ""}
-                  ${
-                    selectedId === link._id && !isCreating
-                      ? "bg-(--color-foreground) text-(--color-panel)"
-                      : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-                  }`}
               >
-                <GripVertical className="w-4 h-4 shrink-0 text-muted cursor-grab" />
-                <span className="shrink-0">
-                  <SocialIcon iconKey={link.iconKey} size={16} />
+                <SocialIcon iconKey={link.iconKey} size={16} />
+                <span className="flex-1 min-w-0">
+                  <span className="block font-medium truncate">{link.label}</span>
+                  <span className="flex gap-1 mt-1 text-[11px] font-bold tabular-nums">
+                    {(["header", "footer", "linkPage"] as const).map((surface) => {
+                      const slot = link[SURFACE_FIELD[surface]] as number | undefined;
+                      return (
+                        <span
+                          key={surface}
+                          className={`rounded px-1 py-0.5 ${
+                            typeof slot === "number" ? "bg-(--color-accent) text-(--color-on-accent)" : "bg-(--color-base) text-muted"
+                          }`}
+                          title={`${SURFACE_LABEL[surface]} slot`}
+                        >
+                          {SURFACE_BADGE[surface]}
+                          {typeof slot === "number" ? slot : "–"}
+                        </span>
+                      );
+                    })}
+                  </span>
                 </span>
-                <span className="text-sm font-medium truncate flex-1">
-                  {link.label}
-                </span>
-                <span className="flex items-center gap-1 shrink-0 text-[10px] font-bold tabular-nums">
-                  {(["header", "footer", "linkPage"] as const).map((surface) => {
-                    const slot = link[SURFACE_FIELD[surface]] as
-                      | number
-                      | undefined;
-                    return (
-                      <span
-                        key={surface}
-                        className={`rounded px-1 py-0.5 ${
-                          typeof slot === "number"
-                            ? "bg-accent text-on-accent"
-                            : "bg-(--color-base) text-muted"
-                        }`}
-                        title={`${SURFACE_LABEL[surface]} slot`}
-                      >
-                        {SURFACE_BADGE[surface]}
-                        {typeof slot === "number" ? slot : "–"}
-                      </span>
-                    );
-                  })}
-                </span>
-              </div>
+              </ListRow>
             ))}
-
-            {links.length === 0 && (
-              <p className="text-sm text-muted text-center py-8">
-                No links yet. Click + New to add one.
-              </p>
-            )}
+            {links.length === 0 && <EmptyList>No links yet. Click + New to add one.</EmptyList>}
           </div>
-        </div>
+        </ListPanel>
 
-        {/* ── Right: detail form ── */}
-        <div className="col-span-2 bg-(--color-base) border border-(--color-border) rounded-xl overflow-hidden flex flex-col">
+        <DetailPanel label="Link" back="All links" className="bg-(--color-base) rounded-xl">
           {selected || isCreating || selectedId ? (
             <>
-              <div className="flex items-center justify-between px-5 py-4 bg-(--color-muted-accent) shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
+              <DetailHeader
+                icon={
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-(--color-panel) text-ink">
                     <SocialIcon iconKey={formData.iconKey} size={18} />
                   </span>
-                  <div className="min-w-0">
-                    <h3 className="font-bold text-ink truncate">
-                      {isCreating
-                        ? `New ${kind === "social" ? "social" : "other"} link`
-                        : formData.label || "Untitled"}
-                    </h3>
-                    {formData.href && (
-                      <p className="text-sm text-muted truncate">
-                        {formData.href}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {isEditing ? (
-                    <>
-                      <Button onClick={handleCancel} variant="secondary" size="sm">
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={handleSave}
-                        variant="primary"
-                        size="sm"
-                        className="gap-2"
-                        disabled={isSaving}
-                      >
-                        <Save className="w-4 h-4" />
-                        {isSaving ? "Saving…" : "Save"}
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button
-                        onClick={() => setIsEditing(true)}
-                        variant="secondary"
-                        size="sm"
-                        className="gap-2"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                        Edit
-                      </Button>
-                      {selected && (
-                        <Button
-                          onClick={() => setDeleteConfirm(selected._id)}
-                          variant="secondary"
-                          size="sm"
-                          className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {formData.href.startsWith("http") && (
-                        <a
-                          href={formData.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-2 text-muted hover:text-ink transition rounded-lg hover:bg-(--color-panel)"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
+                }
+                title={isCreating ? `New ${kind === "social" ? "social" : "other"} link` : formData.label || "Untitled"}
+                note={formData.href}
+              >
+                <EditActions
+                  isEditing={isEditing}
+                  isSaving={isSaving}
+                  onEdit={() => setIsEditing(true)}
+                  onCancel={handleCancel}
+                  onSave={handleSave}
+                  onDelete={selected ? () => setDeleteConfirm(selected._id) : undefined}
+                  deleteLabel="Delete link"
+                >
+                  {formData.href.startsWith("http") && <OpenLink href={formData.href} label="Open this link" />}
+                </EditActions>
+              </DetailHeader>
 
-              <div className="flex-1 overflow-y-auto p-5 space-y-6">
+              <div className={DETAIL_BODY}>
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-ink">
@@ -616,7 +494,7 @@ const LinksGroup = ({
                   <label className="block text-sm font-medium text-ink">
                     Icon
                   </label>
-                  <div className="grid grid-cols-8 gap-2 sm:grid-cols-10 lg:grid-cols-13">
+                  <div className="grid grid-cols-6 gap-2 sm:grid-cols-10 lg:grid-cols-13">
                     {SOCIAL_ICONS.map((entry) => (
                       <button
                         key={entry.key}
@@ -628,7 +506,7 @@ const LinksGroup = ({
                         aria-pressed={formData.iconKey === entry.key}
                         className={`grid aspect-square place-items-center rounded-lg transition ${
                           formData.iconKey === entry.key
-                            ? "bg-accent text-on-accent ring-2 ring-accent"
+                            ? "bg-(--color-accent) text-(--color-on-accent) ring-2 ring-(--color-accent)"
                             : "bg-(--color-muted-accent) text-ink hover:bg-(--color-surface-hover)"
                         } ${isEditing ? "cursor-pointer" : "cursor-default opacity-80"}`}
                       >
@@ -700,15 +578,10 @@ const LinksGroup = ({
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-muted">
-              <div className="text-center">
-                <Link2 className="w-12 h-12 mx-auto opacity-40 mb-4" />
-                <p>Select a link to view or edit</p>
-              </div>
-            </div>
+            <EmptyDetail icon={Link2}>Select a link to view or edit</EmptyDetail>
           )}
-        </div>
-      </div>
+        </DetailPanel>
+      </TwoColumns>
 
       {deleteConfirm && (
         <ConfirmDialog
@@ -834,7 +707,7 @@ const ProfileSocialTabEnhanced = () => {
       {/* Section navigation lives in the admin sidebar tree. */}
       <div
         ref={contentRef}
-        className="flex-1 overflow-y-auto pr-2 space-y-8 scroll-smooth"
+        className="flex-1 overflow-y-auto lg:pr-2 space-y-4 lg:space-y-8 scroll-smooth"
       >
         {/* ── Profile ── */}
         <section
@@ -862,8 +735,8 @@ const ProfileSocialTabEnhanced = () => {
                         className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-accent/10">
-                        <User className="w-10 h-10 text-accent/50" />
+                      <div className="w-full h-full flex items-center justify-center bg-(--color-accent)/10">
+                        <User className="w-10 h-10 text-(--color-accent)/50" />
                       </div>
                     )}
                   </div>
@@ -897,7 +770,7 @@ const ProfileSocialTabEnhanced = () => {
                           showError("Failed to remove photo");
                         }
                       }}
-                      className="text-xs text-(--color-danger) hover:text-(--color-danger) flex items-center gap-1 mt-2"
+                      className="text-xs text-(--color-danger) flex items-center gap-1 py-2 rounded-lg focus-ring"
                     >
                       <Trash className="w-3 h-3" />
                       Remove photo
@@ -979,7 +852,7 @@ const ProfileSocialTabEnhanced = () => {
                 >
                   Bio
                 </label>
-                <textarea
+                <Textarea
                   id="profile-bio"
                   value={profileData.bio}
                   onChange={(e) =>
@@ -987,7 +860,6 @@ const ProfileSocialTabEnhanced = () => {
                   }
                   placeholder="A short bio about yourself"
                   rows={4}
-                  className="w-full px-3 py-2 bg-(--color-muted-accent) rounded-lg text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent resize-none"
                 />
                 <p className="text-xs text-muted">
                   {profileData.bio.length}/300 characters

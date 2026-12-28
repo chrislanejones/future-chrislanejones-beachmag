@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { kindOf, pageOf, searchCards } from "./holiday-cards";
+import { kindOf, searchCards } from "./holiday-cards";
 
 describe("holiday cards list", () => {
   test("a card without a kind is a Christmas card", () => {
@@ -14,13 +14,5 @@ describe("holiday cards list", () => {
     expect(searchCards(cards, "0a1b")).toEqual([cards[0]]);
     expect(searchCards(cards, "")).toEqual(cards);
     expect(searchCards(cards, "nobody")).toEqual([]);
-  });
-
-  test("pages hold 20, and removing the last card on a page steps back", () => {
-    const items = Array.from({ length: 41 }, (_, i) => i);
-    expect(pageOf(items, 1).items).toHaveLength(20);
-    expect(pageOf(items, 3)).toEqual({ pages: 3, current: 3, start: 40, items: [40] });
-    expect(pageOf(items.slice(0, 40), 3)).toMatchObject({ pages: 2, current: 2 });
-    expect(pageOf([], 1)).toEqual({ pages: 1, current: 1, start: 0, items: [] });
   });
 });

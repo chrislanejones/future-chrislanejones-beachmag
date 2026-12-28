@@ -3,11 +3,6 @@
 import React, { useState } from "react";
 import {
   Plus,
-  Trash2,
-  Save,
-  Edit2,
-  Image as ImageIcon,
-  ExternalLink,
   MapPin,
   Calendar,
 } from "lucide-react";
@@ -17,12 +12,27 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id, Doc } from "../../../../convex/_generated/dataModel";
 import { MediaDrawer } from "../components/MediaDrawer";
 import { Button } from "@/components/ui/button";
+import {
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EditActions,
+  EmptyDetail,
+  ImageSlot,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  OpenLink,
+  ROW_NOTE,
+  SaveStatus,
+  Thumb,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ErrorDisplay } from "../components/ErrorDisplay";
-import { SuccessDisplay } from "../components/SuccessDisplay";
-import Image from "next/image";
 
 // Derived from the Convex schema (SSOT) instead of a hand-rolled shape.
 type Conference = Doc<"conferences">;
@@ -87,6 +97,7 @@ const ConferencesTabEnhanced = () => {
   const deleteConferenceMutation = useSiteMutation(api.conferences.deleteConference);
   const seedConferences = useSiteMutation(api.conferences.seedConferences);
 
+  const pane = usePane();
   const [selected, setSelected] = useState<Conference | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -141,6 +152,7 @@ const ConferencesTabEnhanced = () => {
   };
 
   const handleCreateNew = () => {
+    pane.open();
     setIsCreating(true);
     setSelected(null);
     setFormData(emptyForm);
@@ -192,6 +204,7 @@ const ConferencesTabEnhanced = () => {
       await deleteConferenceMutation({ id });
       setDeleteConfirm(null);
       if (selected?._id === id) setSelected(null);
+      pane.close();
       setSaveStatus("success");
       setTimeout(() => setSaveStatus(null), 3000);
     } catch {
@@ -202,6 +215,7 @@ const ConferencesTabEnhanced = () => {
   const handleCancel = () => {
     if (isCreating) {
       setIsCreating(false);
+      pane.close();
       if (confList.length > 0) setSelected(confList[0]);
     } else if (selected) {
       setFormData(toForm(selected));
@@ -231,54 +245,33 @@ const ConferencesTabEnhanced = () => {
   };
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
-      {/* ── Left: Conference List ── */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-(--color-ink)">Conferences</h3>
-          <Button onClick={handleCreateNew} variant="primary" size="sm" className="gap-2">
-            <Plus className="w-4 h-4" />
+    <TwoColumns pane={pane} className="lg:h-full">
+      <ListPanel label="Conferences">
+        <ListHeader title="Conferences">
+          <Button onClick={handleCreateNew} variant="primary" size="sm">
+            <Plus className="w-4 h-4" aria-hidden="true" />
             New
           </Button>
-        </div>
-
+        </ListHeader>
         <p className="text-xs text-muted mb-3">Sorted by date, most recent first</p>
-
-        <div className="flex-1 overflow-y-auto space-y-1.5">
+        <div className={LIST}>
           {confList.map((conf) => (
-            <div
+            <ListRow
               key={conf._id}
-              onClick={() => {
+              selected={selected?._id === conf._id && !isCreating}
+              onSelect={() => {
                 setSelected(conf);
                 setIsCreating(false);
                 setIsEditing(false);
+                pane.open();
               }}
-              className={`flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-all border border-transparent
-                ${selected?._id === conf._id && !isCreating
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-                }`}
             >
-              {conf.logo ? (
-                <div className="relative w-8 h-8 shrink-0 rounded overflow-hidden bg-(--color-panel)">
-                  <Image
-                    src={conf.logo}
-                    alt={conf.name}
-                    fill
-                    sizes="32px"
-                    className="object-contain p-0.5"
-                  />
-                </div>
-              ) : (
-                <div className="w-8 h-8 shrink-0 rounded bg-(--color-border) flex items-center justify-center">
-                  <Calendar className="w-4 h-4 opacity-50" />
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium truncate">{conf.name}</p>
-                <p className={`text-xs truncate ${selected?._id === conf._id && !isCreating ? "" : "text-muted"}`}>{formatDateRange(conf)}</p>
-              </div>
-            </div>
+              <Thumb src={conf.logo} icon={Calendar} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium truncate">{conf.name}</span>
+                <span className={`${ROW_NOTE} block truncate`}>{formatDateRange(conf)}</span>
+              </span>
+            </ListRow>
           ))}
 
           {confList.length === 0 && (
@@ -309,109 +302,46 @@ const ConferencesTabEnhanced = () => {
             </Button>
           </div>
         )}
-      </div>
+      </ListPanel>
 
-      {/* ── Right: Detail / Form ── */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
-        {saveStatus === "success" && (
-          <div className="px-6 pt-4">
-            <SuccessDisplay message="Conference saved!" onDismiss={() => setSaveStatus(null)} compact />
-          </div>
-        )}
-        {saveStatus === "error" && (
-          <div className="px-6 pt-4">
-            <ErrorDisplay
-              error={new Error(!formData.name.trim() ? "Conference name is required" : "Failed to save conference")}
-              onDismiss={() => setSaveStatus(null)}
-              compact
-            />
-          </div>
-        )}
+      <DetailPanel label="Conference" back="All conferences">
+        <SaveStatus
+          status={saveStatus}
+          saved="Conference saved!"
+          error={!formData.name.trim() ? "Conference name is required" : "Failed to save conference"}
+          onDismiss={() => setSaveStatus(null)}
+        />
 
         {(selected || isCreating) ? (
           <>
-            {/* Banner */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent) shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                {formData.logo && (
-                  <div className="relative w-10 h-10 shrink-0 rounded-lg overflow-hidden bg-(--color-panel)">
-                    <Image
-                      src={formData.logo}
-                      alt={formData.name}
-                      fill
-                      sizes="40px"
-                      className="object-contain p-1"
-                    />
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <h2 className="font-bold text-ink truncate">
-                    {isCreating ? "New Conference" : formData.name || "Untitled"}
-                  </h2>
-                  {(formData.city || formData.dateStart) && (
-                    <p className="text-sm text-muted truncate flex items-center gap-1">
-                      <MapPin className="w-3 h-3 shrink-0" />
-                      {[formData.city, formData.dateStart ? formData.year : ""].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {isEditing ? (
-                  <>
-                    <Button onClick={handleCancel} variant="secondary" size="sm">
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      variant="primary"
-                      size="sm"
-                      className="gap-2"
-                      disabled={isSaving}
-                    >
-                      <Save className="w-4 h-4" />
-                      {isSaving ? "Saving…" : "Save"}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setIsEditing(true)}
-                      variant="secondary"
-                      size="sm"
-                      className="gap-2"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      Edit
-                    </Button>
-                    {selected && (
-                      <Button
-                        onClick={() => setDeleteConfirm(selected._id)}
-                        variant="secondary"
-                        size="sm"
-                        className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                    {formData.url && (
-                      <a
-                        href={formData.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 text-muted hover:text-ink transition rounded-lg hover:bg-(--color-muted-accent)"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
+            <DetailHeader
+              icon={<Thumb src={formData.logo} className="size-10" />}
+              title={isCreating ? "New Conference" : formData.name || "Untitled"}
+              note={
+                (formData.city || formData.dateStart) && (
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {[formData.city, formData.dateStart ? formData.year : ""].filter(Boolean).join(" · ")}
+                  </span>
+                )
+              }
+            >
+              <EditActions
+                isEditing={isEditing}
+                isSaving={isSaving}
+                onEdit={() => setIsEditing(true)}
+                onCancel={handleCancel}
+                onSave={handleSave}
+                onDelete={selected ? () => setDeleteConfirm(selected._id) : undefined}
+                deleteLabel="Delete conference"
+              >
+                {formData.url && <OpenLink href={formData.url} label="Open the conference website" />}
+              </EditActions>
+            </DetailHeader>
 
             {/* Form */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
-              <div className="grid grid-cols-2 gap-4">
+            <div className={DETAIL_BODY}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-ink">
                     Conference Name <span className="text-(--color-danger)">*</span>
@@ -435,7 +365,7 @@ const ConferencesTabEnhanced = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-ink">Start Date</label>
                   <Input
@@ -462,7 +392,7 @@ const ConferencesTabEnhanced = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-ink">City</label>
                   <Input
@@ -560,49 +490,20 @@ const ConferencesTabEnhanced = () => {
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-ink">Logo / Cover Image</label>
-                {formData.logo ? (
-                  <div
-                    className={`relative w-full h-48 rounded-xl border border-(--color-border) overflow-hidden bg-(--color-muted-accent) ${isEditing ? "cursor-pointer group" : ""}`}
-                    onClick={isEditing ? () => setIsMediaDrawerOpen(true) : undefined}
-                  >
-                    <Image
-                      src={formData.logo}
-                      alt={formData.logoAlt || formData.name}
-                      fill
-                      sizes="600px"
-                      className="object-contain p-6"
-                    />
-                    {isEditing && (
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 rounded-xl transition-opacity">
-                        <span className="bg-(--color-panel) rounded-lg px-3 py-2 text-sm font-medium text-ink">
-                          Change Image
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    className={`h-48 rounded-xl border-2 border-dashed border-(--color-border) bg-(--color-muted-accent) flex items-center justify-center ${isEditing ? "cursor-pointer hover:border-accent hover:bg-accent/5 transition-all" : ""}`}
-                    onClick={isEditing ? () => setIsMediaDrawerOpen(true) : undefined}
-                  >
-                    <div className="flex flex-col items-center gap-2 text-muted">
-                      <ImageIcon className="w-8 h-8" />
-                      <span className="text-sm">{isEditing ? "Select Logo from Media Library" : "No logo set"}</span>
-                    </div>
-                  </div>
-                )}
+                <ImageSlot
+                  src={formData.logo}
+                  alt={formData.logoAlt || formData.name}
+                  empty="Select a logo from the media library"
+                  disabled={!isEditing}
+                  onPick={() => setIsMediaDrawerOpen(true)}
+                />
               </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            <div className="text-center">
-              <Calendar className="w-12 h-12 mx-auto opacity-40 mb-4" />
-              <p>Select a conference to view or edit</p>
-            </div>
-          </div>
+          <EmptyDetail icon={Calendar}>Select a conference to view or edit</EmptyDetail>
         )}
-      </div>
+      </DetailPanel>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -626,7 +527,7 @@ const ConferencesTabEnhanced = () => {
         title="Select Conference Logo"
         description="Choose an image from your media library or upload a new one"
       />
-    </div>
+    </TwoColumns>
   );
 };
 

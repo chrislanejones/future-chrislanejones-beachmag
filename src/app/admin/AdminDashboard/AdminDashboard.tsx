@@ -71,8 +71,9 @@ const AdminSidebarContent = ({
   activeSubsection: string;
   onSubsectionChange: (id: string) => void;
 }) => {
-  const { state } = useSidebar();
-  const isCollapsed = state === "collapsed";
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  // The phone menu slides in over the page, so it always has room for names.
+  const isCollapsed = state === "collapsed" && !isMobile;
 
   return (
     <Sidebar
@@ -96,7 +97,10 @@ const AdminSidebarContent = ({
                   size="sm"
                   aria-label={tab.label}
                   aria-pressed={activeTab === tab.id}
-                  onClick={() => onTabChange(tab.id)}
+                  onClick={() => {
+                    onTabChange(tab.id);
+                    setOpenMobile(false);
+                  }}
                   className={`w-full justify-start gap-3 ${
                     isCollapsed ? "justify-center px-0" : ""
                   }`}
@@ -115,10 +119,13 @@ const AdminSidebarContent = ({
                         return (
                           <li key={sub.id}>
                             <button
-                              onClick={() => onSubsectionChange(sub.id)}
+                              onClick={() => {
+                                onSubsectionChange(sub.id);
+                                setOpenMobile(false);
+                              }}
                               className={`w-full flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-md text-xs transition-colors ${
                                 isActive
-                                  ? "bg-accent/15 text-accent font-medium"
+                                  ? "bg-(--color-accent)/15 text-(--color-accent) font-medium"
                                   : "text-muted hover:text-ink hover:bg-(--color-surface-hover)"
                               }`}
                             >
@@ -294,7 +301,7 @@ const AdminDashboard = () => {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex h-screen w-full bg-panel border-border text-ink">
+      <div className="flex h-dvh w-full bg-panel border-(--color-border) text-ink">
         <AdminSidebarContent
           tabs={tabs}
           activeTab={activeTab}
@@ -304,27 +311,27 @@ const AdminDashboard = () => {
           onSubsectionChange={handleSubsectionChange}
         />
         <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-          <header className="sticky top-0 z-10 flex items-center justify-between admin-border-bottom bg-panel px-6 py-3">
-            <div className="flex items-center gap-2">
+          <header className="sticky top-0 z-10 flex items-center justify-between gap-3 admin-border-bottom bg-panel px-4 lg:px-6 py-3">
+            <div className="flex items-center gap-2 min-w-0">
               <SidebarTrigger />
-              <h1 className="text-ink">
+              <h1 className="text-ink truncate max-lg:text-xl">
                 {tabs.find((t) => t.id === activeTab)?.label || "Admin"}
               </h1>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 lg:gap-4 shrink-0">
               {user && (
-                <span className="text-sm text-muted">
+                <span className="max-lg:hidden text-sm text-muted">
                   {user.emailAddresses[0]?.emailAddress}
                 </span>
               )}
-              <Button variant="secondary" size="sm" onClick={handleSignOut}>
-                <LogOut className="w-4 h-4" />
-                Sign Out
+              <Button variant="secondary" size="sm" className="max-sm:px-2.5" onClick={handleSignOut}>
+                <LogOut className="w-4 h-4" aria-hidden="true" />
+                <span className="max-sm:sr-only">Sign Out</span>
               </Button>
               <SimpleModeToggle />
             </div>
           </header>
-          <main className="flex-1 overflow-auto p-6">
+          <main className="flex-1 overflow-auto p-4 lg:p-6">
             <TabErrorBoundary key={activeTab}>
               {renderTabContent()}
             </TabErrorBoundary>

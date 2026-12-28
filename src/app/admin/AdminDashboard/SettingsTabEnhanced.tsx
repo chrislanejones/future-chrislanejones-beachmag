@@ -11,7 +11,6 @@ import {
   User,
   Users,
   Save,
-  Trash2,
   FileText,
   Layout,
   Briefcase,
@@ -29,6 +28,11 @@ import { useQuery } from "convex/react";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
 import { api } from "../../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
+import {
+  DeleteButton,
+  EmptyList,
+  SectionCard,
+} from "../components/panels";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -420,7 +424,7 @@ const SettingsTabEnhanced = () => {
       {/* Content Area (section navigation lives in the admin sidebar tree) */}
       <div
         ref={contentRef}
-        className="flex-1 overflow-y-auto pr-2 space-y-8 scroll-smooth"
+        className="flex-1 overflow-y-auto lg:pr-2 space-y-4 lg:space-y-8 scroll-smooth"
       >
         {/* Data Management Section */}
         <section
@@ -431,18 +435,11 @@ const SettingsTabEnhanced = () => {
           className="scroll-mt-6"
         >
 
-          <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-accent/10 rounded-lg">
-                <Database className="w-5 h-5 text-accent" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-ink">Data Management</h2>
-                <p className="text-sm text-muted">
-                  Reseed initial data for selected modules
-                </p>
-              </div>
-            </div>
+          <SectionCard
+            icon={Database}
+            title="Data Management"
+            description="Reseed initial data for selected modules"
+          >
 
             <div className="space-y-4">
               {/* Source Selection */}
@@ -451,7 +448,7 @@ const SettingsTabEnhanced = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={selectAll}
-                    className="text-xs text-accent hover:underline"
+                    className="text-xs text-(--color-accent) hover:underline"
                   >
                     Select all
                   </button>
@@ -465,22 +462,22 @@ const SettingsTabEnhanced = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {dataSources.map((source) => (
                   <button
                     key={source.id}
                     onClick={() => toggleSource(source.id)}
                     className={`p-4 rounded-xl text-left transition-all ${
                       selectedSources.has(source.id)
-                        ? "ring-2 ring-accent bg-accent/10"
-                        : "bg-(--color-muted-accent) hover:ring-2 hover:ring-accent/50"
+                        ? "ring-2 ring-(--color-accent) bg-(--color-accent)/10"
+                        : "bg-(--color-muted-accent) hover:ring-2 hover:ring-(--color-accent)/50"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div
                         className={`p-2 rounded-lg ${
                           selectedSources.has(source.id)
-                            ? "bg-accent/20 text-accent"
+                            ? "bg-(--color-accent)/20 text-(--color-accent)"
                             : "bg-(--color-panel) text-muted"
                         }`}
                       >
@@ -557,7 +554,7 @@ const SettingsTabEnhanced = () => {
                 </div>
               )}
             </div>
-          </div>
+          </SectionCard>
         </section>
 
         {/* Redirects Section */}
@@ -566,22 +563,17 @@ const SettingsTabEnhanced = () => {
           ref={(el) => { sectionRefs.current["redirects"] = el; }}
           className="scroll-mt-6"
         >
-          <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-accent/10 rounded-lg">
-                  <ArrowRight className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-ink">Redirects</h2>
-                  <p className="text-sm text-muted">Dynamic URL redirects handled at runtime via Convex</p>
-                </div>
-              </div>
-              <Button onClick={handleOpenAddRedirect} variant="primary" size="sm" className="gap-2">
-                <Plus className="w-4 h-4" />
+          <SectionCard
+            icon={ArrowRight}
+            title="Redirects"
+            description="Dynamic URL redirects handled at runtime via Convex"
+            action={
+              <Button onClick={handleOpenAddRedirect} variant="primary" size="sm">
+                <Plus className="w-4 h-4" aria-hidden="true" />
                 Add Redirect
               </Button>
-            </div>
+            }
+          >
 
             {/* Add / Edit Form */}
             {isAddingRedirect && (
@@ -589,7 +581,7 @@ const SettingsTabEnhanced = () => {
                 <h3 className="text-sm font-semibold text-ink">
                   {editingRedirectId ? "Edit Redirect" : "New Redirect"}
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-xs font-medium text-muted uppercase tracking-wide">From path</label>
                     <Input
@@ -623,7 +615,7 @@ const SettingsTabEnhanced = () => {
                           onClick={() => setRedirectForm((p) => ({ ...p, statusCode: code }))}
                           className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all border ${
                             redirectForm.statusCode === code
-                              ? "bg-accent/20 text-accent border-accent"
+                              ? "bg-(--color-accent)/20 text-(--color-accent) border-(--color-accent)"
                               : "bg-(--color-panel) text-muted border-(--color-border) hover:text-ink"
                           }`}
                         >
@@ -663,25 +655,25 @@ const SettingsTabEnhanced = () => {
 
             {/* Redirects List */}
             {allRedirects.length === 0 ? (
-              <p className="text-sm text-muted text-center py-8">No redirects yet. Click + Add Redirect to create one.</p>
+              <EmptyList>No redirects yet. Click + Add Redirect to create one.</EmptyList>
             ) : (
               <div className="space-y-2">
                 {allRedirects.map((r) => (
                   <div
                     key={r._id}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-(--color-muted-accent) border border-(--color-border) group"
+                    className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-(--color-muted-accent) border border-(--color-border)"
                   >
-                    <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
+                    <div className="flex-1 basis-60 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div className="min-w-0">
                         <p className="text-xs text-muted mb-0.5">From</p>
-                        <code className="text-sm font-mono text-ink truncate block">{r.from}</code>
+                        <code className="text-sm font-mono text-ink break-all block">{r.from}</code>
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted mb-0.5">To</p>
-                        <code className="text-sm font-mono text-ink truncate block">{r.to}</code>
+                        <code className="text-sm font-mono text-ink break-all block">{r.to}</code>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 ml-auto">
                       <span className="text-xs px-2 py-0.5 rounded-full bg-(--color-panel) text-muted font-mono border border-(--color-border)">
                         {r.statusCode}
                       </span>
@@ -701,25 +693,17 @@ const SettingsTabEnhanced = () => {
                         size="icon-sm"
                         onClick={() => handleEditRedirect(r)}
                         className="text-muted hover:text-ink"
-                        aria-label="Edit redirect"
+                        aria-label={`Edit redirect from ${r.from}`}
                       >
                         <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => setDeleteRedirectConfirm(r._id)}
-                        className="text-muted hover:text-(--color-danger) hover:bg-(--color-danger)/10"
-                        aria-label="Delete redirect"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </Button>
+                      <DeleteButton label={`Delete redirect from ${r.from}`} onClick={() => setDeleteRedirectConfirm(r._id)} />
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </SectionCard>
         </section>
 
         {/* Delete Redirect Modal */}
@@ -750,38 +734,31 @@ const SettingsTabEnhanced = () => {
           }}
           className="scroll-mt-6"
         >
-          <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-accent/10 rounded-lg">
-                <Activity className="w-5 h-5 text-accent" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-ink">Site Health</h2>
-                <p className="text-sm text-muted">
-                  Sitemap and crawl configuration
-                </p>
-              </div>
-            </div>
+          <SectionCard
+            icon={Activity}
+            title="Site Health"
+            description="Sitemap and crawl configuration"
+          >
 
             <div className="space-y-4">
               {/* Sitemap Card */}
               <div className="p-4 bg-(--color-muted-accent) rounded-xl space-y-3">
                 <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-accent" />
+                  <Globe className="w-4 h-4 text-(--color-accent)" />
                   <p className="text-sm font-medium text-ink">Sitemap</p>
                 </div>
                 <p className="text-xs text-muted">
                   Auto-generated from all published pages, blog posts, and conferences.
                 </p>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <code className="text-xs bg-(--color-panel) px-2 py-1 rounded text-accent font-mono">
+                  <code className="text-xs bg-(--color-panel) px-2 py-1 rounded text-(--color-accent) font-mono">
                     /sitemap.xml
                   </code>
                   <a
                     href="/sitemap.xml"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-accent hover:underline flex items-center gap-1"
+                    className="text-xs text-(--color-accent) hover:underline flex items-center gap-1"
                   >
                     View sitemap ↗
                   </a>
@@ -791,7 +768,7 @@ const SettingsTabEnhanced = () => {
               {/* robots.txt Card */}
               <div className="p-4 bg-(--color-muted-accent) rounded-xl space-y-3">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-accent" />
+                  <Bot className="w-4 h-4 text-(--color-accent)" />
                   <p className="text-sm font-medium text-ink">robots.txt</p>
                 </div>
                 <p className="text-xs text-muted">
@@ -807,13 +784,13 @@ Sitemap: ${SITE_URL}/sitemap.xml`}
                   href="/robots.txt"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-accent hover:underline flex items-center gap-1"
+                  className="text-xs text-(--color-accent) hover:underline flex items-center gap-1"
                 >
                   View robots.txt ↗
                 </a>
               </div>
             </div>
-          </div>
+          </SectionCard>
         </section>
       </div>
     </div>

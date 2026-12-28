@@ -76,9 +76,9 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
   const toggleHTMLView = () => setIsHtml(!isHtml);
 
   return (
-    <div className="border border-border rounded-lg overflow-hidden bg-panel">
+    <div className="border border-(--color-border) rounded-lg overflow-hidden bg-panel">
       {/* Toolbar */}
-      <div className="border-b border-border p-3 flex flex-wrap gap-1 bg-base">
+      <div className="border-b border-(--color-border) p-3 flex flex-wrap gap-1 bg-base">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -116,7 +116,7 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
           <Underline className="w-4 h-4" />
         </Button>
 
-        <div className="border-l border-border mx-1" />
+        <div className="border-l border-(--color-border) mx-1" />
 
         <Button
           variant="ghost"
@@ -143,7 +143,7 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
           <ListOrdered className="w-4 h-4" />
         </Button>
 
-        <div className="border-l border-border mx-1" />
+        <div className="border-l border-(--color-border) mx-1" />
 
         <Button
           variant="ghost"
@@ -170,7 +170,7 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
           <Code className="w-4 h-4" />
         </Button>
 
-        <div className="border-l border-border mx-1" />
+        <div className="border-l border-(--color-border) mx-1" />
 
         <Button
           variant="ghost"
@@ -200,7 +200,7 @@ export const HtmlEditorEnhanced: React.FC<HtmlEditorProps> = ({
           </Button>
         )}
 
-        <div className="border-l border-border mx-1" />
+        <div className="border-l border-(--color-border) mx-1" />
 
         <Button
           variant="ghost"

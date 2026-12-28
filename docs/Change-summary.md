@@ -2,6 +2,17 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-28 — Admin: pages, one set of parts, and phones
+
+- **Pages:** Messages, Blog Posts, Comments and Likes show 10 at a time with the Holiday Cards pager. A search or filter starts again at page 1.
+- **Toggles:** Comments | Likes and Grid | List are button groups like Events' Current quarter | Other quarters. The filters in Messages, Comments and Projects match.
+- **One source:** panels, lists, detail headers, Edit/Save/Delete, search, toggles, pager, image slot and section cards come from `src/app/admin/components/panels.tsx`. New tabs should start there. Paging is `paging.ts`; drag to reorder is `useReorder.ts`.
+- **Phones:** a tab shows its list, then the item you tap with a button back. The menu closes when you pick a tab. Where a mouse drags, touch gets up and down arrows (Clients, Career, Social) or an Add to… menu (Pages & Menu). A message is marked read only once it is on screen.
+- The admin's accent colors show again. `bg-accent`, `text-accent` and similar are not classes in this project, so they did nothing; write `bg-(--color-accent)`.
+- No Convex changes.
+
+Validation: TypeScript, ESLint and all tests passed. Every tab was opened with sample data at 320, 390, 768 and 1440px, not against Convex.
+
 ## 2026-12-28 — Christmas Cards is now Holiday Cards
 
 - The tab has two columns like Links Manager: Christmas Cards and Happy Holidays Cards on the left, the people on the right.

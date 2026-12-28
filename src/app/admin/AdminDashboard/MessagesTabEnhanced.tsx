@@ -2,13 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Search,
   Mail,
   MailOpen,
-  Trash2,
   Phone,
   Calendar,
-  ExternalLink,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
@@ -17,7 +14,29 @@ import { ErrorDisplay } from "../components/ErrorDisplay";
 import { SuccessDisplay } from "../components/SuccessDisplay";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import {
+  DeleteButton,
+  DETAIL_BODY,
+  DetailHeader,
+  DetailPanel,
+  EmptyDetail,
+  EmptyList,
+  FilterTabs,
+  LIST,
+  ListHeader,
+  ListPanel,
+  ListRow,
+  Pager,
+  ROW_NOTE,
+  SearchBox,
+  TwoColumns,
+  usePane,
+} from "../components/panels";
+import { usePager } from "../components/paging";
+import { fullDate, shortDate } from "../components/dates";
 import { ConfirmDialog } from "@/components/ui/dialog";
+
+const PAGE_SIZE = 10;
 
 // Derived from the Convex schema (SSOT) instead of a hand-rolled shape.
 type ContactMessage = Doc<"contactMessages">;
@@ -33,6 +52,7 @@ const MessagesTabEnhanced = () => {
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(
     null
   );
+  const pane = usePane();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | "unread" | "read">(
     "all"
@@ -50,12 +70,13 @@ const MessagesTabEnhanced = () => {
     setSelectedMessage((unreadMessage || messages[0]) as ContactMessage);
   }
 
-  // Mark as read when selected. The state update waits for the mutation, so
+  // Mark as read once it is on screen: on a phone the first message is selected
+  // behind the list, where nobody has read it. The state update waits for the mutation, so
   // nothing is set synchronously inside the effect.
   const selectedId = selectedMessage?._id;
   const selectedUnread = !!selectedMessage && !selectedMessage.read;
   useEffect(() => {
-    if (!selectedId || !selectedUnread) return;
+    if (!selectedId || !selectedUnread || !pane.isShown()) return;
     markAsRead({ id: selectedId })
       .then(() =>
         setSelectedMessage((prev) =>
@@ -63,7 +84,7 @@ const MessagesTabEnhanced = () => {
         ),
       )
       .catch((err) => console.error("Failed to mark as read:", err));
-  }, [selectedId, selectedUnread, markAsRead]);
+  }, [selectedId, selectedUnread, markAsRead, pane]);
 
   const handleMarkAsUnread = async (id: Id<"contactMessages">) => {
     try {
@@ -81,6 +102,7 @@ const MessagesTabEnhanced = () => {
       setDeleteConfirm(null);
       if (selectedMessage?._id === id) {
         setSelectedMessage(null);
+        pane.close();
       }
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
@@ -92,6 +114,7 @@ const MessagesTabEnhanced = () => {
 
   const handleSelectMessage = (message: ContactMessage) => {
     setSelectedMessage(message);
+    pane.open();
   };
 
   const filteredMessages = messages.filter((message) => {
@@ -110,54 +133,22 @@ const MessagesTabEnhanced = () => {
 
   const unreadCount = messages.filter((m) => !m.read).length;
 
-  const formatDate = (timestamp: number) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-
-    if (days === 0) {
-      return date.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-      });
-    } else if (days === 1) {
-      return "Yesterday";
-    } else if (days < 7) {
-      return date.toLocaleDateString("en-US", { weekday: "long" });
-    } else {
-      return date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    }
-  };
-
-  const formatFullDate = (timestamp: number) => {
-    return new Date(timestamp).toLocaleDateString("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  };
+  const pager = usePager(filteredMessages, PAGE_SIZE, `${filterStatus} ${searchQuery}`);
 
   if (messagesQuery === undefined) {
     return <Spinner label="Loading messages..." />;
   }
 
   return (
-    <div className="grid grid-cols-3 gap-6 h-full">
+    <TwoColumns pane={pane} className="lg:h-full">
       {/* Status Messages */}
       {error && (
-        <div className="col-span-3">
+        <div className="col-span-full">
           <ErrorDisplay error={error} onDismiss={() => setError(null)} />
         </div>
       )}
       {success && (
-        <div className="col-span-3">
+        <div className="col-span-full">
           <SuccessDisplay
             message={success}
             onDismiss={() => setSuccess(null)}
@@ -165,153 +156,65 @@ const MessagesTabEnhanced = () => {
         </div>
       )}
 
-      {/* Left Panel - Message List */}
-      <div className="bg-(--color-panel) border border-(--color-border) rounded-2xl p-4 flex flex-col">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-(--color-ink)">Messages</h3>
+      <ListPanel label="Messages">
+        <ListHeader title="Messages">
           {unreadCount > 0 && (
-            <span className="px-2 py-1 bg-accent text-on-accent text-xs font-bold rounded-full">
+            <span className="px-2 py-1 bg-(--color-accent) text-(--color-on-accent) text-xs font-bold rounded-full">
               {unreadCount} new
             </span>
           )}
-        </div>
-
-        {/* Search */}
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-          <input
-            type="text"
-            placeholder="Search messages..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-(--color-muted-accent) rounded-lg text-ink text-sm focus:ring-2 focus:ring-accent focus:outline-none"
-          />
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex gap-1 mb-4 p-1 bg-(--color-muted-accent) rounded-lg">
-          {(["all", "unread", "read"] as const).map((status) => (
-            <button
-              key={status}
-              onClick={() => setFilterStatus(status)}
-              className={`flex-1 px-3 py-1.5 text-sm rounded-md transition ${
-                filterStatus === status
-                  ? "bg-(--color-foreground) text-(--color-panel)"
-                  : "text-muted hover:text-ink"
-              }`}
+        </ListHeader>
+        <SearchBox label="Search messages" value={searchQuery} onChange={setSearchQuery} />
+        <FilterTabs
+          label="Show messages"
+          options={[
+            { id: "all", label: "All" },
+            { id: "unread", label: "Unread" },
+            { id: "read", label: "Read" },
+          ]}
+          value={filterStatus}
+          onChange={setFilterStatus}
+        />
+        <div className={LIST}>
+          {pager.total === 0 && <EmptyList>No messages found</EmptyList>}
+          {pager.items.map((message) => (
+            <ListRow
+              key={message._id}
+              selected={selectedMessage?._id === message._id}
+              onSelect={() => handleSelectMessage(message as ContactMessage)}
             >
-              {status.charAt(0).toUpperCase() + status.slice(1)}
-            </button>
+              {message.read ? (
+                <MailOpen className="w-4 h-4 shrink-0 text-muted group-data-selected/row:text-current" aria-label="Read" />
+              ) : (
+                <Mail className="w-4 h-4 shrink-0 text-(--color-accent) group-data-selected/row:text-current" aria-label="Unread" />
+              )}
+              <span className="flex-1 min-w-0">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-medium truncate">{message.name}</span>
+                  <span className={`${ROW_NOTE} shrink-0`}>{shortDate(message.createdAt)}</span>
+                </span>
+                <span className={`${ROW_NOTE} block truncate mt-0.5`}>{message.message}</span>
+              </span>
+            </ListRow>
           ))}
         </div>
+        <Pager label="Pages of messages" pager={pager} />
+      </ListPanel>
 
-        {/* Message List */}
-        <div className="flex-1 overflow-y-auto space-y-2">
-          {filteredMessages.length === 0 ? (
-            <p className="text-sm text-muted text-center py-8">
-              No messages found
-            </p>
-          ) : (
-            filteredMessages.map((message) => (
-              <button
-                key={message._id}
-                onClick={() => handleSelectMessage(message as ContactMessage)}
-                className={`w-full text-left p-3 rounded-lg transition ${
-                  selectedMessage?._id === message._id
-                    ? "bg-(--color-foreground) text-(--color-panel)"
-                    : "bg-(--color-muted-accent) hover:bg-(--color-surface-hover) text-(--color-ink)"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`mt-1 ${
-                      selectedMessage?._id === message._id
-                        ? "text-(--color-panel)"
-                        : message.read
-                          ? "text-muted"
-                          : "text-accent"
-                    }`}
-                  >
-                    {message.read ? (
-                      <MailOpen className="w-4 h-4" />
-                    ) : (
-                      <Mail className="w-4 h-4" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`font-medium truncate ${
-                          !message.read && selectedMessage?._id !== message._id
-                            ? "text-(--color-ink)"
-                            : ""
-                        }`}
-                      >
-                        {message.name}
-                      </span>
-                      <span
-                        className={`text-xs shrink-0 ${
-                          selectedMessage?._id === message._id
-                            ? "opacity-70"
-                            : "text-muted"
-                        }`}
-                      >
-                        {formatDate(message.createdAt)}
-                      </span>
-                    </div>
-                    <p
-                      className={`text-sm truncate mt-1 ${
-                        selectedMessage?._id === message._id
-                          ? "opacity-70"
-                          : "text-muted"
-                      }`}
-                    >
-                      {message.message}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Right Panel - Message Detail */}
-      <div className="col-span-2 bg-(--color-panel) border border-(--color-border) rounded-2xl overflow-hidden flex flex-col">
+      <DetailPanel label="Message" back="All messages">
         {selectedMessage ? (
           <>
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-(--color-muted-accent)">
-              <div>
-                <h2 className="font-bold text-ink">{selectedMessage.name}</h2>
-                <p className="text-sm text-muted">{selectedMessage.email}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={`mailto:${selectedMessage.email}`}
-                  className="p-2 text-muted hover:text-ink transition rounded-lg hover:bg-surface-hover"
-                  title="Reply via email"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-                <Button
-                  onClick={() => setDeleteConfirm(selectedMessage._id)}
-                  variant="ghost"
-                  size="sm"
-                  className="text-(--color-danger) hover:text-(--color-danger) hover:bg-red-500/10"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
+            <DetailHeader title={selectedMessage.name} note={selectedMessage.email}>
+              <DeleteButton label="Delete message" onClick={() => setDeleteConfirm(selectedMessage._id)} />
+            </DetailHeader>
 
             {/* Message Content */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className={DETAIL_BODY}>
               {/* Meta Info */}
               <div className="flex flex-wrap gap-4 text-sm">
                 <div className="flex items-center gap-2 text-muted">
                   <Calendar className="w-4 h-4" />
-                  <span>{formatFullDate(selectedMessage.createdAt)}</span>
+                  <span>{fullDate(selectedMessage.createdAt)}</span>
                 </div>
                 {selectedMessage.phone && (
                   <div className="flex items-center gap-2 text-muted">
@@ -329,7 +232,7 @@ const MessagesTabEnhanced = () => {
                     className={`px-2 py-0.5 text-xs rounded-full ${
                       selectedMessage.read
                         ? "bg-muted-accent text-muted"
-                        : "bg-accent/10 text-accent"
+                        : "bg-(--color-accent)/10 text-(--color-accent)"
                     }`}
                   >
                     {selectedMessage.read ? "Read" : "Unread"}
@@ -342,7 +245,7 @@ const MessagesTabEnhanced = () => {
 
               {/* Message Body */}
               <div className="p-4 bg-(--color-muted-accent) rounded-xl">
-                <p className="text-ink whitespace-pre-wrap leading-relaxed">
+                <p className="text-ink whitespace-pre-wrap break-words leading-relaxed">
                   {selectedMessage.message}
                 </p>
               </div>
@@ -375,14 +278,9 @@ const MessagesTabEnhanced = () => {
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted">
-            <div className="text-center">
-              <Mail className="w-12 h-12 mx-auto opacity-40 mb-4" />
-              <p>Select a message to view</p>
-            </div>
-          </div>
+          <EmptyDetail icon={Mail}>Select a message to view</EmptyDetail>
         )}
-      </div>
+      </DetailPanel>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
@@ -393,7 +291,7 @@ const MessagesTabEnhanced = () => {
           onConfirm={() => handleDelete(deleteConfirm as Id<"contactMessages">)}
         />
       )}
-    </div>
+    </TwoColumns>
   );
 };
 
