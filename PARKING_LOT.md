@@ -4,7 +4,7 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 
 ## Holiday cards (12-28-2026)
 
-- **The card app has no Happy Holidays design yet.** `GET /christmas?code=…` says `kind: "holidays"` for those links; until the `christmas-card` repo reads it, they open the Christmas card.
+- **Happy Holidays cards are their own site now** (`naji-holiday-card` repo, holiday.chrislanejones.com), and the admin links point there. Holiday links made before 12-28-2026 were copied with the christmas address and still open the Christmas card.
 
 ## Coastal-magazine skin (10-22-2026)
 

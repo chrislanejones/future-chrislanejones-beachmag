@@ -295,7 +295,7 @@ export default defineSchema({
     .index("by_order", ["order"])
     .index("by_created", ["createdAt"]),
 
-  // One row per person who gets a holiday card (christmas.chrislanejones.com).
+  // One row per person who gets a holiday card (christmas.chrislanejones.com, or holiday.chrislanejones.com for Happy Holidays).
   // `code` is the random part of their link; the names are private (ADR-027).
   // The table kept its first name when Happy Holidays cards joined (ADR-028).
   christmasCards: defineTable({
