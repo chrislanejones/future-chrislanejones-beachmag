@@ -10,12 +10,15 @@ html.christmas:not(.vice) {
     opacity: var(--strand-opacity);
   }
   /* By day the white bulbs vanish on cream paper, so on the drawings they get
-     the art's ink outline and a solid warm fill. The footer is dark already. */
+     the art's ink outline and turn red and blue. The footer is dark already. */
   &:not(.dark) .christmas-bulb:not(.footer-lights *) {
-    color: var(--christmas-gold);
+    color: var(--christmas-red);
     opacity: 1;
     stroke: var(--ink);
     stroke-width: .5;
+  }
+  &:not(.dark) g:nth-of-type(even) > .christmas-bulb:not(.footer-lights *) {
+    color: var(--christmas-blue);
   }
   & .regular-shore { display: none; }
   & .christmas-shore { display: contents; }
