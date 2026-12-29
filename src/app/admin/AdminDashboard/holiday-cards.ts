@@ -3,7 +3,7 @@ import type { Doc } from "../../../../convex/_generated/dataModel";
 export type Card = Doc<"christmasCards">;
 export type CardKind = NonNullable<Card["kind"]>;
 
-/** The left column. `gift` finishes "I built you a …" in the message. */
+/** The left column. `gift` finishes "I built you a playable …" in the message. */
 export const KINDS: { id: CardKind; label: string; greeting: string; gift: string }[] = [
   { id: "christmas", label: "Christmas Cards", greeting: "Merry Christmas", gift: "3D Christmas card" },
   { id: "holidays", label: "Happy Holidays Cards", greeting: "Happy Holidays", gift: "3D holiday card" },

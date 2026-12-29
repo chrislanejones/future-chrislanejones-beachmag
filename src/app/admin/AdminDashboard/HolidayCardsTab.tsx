@@ -43,7 +43,7 @@ const ICON = "text-muted hover:text-ink"; // the row buttons, like the Redirects
 const lookAt = (kind: CardKind, code: string) => `${linkFor(kind, code)}?look`;
 /** The text to paste into a message: the link sits on its own line so the preview shows. */
 const wordsFor = (kind: (typeof KINDS)[number], name: string, code: string) =>
-  `${kind.greeting}, ${name}!\n${linkFor(kind.id, code)} <-- I built you a ${kind.gift} you can play with`;
+  `${kind.greeting}, ${name}!\n${linkFor(kind.id, code)} <-- I built you a playable ${kind.gift}`;
 /** The card's entry on /projects. Edit it in the Projects tab once it is there. */
 const PROJECT = {
   title: "3D Christmas Card",
