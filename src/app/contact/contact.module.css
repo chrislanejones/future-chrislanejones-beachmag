@@ -25,11 +25,3 @@
   border-top: 12px solid currentColor;
   border-right: 10px solid transparent;
 }
-/* Christmas by day: the white bulbs vanish on cream paper, so on this drawing
-   they get the art's ink outline and a solid warm fill. */
-:global(html.christmas:not(.vice):not(.dark)) .phoneGuy :global(.christmas-bulb) {
-  color: var(--christmas-gold);
-  opacity: 1;
-  stroke: var(--coast-ink);
-  stroke-width: .5;
-}

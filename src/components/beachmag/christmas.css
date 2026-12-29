@@ -9,6 +9,14 @@ html.christmas:not(.vice) {
     color: var(--strand-color);
     opacity: var(--strand-opacity);
   }
+  /* By day the white bulbs vanish on cream paper, so on the drawings they get
+     the art's ink outline and a solid warm fill. The footer is dark already. */
+  &:not(.dark) .christmas-bulb:not(.footer-lights *) {
+    color: var(--christmas-gold);
+    opacity: 1;
+    stroke: var(--ink);
+    stroke-width: .5;
+  }
   & .regular-shore { display: none; }
   & .christmas-shore { display: contents; }
   & #coastal-art .christmas-shore .map { object-position: 92% 23%; }
