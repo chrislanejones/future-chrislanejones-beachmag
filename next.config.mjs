@@ -164,6 +164,8 @@ const nextConfig = {
       { source: "/logo", destination: "/design-system", permanent: true },
       // The logo page grew into the design system (11-16-2026); the logo is a section there.
       { source: "/logo-page", destination: "/design-system", permanent: true },
+      // The color guide documented the earlier site's blue palette (12-28-2026).
+      { source: "/color-guide", destination: "/design-theory", permanent: true },
       { source: "/career-files/:file*", destination: "/career-and-resume", permanent: true },
       {
         source: "/wcus-2023-recap-the-largest-and-most-incredible-wordcamp-conference-to-date",

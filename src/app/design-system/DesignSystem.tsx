@@ -533,6 +533,7 @@ function Coda() {
         </p>
       </div>
       <div className="ds-coda__actions">
+        <Link className="action-link" href="/design-theory">Why it looks like this <span aria-hidden="true">↗</span></Link>
         <Link className="action-link" href="/site-history">History of this site <span aria-hidden="true">↗</span></Link>
         <Link className="action-link" href="/site-map">Change log and site map <span aria-hidden="true">↗</span></Link>
         <p className="ds-coda__foot">

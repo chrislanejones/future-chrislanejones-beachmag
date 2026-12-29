@@ -22,6 +22,7 @@ const PAGES: [path: string, title: string, note: string][] = [
   ["/admin-showcase", "Admin Showcase", "Tour of the custom Next.js + Convex admin that runs this site"],
   ["/site-history", "Site History", "How this site changed from 2007 WordPress to Next.js"],
   ["/design-system", "Design System", "The site's colors, type, components and motion, plus every version of the logo to download"],
+  ["/design-theory", "Design Theory", "Why the site looks the way it does: 14 ideas about color, type, layout and controls, with a working example of each"],
 ];
 
 type Post = { title: string; slug: string; excerpt: string; content: string; createdAt: number; tags?: string[] };

@@ -33,6 +33,7 @@ const sitemapSections = [
       { label: "Conferences", href: "/conferences" },
       { label: "Site History", href: "/site-history" },
       { label: "Design System", href: "/design-system" },
+      { label: "Design Theory", href: "/design-theory" },
     ],
   },
   {

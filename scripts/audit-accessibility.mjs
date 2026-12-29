@@ -9,7 +9,7 @@ const paths = process.env.A11Y_PATHS?.split(',') || [
   '/events/buildweek-jacksonville-kickoff-2026-10-19', '/contact',
   '/projects', '/blog', '/conferences', '/browser-tabs', '/link-page',
   '/design-system', '/react-maintenance', '/wordpress-maintenance',
-  '/site-history', '/site-map', '/admin-showcase', '/color-guide',
+  '/site-history', '/site-map', '/admin-showcase', '/design-theory',
 ];
 const modes = (process.env.A11Y_MODES || 'desktop-light,desktop-dark,mobile-light,mobile-dark').split(',');
 const output = resolve(process.env.A11Y_OUTPUT || 'output/accessibility/report.json');

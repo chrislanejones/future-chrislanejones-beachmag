@@ -8,6 +8,7 @@ const FILES = {
   "src/components/beachmag/shell.css": 63,
   "src/components/beachmag/sandbox/sandbox.css": 26,
   "src/components/beachmag/design-system.css": 0,
+  "src/components/beachmag/design-theory.css": 0,
   "src/components/beachmag/vice.css": 0,
   "src/components/beachmag/christmas.css": 0,
   "src/app/audio/audio.module.css": 0,

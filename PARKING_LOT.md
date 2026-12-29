@@ -22,7 +22,6 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 
 - **Production Convex rows still say /logo-page.** The 308 redirect covers them meanwhile. In the live admin: `footerNavLinks` row `k974gxdvmkyaqjr2cer7drjdks7wbrmv` (href `/logo-page` → `/design-system`, label "About The Logo" → "Design System"); `seoMetadata` row for `/logo-page` (path, title, description, canonicalUrl); `pageHeaders` row for `/logo-page` (path, title "Design System", breadcrumbPage, description). Until then the page uses the static copy in `seo-defaults.ts` and `page-headers.ts`.
 - **`--bm-font-display` and `--bm-font-body` don't resolve.** globals.css sets them on `:root` from `--font-bodoni-moda` / `--font-dm-sans`, which only exist on `[data-beachmag]`, so anything reading them falls back to its inherited font. Nothing uses them yet; design-system.css reads the font variables directly.
-- **`/color-guide` overlaps `/design-system`.** It documents the earlier beach site's blue palette, not the magazine's. Retire it or redirect it.
 - **`.logoMedia` and `.lineArt` in `coastal/interior.module.css` are unused** now that the logo page is gone.
 - **Next.js 16.4.2 prints a security upgrade notice** and exits on some `pnpm dev` starts (a retry runs). It recommends `next upgrade`; that's a dependency change for its own session.
 - **No spacing or type tokens in the skin.** The page says so; sizes and gaps are literals in the generated CSS.
@@ -294,7 +293,7 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
   production (the live site) is `hardy-fox-765`, so local testing does not touch live data.
   - Make a separate deployment; set its own `ADMIN_USER_IDS`, `CLERK_JWT_ISSUER_DOMAIN` and a
     Clerk JWT template named `convex`. `NEXT_PUBLIC_CONVEX_URL` is baked in at build (and the CSP).
-  - `convex/seo.ts` `KNOWN_PATHS` lacks `/events` and `/color-guide`: the daily
+  - `convex/seo.ts` `KNOWN_PATHS` lacks `/design-theory` (no SEO row yet, so it uses `seo-defaults.ts`): the daily
     `cleanupStaleSEO` cron would delete their SEO rows.
   - No fallback, so the build fails without Convex: blog, `projects/[slug]`, conferences,
     `/browser-tabs`. The header nav query has no error boundary (an error blanks every page).

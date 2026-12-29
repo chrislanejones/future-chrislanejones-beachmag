@@ -77,6 +77,12 @@ export const DEFAULT_SEO: Record<string, Metadata> = {
       "What chrislanejones.com is built from: paper and ink colors, Bodoni Moda and DM Sans, radio-style buttons, motion, and every logo version to download.",
     alternates: { canonical: `${SITE_URL}/design-system` },
   },
+  "/design-theory": {
+    title: "Design Theory: Why This Site Looks Like This",
+    description:
+      "Fourteen ideas about color, type, layout and buttons, each with an example you can try, plus every color on chrislanejones.com and how well it reads.",
+    alternates: { canonical: `${SITE_URL}/design-theory` },
+  },
   "/site-history": {
     title: "Site History: WordPress 2.1 to Next.js",
     description:
