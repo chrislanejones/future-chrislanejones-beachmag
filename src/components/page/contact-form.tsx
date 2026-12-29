@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "../../../convex/_generated/api";
+import { HUMAN_QUESTIONS, isHumanAnswer } from "@/lib/human-check";
 
 export type FormData = {
   name: string;
@@ -82,6 +83,14 @@ const ContactForm: React.FC<ContactFormProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // The contact page's "are you a person?" question. Always starts on the first.
+  const [question, setQuestion] = useState(0);
+  const [humanAnswer, setHumanAnswer] = useState("");
+  const nextQuestion = () => {
+    setQuestion((current) => (current + 1) % HUMAN_QUESTIONS.length);
+    setHumanAnswer("");
+    setErrors((prev) => ({ ...prev, human: "" }));
+  };
 
   // Reset the message when the caller swaps in a new one (e.g. plan selection
   // changes). Adjusting state during render rather than in an effect keeps the
@@ -110,6 +119,11 @@ const ContactForm: React.FC<ContactFormProps> = ({
     }
     if (formData.phone && !/^[\d\s\-\+\(\)]+$/.test(formData.phone)) {
       newErrors.phone = "Please enter a valid phone number";
+    }
+    if (variant === "full" && !isHumanAnswer(question, humanAnswer)) {
+      newErrors.human = humanAnswer.trim()
+        ? "Not quite. Try again, or ask for a different question"
+        : "Please answer the question above the button";
     }
     setErrors(newErrors);
     const problems = Object.values(newErrors);
@@ -150,6 +164,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
         message: initialMessage, // CORRECTED: Use the memoized initialMessage here
       });
       setErrors({});
+      nextQuestion();
     } catch (error) {
       console.error("Failed to send message:", error);
       // Server validation and rate-limit errors carry a readable message.
@@ -311,6 +326,45 @@ const ContactForm: React.FC<ContactFormProps> = ({
               </p>
             )}
           </div>
+          {variant === "full" && (
+            <div>
+              <label htmlFor="human" className="block mb-2">
+                {HUMAN_QUESTIONS[question].ask} *
+              </label>
+              <Input
+                type="text"
+                id="human"
+                name="human"
+                autoComplete="off"
+                aria-required="true"
+                value={humanAnswer}
+                onChange={(e) => {
+                  setHumanAnswer(e.target.value);
+                  if (errors.human) setErrors((prev) => ({ ...prev, human: "" }));
+                }}
+                className={errors.human ? "border-(color:--color-danger)" : ""}
+                aria-describedby={errors.human ? "human-help human-error" : "human-help"}
+                aria-invalid={!!errors.human}
+              />
+              {errors.human && (
+                <p id="human-error" className="mt-1 text-(--color-danger)" role="alert">{errors.human}</p>
+              )}
+              <p className="mt-1 text-sm text-muted">
+                <span id="human-help">Just checking you&apos;re a person.</span>{" "}
+                <button
+                  type="button"
+                  className="underline cursor-pointer focus-ring py-1"
+                  onClick={() => {
+                    nextQuestion();
+                    // Focus moves to the box so the new question is read out.
+                    document.getElementById("human")?.focus();
+                  }}
+                >
+                  Ask me something else
+                </button>
+              </p>
+            </div>
+          )}
           <Button
             type="submit"
             variant="radio"

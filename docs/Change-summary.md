@@ -2,6 +2,12 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-29 — Contact page: a question for people
+
+- The contact form asks one short question before it sends, starting with some math about throw pillows. **Ask me something else** swaps in one of four others. Spelling is forgiving: capitals, apostrophes and punctuation don't count.
+- It runs in the browser, so it stops bots that fill in the form, not ones that call Convex directly. The maintenance page forms are unchanged. Questions: `src/lib/human-check.ts`.
+- No Convex changes.
+
 ## 2026-12-29 — Media Manager: Events
 
 - The library has an **Events** shelf: every event with pictures, newest first, plus All Event Photos. It reads the photos saved on each event (`eventPhotos`), or the photo in `events.ts` when there are none, so it matches the event pages and needs no data migration.
