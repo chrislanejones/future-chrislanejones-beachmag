@@ -2,6 +2,16 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-29 — Media Manager: Events
+
+- The library has an **Events** shelf: every event with pictures, newest first, plus All Event Photos. It reads the photos saved on each event (`eventPhotos`), or the photo in `events.ts` when there are none, so it matches the event pages and needs no data migration.
+- A picture an event uses that has no library row shows **Add to Library**. Pictures on an event no longer count as Unassigned.
+- **Edit Event Photos** opens that event in the Events tab (`/admin?tab=events&event=<slug>`). Deleting a library picture says when an event page still uses it.
+- Images are sorted newest first. The picture drawer shows upload errors and selects the picture just uploaded.
+- **Convex:** `media:getOrganized` also returns `eventPhotos`. No schema change. The Events shelf stays hidden until this is deployed.
+
+Validation: TypeScript, ESLint and all tests passed. Checked with sample data at 390 and 1440px, with and without the new Convex field.
+
 ## 2026-12-28 — Blog posts: buttons
 
 - The post editor has **Add Button**: type the words and the link, and the post gets one of the site's silver keys on its own line, in Visual and HTML view. In HTML it is `<p><a class="radio-key" href="…">Words</a></p>`.

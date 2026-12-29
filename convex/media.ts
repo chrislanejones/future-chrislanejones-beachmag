@@ -61,10 +61,13 @@ export const getOrganized = query({
     // Admin-only: this returns every blog post including unpublished drafts
     // (titles + slugs). Convex functions are publicly callable, so gate here.
     if (!(await isAdmin(ctx))) {
-      return { pages: [], blogPosts: [], unassigned: [], documents: [] };
+      return { pages: [], blogPosts: [], unassigned: [], documents: [], eventPhotos: [] };
     }
     const allMedia = await ctx.db.query("media").collect();
     const blogPosts = await ctx.db.query("blogPosts").order("desc").collect();
+    // Which pictures the event pages use, in page order. The Media Manager
+    // pairs them with library rows by url.
+    const eventPhotos = await ctx.db.query("eventPhotos").withIndex("by_eventSlug_and_order").take(2000);
 
     // Define static pages
     const pages = [
@@ -93,6 +96,7 @@ export const getOrganized = query({
       unassigned: allMedia.filter((m) => !m.assignedToType),
       // PDFs and Word files (resumes, and anything uploaded under Documents).
       documents: allMedia.filter((m) => m.assignedToType === "document"),
+      eventPhotos: eventPhotos.map(({ _id, eventSlug, url, alt }) => ({ _id, eventSlug, url, alt })),
     };
 
     return organized;

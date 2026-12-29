@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, Calendar, Edit2, Image as ImageIcon, MapPin, Plus, Save } from "lucide-react";
 import { useQuery } from "convex/react";
 import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
@@ -38,13 +39,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 
-import { currentEventQuarter, eventQuarter, eventQuarterOptions, quarterLabel } from "./event-quarters";
+import { currentEventQuarter, eventDate, eventQuarter, eventQuarterOptions, quarterLabel } from "./event-quarters";
 
 const blank = { url: "", alt: "", caption: "", credit: "", stock: false };
 const eventsByDate = [...HOME_EVENTS].sort((a, b) => b.start.localeCompare(a.start));
-const eventDate = (event: HomeEvent) => new Date(`${event.start}Z`).toLocaleDateString("en-US", {
-  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
-});
 
 // Titles: the code holds each event's defaults; saving here overrides them on
 // the live site. "Has its own title each time" is for a recurring meetup like
@@ -147,7 +145,7 @@ function EventPhotoEditor({ event, saved }: { event: HomeEvent; saved: Doc<"even
       note={<>
         {event.series && <span className="block text-xs font-semibold uppercase tracking-wide text-(--color-accent)">{event.series}</span>}
         <span className="flex items-start gap-1"><MapPin className="w-3 h-3 mt-1 shrink-0" aria-hidden="true" />{event.venue ?? "Location to be announced"}</span>
-        <span className="block text-xs">{eventDate(event)}</span>
+        <span className="block text-xs">{eventDate(event.start)}</span>
       </>}
     >
       {editorOpen ? <>
@@ -204,11 +202,14 @@ function EventPhotoEditor({ event, saved }: { event: HomeEvent; saved: Doc<"even
 }
 
 export default function EventsTab() {
-  const pane = usePane();
+  // Media Manager links here with ?event=<slug> to open that event.
+  const linked = findEvent(useSearchParams().get("event") ?? "");
+  const linkedQuarter = linked && eventQuarter(linked.start);
+  const pane = usePane(!!linked);
   const [currentQuarter] = useState(() => currentEventQuarter(new Date()));
-  const [period, setPeriod] = useState<"current" | "other">("current");
-  const [otherQuarter, setOtherQuarter] = useState(currentQuarter - 1);
-  const [slug, setSlug] = useState<string>();
+  const [period, setPeriod] = useState<"current" | "other">(linked && linkedQuarter !== currentQuarter ? "other" : "current");
+  const [otherQuarter, setOtherQuarter] = useState(linkedQuarter !== undefined && linkedQuarter !== currentQuarter ? linkedQuarter : currentQuarter - 1);
+  const [slug, setSlug] = useState(linked?.slug);
   const selectedQuarter = period === "current" ? currentQuarter : otherQuarter;
   const titleRows = useQuery(api.eventTitles.list);
   const visibleEvents = applyTitles(eventsByDate, titleRows).filter((item) => eventQuarter(item.start) === selectedQuarter);
@@ -237,7 +238,7 @@ export default function EventsTab() {
           <span className="min-w-0 flex-1">
             {item.series && <span className="block text-[11px] font-semibold uppercase tracking-wide truncate text-(--color-accent) group-data-selected/row:text-current">{item.series}</span>}
             <span className="block font-medium truncate" title={item.name}>{item.name}</span>
-            <span className={`${ROW_NOTE} block truncate`}>{eventDate(item)}</span>
+            <span className={`${ROW_NOTE} block truncate`}>{eventDate(item.start)}</span>
           </span>
         </ListRow>)}
       </div>

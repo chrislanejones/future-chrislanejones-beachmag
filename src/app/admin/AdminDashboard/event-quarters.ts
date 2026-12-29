@@ -1,3 +1,8 @@
+/** "Nov 20, 2026" from an event's `start`. */
+export const eventDate = (start: string) => new Date(`${start}Z`).toLocaleDateString("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+
 /** Event dates are Eastern wall-clock ISO strings. */
 export function eventQuarter(start: string) {
   return Number(start.slice(0, 4)) * 4 + Math.floor((Number(start.slice(5, 7)) - 1) / 3);

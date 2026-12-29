@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { ErrorDisplay } from "./ErrorDisplay";
 import { SearchBox } from "./panels";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -48,6 +49,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<Error | null>(null);
   const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -68,21 +70,28 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
     onClientUploadComplete: async (res) => {
       try {
         if (res && res[0]) {
-          await createMedia({
+          const file = {
             url: res[0].url,
             filename: res[0].name || "Uploaded image",
             size: res[0].size,
             mimeType: res[0].type,
-          });
+          };
+          const _id = await createMedia(file);
+          // Select the new picture, so Use This Image is the next step.
+          const now = Date.now();
+          setSelectedItem({ ...file, _id, _creationTime: now, uploadedAt: now, updatedAt: now });
+          setSearchQuery("");
         }
       } catch (err) {
         console.error("Failed to save uploaded media:", err);
+        setUploadError(new Error("The picture uploaded, but it wasn't saved to your library. Please upload it again."));
       } finally {
         setIsUploading(false);
       }
     },
     onUploadError: (err: Error) => {
       console.error("Upload error:", err);
+      setUploadError(new Error(`The picture didn't upload. ${err.message}`));
       setIsUploading(false);
     },
   });
@@ -151,12 +160,16 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                     const files = e.target.files;
                     if (files?.length) {
                       setIsUploading(true);
+                      setUploadError(null);
                       startUpload(Array.from(files));
                     }
+                    // So picking the same file again after a failure still counts.
+                    e.target.value = "";
                   }}
                   className="hidden"
                   accept="image/*"
                 />
+                {uploadError && <div role="alert"><ErrorDisplay error={uploadError} onDismiss={() => setUploadError(null)} compact /></div>}
               </div>
 
               {selectedItem && (
