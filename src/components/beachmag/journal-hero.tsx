@@ -12,6 +12,7 @@ import { EditionButtons } from "./edition-buttons";
 import { Ribbon } from "./ribbon";
 import { SeeAll } from "./see-all";
 import { pastEvents, upcomingEvents } from "./events";
+import { useToday } from "./use-today";
 import { EventRow } from "./event-row";
 import { WithEventTitles } from "./event-titles";
 
@@ -66,12 +67,12 @@ const CHRISTMAS_HERO = {
   alt: "Christmas on the First Coast, with wreaths on beach cottages, a pier and a sailboat offshore",
 };
 
-export function JournalHero() {
+export function JournalHero({ madeOn }: { madeOn: string }) {
   preload(artUrl("lifeguard-stand"), { as: "image", fetchPriority: "high" });
-  const now = new Date();
-  const events = upcomingEvents(now, 2);
+  const today = useToday(madeOn);
+  const events = upcomingEvents(today, 2);
   // The last one that happened; a called-off event isn't somewhere he was.
-  const past = pastEvents(now).filter((event) => !event.canceled).slice(0, 1);
+  const past = pastEvents(today).filter((event) => !event.canceled).slice(0, 1);
   return (
     <>
       {/* The lifeguard stand from the beach drawing, faint behind the masthead. */}

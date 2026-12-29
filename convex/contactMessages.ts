@@ -1,5 +1,8 @@
 import { ConvexError, v } from "convex/values";
 import { query, mutation } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { canEmail } from "./contactEmail";
+import { looksLikeSpam } from "./spam";
 import { enforceRateLimits, requiredEmail, requiredText } from "./rateLimits";
 
 import { requireAdmin as requireAuth, isAdmin } from "./authz";
@@ -34,7 +37,7 @@ export const getUnreadCount = query({
       .query("contactMessages")
       .withIndex("by_read", (q) => q.eq("read", false))
       .take(ADMIN_LIST_LIMIT);
-    return unread.length;
+    return unread.filter((message) => !message.spam).length;
   },
 });
 
@@ -51,6 +54,14 @@ export const markAsUnread = mutation({
   handler: async (ctx, args) => {
     await requireAuth(ctx);
     return await ctx.db.patch(args.id, { read: false });
+  },
+});
+
+export const setSpam = mutation({
+  args: { id: v.id("contactMessages"), spam: v.boolean() },
+  handler: async (ctx, args) => {
+    await requireAuth(ctx);
+    await ctx.db.patch(args.id, { spam: args.spam });
   },
 });
 
@@ -77,6 +88,10 @@ export const create = mutation({
     phone: v.optional(v.string()),
     message: v.string(),
     source: v.string(),
+    // Only used to spot bots: a box people can't see, and the time from the
+    // page opening to Send. Optional, so a page loaded earlier still works.
+    trap: v.optional(v.string()),
+    elapsedMs: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     // Public, unauthenticated mutation. The client form validates, but a direct
@@ -97,7 +112,8 @@ export const create = mutation({
       "contactGlobal",
     );
 
-    return await ctx.db.insert("contactMessages", {
+    const spam = looksLikeSpam({ message, trap: args.trap, elapsedMs: args.elapsedMs });
+    const id = await ctx.db.insert("contactMessages", {
       name,
       email,
       phone,
@@ -105,7 +121,12 @@ export const create = mutation({
       source: args.source,
       read: false,
       createdAt: Date.now(),
+      ...(spam && { spam }),
     });
+    if (!spam && canEmail()) {
+      await ctx.scheduler.runAfter(0, internal.contactEmail.send, { name, email, phone, message, source: args.source });
+    }
+    return id;
   },
 });
 

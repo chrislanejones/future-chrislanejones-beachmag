@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { EditionButtons } from "./edition-buttons";
-import { calendarEvents, eventHref, eventTitle, laterEvents, localDay, pastEvents, todayEvents } from "./events";
+import { calendarEvents, eventHref, eventTitle, laterEvents, pastEvents, todayEvents } from "./events";
+import { useToday } from "./use-today";
 import { WithEventTitles, type Titled } from "./event-titles";
 import { EventRow } from "./event-row";
 import { ScenePolaroid } from "./interior-parts";
@@ -105,27 +106,26 @@ function EventList({ events }: { events: Upcoming[] }) {
 
 // Every month from January 2026 through the current/last event year is reachable.
 // Open on the current month, with the upcoming list beside it.
-export function EventsCalendar() {
-  return <WithEventTitles>{(titled) => <CalendarBody titled={titled} />}</WithEventTitles>;
+export function EventsCalendar({ madeOn }: { madeOn: string }) {
+  const today = useToday(madeOn);
+  return <WithEventTitles>{(titled) => <CalendarBody titled={titled} today={today} />}</WithEventTitles>;
 }
 
-function CalendarBody({ titled }: { titled: Titled }) {
-  const [shown, setShown] = useState(() => {
-    const today = new Date();
-    return Math.max(0, (today.getFullYear() - 2026) * 12 + today.getMonth());
-  });
-  const now = new Date();
-  const today = localDay(now);
-  const onToday = titled(todayEvents(now));
-  const events = titled(laterEvents(now));
-  const archive = titled(pastEvents(now));
+function CalendarBody({ titled, today }: { titled: Titled; today: string }) {
+  const thisYear = Number(today.slice(0, 4));
+  // This month, until they turn the page.
+  const [turnedTo, setShown] = useState<number | null>(null);
+  const shown = turnedTo ?? Math.max(0, (thisYear - 2026) * 12 + Number(today.slice(5, 7)) - 1);
+  const onToday = titled(todayEvents(today));
+  const events = titled(laterEvents(today));
+  const archive = titled(pastEvents(today));
   const [pastPage, setPastPage] = useState(0);
   const pastPages = Math.max(1, Math.ceil(archive.length / PAST_PER_PAGE));
   const page = Math.min(pastPage, pastPages - 1);
   const allEvents = titled(calendarEvents());
   const last = allEvents.at(-1);
   const detail = useRef<HTMLElement>(null);
-  const endYear = Math.max(2026, now.getFullYear(), Number(last?.start.slice(0, 4) ?? 2026));
+  const endYear = Math.max(2026, thisYear, Number(last?.start.slice(0, 4) ?? 2026));
   const end = new Date(endYear, 11, 1);
   const months: { year: number; month: number }[] = [];
   const cursor = new Date(2026, 0, 1);

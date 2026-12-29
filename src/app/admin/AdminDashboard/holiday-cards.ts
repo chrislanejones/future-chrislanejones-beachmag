@@ -9,6 +9,13 @@ export const KINDS: { id: CardKind; label: string; greeting: string; gift: strin
   { id: "holidays", label: "Happy Holidays Cards", greeting: "Happy Holidays", gift: "3D holiday card" },
 ];
 
+/** Each kind of card is its own site. The codes are all in the one list. */
+const HOME: Record<CardKind, string> = {
+  christmas: "https://christmas.chrislanejones.com",
+  holidays: "https://holiday.chrislanejones.com",
+};
+export const linkFor = (kind: CardKind, code: string) => `${HOME[kind]}/${code}`;
+
 /** Cards made before there were kinds have none. They are Christmas cards. */
 export const kindOf = (card: Pick<Card, "kind">): CardKind => card.kind ?? "christmas";
 

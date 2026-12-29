@@ -4,15 +4,15 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 
 ## Holiday cards (12-28-2026)
 
-- **The card app has no Happy Holidays design yet.** `GET /christmas?code=…` says `kind: "holidays"` for those links; until the `christmas-card` repo reads it, they open the Christmas card.
+- **The holiday card is its own site**, `holiday.chrislanejones.com` (repo `naji-holiday-card`). On 12-28-2026 it still showed the Christmas card: the New Year design was on `feat/new-year-card`, not deployed. Its cover says "Happy New Year"; the admin's message says "Happy Holidays".
+- **The four 404-lounge songs are still in git history** (removed from the site 12-28-2026). Taking them out is a history rewrite, Chris's call.
+- **Contact email needs its two Convex variables** (ADR-029).
 
 ## Coastal-magazine skin (10-22-2026)
 
-- **PGA Golf Game isn't in Convex**: the homepage falls back to the static snapshot for it. Add it through the live site's admin, then the fallback goes unused.
 - **Events live in code**: `src/components/beachmag/events.ts` is hand-edited. The Convex `conferences` table could hold them later, written through the live site's admin. The Cowork and Coffee entry has no public Meetup link yet.
 - **55-page design port (design/site), 10-22-2026**: done for the home, about, projects (+ details), blog (+ posts), contact, conferences (+ years, details) and events. Still on the generic design hero with the beach site's content underneath: career-and-resume, react-maintenance, wordpress-maintenance, site-history, logo-page, link-page, site-map, color-guide, admin-showcase and the 404 Music Lounge. Each has a matching `design/site/coastal-*.html` to port from.
 - **/conferences search box is cramped on phones** (10-24-2026): at 390px the field sits beside the count and its placeholder cuts off at "Events, cities o". Stack the count under the field on phones.
-- **PGA Golf Game and VITA Major IT Projects Dashboard aren't in Convex**, so /projects doesn't list them (the design does). Add them in the live admin.
 - **h2s on old-content inner pages stay as the design sets them** (Bodoni, 36px); fine once each page is ported.
 - **VU meter reads after the volume knob**, so at low volume it barely moves. Metering before the volume would make it livelier.
 - **design/ is a reference archive**: `design/outputs/coastal-site-preview.zip` predates the radio stations, and `coastal-demo.wav` plus `generate_radio_demo.py` are unused. The 10-22 evening zip (sand game update) has an older radio than this repo; only its sandbox source was ported.
@@ -237,7 +237,6 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 
 - The light ocean layer (`hero-ocean-lite.tsx`) copies the sea part of the terrain shader and the camera from `hero-coast-scene.tsx`. Move the shared GLSL and camera numbers into one module so the two can't drift.
 - `public/hero/coast-{light,dark}.webp` are screenshots of the live 3D. Recapture them whenever the scene's look or camera changes; a small capture script would make that one command.
-- `/blog/[slug]` returns 200 for missing slugs (soft 404) because `src/app/blog/loading.tsx` streams the response.
 - **10-14-2026 — `braces` advisory has no fix yet (dev only).** High-severity ReDoS in `braces <=3.0.3`
   via `eslint-config-next > @next/eslint-plugin-next > fast-glob > micromatch`. Lint tooling only,
   never shipped. `postcss-selector-parser` was patched by override (PR #15). Re-run `pnpm audit`
@@ -257,8 +256,6 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 - **10-14-2026 — Hero stills go stale with the scene.** `public/hero/coast-{light,dark}.webp` are
   screenshots of the live 3D. Recapture them whenever the scene's look or camera changes; a small
   capture script would make that one command.
-- **10-14-2026 — Blog soft 404.** `/blog/[slug]` returns 200 for missing slugs because
-  `src/app/blog/loading.tsx` streams the response.
 - **10-15-2026 — Home hero 3D files are unused now.** The home hero shows stills of the newer
   3d-world (docs/chapters/04-design-and-scenes/scene-capture.md), so nothing imports
   `hero-coast-scene.tsx`, `hero-ocean-lite.tsx`, `ocean-clock.ts`, `hero-coast-model.ts` or
@@ -286,8 +283,6 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 - **10-21-2026 — Prod Convex React Icons favicon.** The seed now uses
   `https://react-icons.github.io/react-icons/favicon.png`; the prod `browserLinks` row still has
   `/favicon.ico` (404). Edit it in Admin or run `browserLinks:update --prod`.
-- **10-21-2026 — Missing blog image.** `/blog/rust-vs-gc.webp` 404s on
-  /blog/rust-borrow-checker-vs-garbage-collector (live and local); the file isn't in `public/blog/`.
 - **10-23-2026 — A booking page of my own ("my own Calendly").** Decided 10-28-2026: `/lets-meet`
   embeds a Google Calendar appointment schedule (Chris chose it over the Cal.com custom picker).
   The schedule ("Website Calendar", 60 min) is in `BOOKING_URL` in `src/app/lets-meet/page.tsx`. `convex/seo.ts` `KNOWN_PATHS` lacks `/lets-meet`, so an
@@ -319,25 +314,6 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
 - **10-24-2026 — Local dev is flaky for browser tests.** `next dev` (Turbopack) full-reloads mid
   test and once panicked on Lighthouse's stray `C:\...` profile dirs in the repo root. Verify
   UI with `pnpm build && next start -p 3101`; run Lighthouse with `TMPDIR=/tmp/claude-1000/lh`.
-- **10-24-2026 — Contact-form spam.** The form on /contact, /react-maintenance and
-  /wordpress-maintenance is one component (`page/contact-form.tsx`) writing to
-  `contactMessages.create` with sources `contact-page`, `react-maintenance-page`,
-  `wordpress-maintenance-page`; the admin Messages tab reads the same table. Defenses today:
-  field validation plus rate limits of 5/hour per email and 30/hour overall (`convex/rateLimits.ts`).
-  The spam is one SEO pitch every few days from a fresh address, so the limits never trip.
-  Options, cheapest first:
-  1. **Honeypot + time-to-submit** in the form (hidden field that must stay empty; reject submits
-     under ~3 s). Free, invisible, needs a Convex deploy for the new args.
-  2. **Flag, don't reject:** in `create`, mark messages as `spam: true` when the body has a URL or
-     SEO phrases ("ahead of competitors in search", "first page", "targeted visitors", "rank");
-     add a Spam filter next to Unread/Read in the Messages tab. Needs a schema field.
-  3. **Cloudflare Turnstile** (free, managed widget) or **Vercel BotID**: verify the token in a
-     Convex action before the insert. More work, catches scripted submits.
-  4. Disposable/known-spam email-domain list, checked in `requiredEmail`.
-  **Decided 10-24-2026: do 1 + 2** (Chris); 3 and 4 only if the pitches keep coming.
-- **10-24-2026 — No email on a new message.** `contactMessages.create` only inserts; Chris sees
-  messages when he opens the admin. A Convex action after insert (Resend, or Gmail via a webhook)
-  would send a heads-up. Pairs with the spam flag so only non-spam notifies.
 - **10-24-2026 — Blog covers.** Covers come only from the admin's Cover Image (Media Manager →
   UploadThing → `coverImage`); none are set yet, on purpose, until Chris makes photos he likes
   (the ChatGPT ones looked too AI). Pages hide the image and OG falls back to the professional
@@ -376,31 +352,12 @@ Adjacent problems noticed during sessions — not fixed in the diff they were fo
      PaperCard; the contact form's fields; last, retire dead generated rules by editing
      design/ and regenerating. Admin keeps ui/button.tsx (fold its repeated Tailwind strings
      into list-item / dropzone / link variants). Suited to a Felix worktree session.
-- **10-24-2026 — "Richmond, VA" still appears publicly** in `src/data/about-data.ts:23-32`,
-  `src/data/career-timeline.ts:66,74`, `src/lib/seo-defaults.ts:17,59` (default metadata and
-  "RVAJS"), and in Convex conference cities (rvajs-2023, rvatech-code-cloud-2025: admin edit).
-  Chris to decide whether past-tense mentions stay.
-- **10-24-2026 — Copyrighted 404-lounge music, Chris will remove.** `public/music/audio/` still
-  holds four commercial tracks (Beach Boys, Sharon Van Etten, Panda Bear, Alvvays; 33.5 MB) that
-  the live site serves at /music/audio/* and the public repo carries. Nothing plays them:
-  `src/components/coastal/music-player.tsx` is imported nowhere. Removing the files and the
-  player takes them off the site; scrubbing them from git history is a history rewrite (Chris's call).
 - **11-03-2026 — /lets-meet rules hand-edited into a generated sheet.** `interior.css` says
   "Do not edit by hand" (`pnpm design:css` rebuilds it), but the older Google-embed rules
   (`.meet-frame`, `.meet-button`, `.meet-fallback`, `.meet-list`, `.meet-letter`) were added
   there by hand and would be wiped by a rebuild. The new Cal.com rules live in `shell.css`.
   Once Cal.com has proven itself, drop the Google fallback in `src/app/lets-meet/page.tsx`
   and move or delete those rules.
-
-## Homepage and /events hydration mismatch after 7–8 PM Eastern (found 11-10-2026)
-
-React error #418 on `/` and `/events` (not on event pages). `upcomingEvents(new Date())`
-in `journal-hero.tsx` and `events-calendar.tsx` runs on the server (UTC) and again in the
-browser (Eastern). Once UTC has rolled to the next day, the server drops tonight's event
-and the browser keeps it, so the text differs and React re-renders on the client. Visitors
-see the right list; it costs a client re-render and a console error. Fix: compute "today"
-in America/New_York on both sides (the event times are Eastern wall-clock already), or
-render the upcoming list after mount. Since 6993ef1 (10-22-2026).
 
 ## 11-18-2026: after the Beach City launch
 

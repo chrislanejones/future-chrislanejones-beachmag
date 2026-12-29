@@ -6,6 +6,8 @@ import {
   MailOpen,
   Phone,
   Calendar,
+  ShieldAlert,
+  ShieldCheck,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
@@ -47,6 +49,7 @@ const MessagesTabEnhanced = () => {
   const messages = messagesQuery ?? [];
   const markAsRead = useMutation(api.contactMessages.markAsRead);
   const markAsUnread = useMutation(api.contactMessages.markAsUnread);
+  const setSpam = useMutation(api.contactMessages.setSpam);
   const deleteMessage = useMutation(api.contactMessages.deleteMessage);
 
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(
@@ -54,7 +57,7 @@ const MessagesTabEnhanced = () => {
   );
   const pane = usePane();
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"all" | "unread" | "read">(
+  const [filterStatus, setFilterStatus] = useState<"all" | "unread" | "read" | "spam">(
     "all"
   );
   const [error, setError] = useState<Error | null>(null);
@@ -66,8 +69,8 @@ const MessagesTabEnhanced = () => {
   // makes the condition false on the very next pass, so this converges without
   // the extra render (and the flash of nothing selected) an effect would cost.
   if (messages.length > 0 && !selectedMessage) {
-    const unreadMessage = messages.find((m) => !m.read);
-    setSelectedMessage((unreadMessage || messages[0]) as ContactMessage);
+    const unreadMessage = messages.find((m) => !m.read && !m.spam);
+    setSelectedMessage((unreadMessage || messages.find((m) => !m.spam) || messages[0]) as ContactMessage);
   }
 
   // Mark as read once it is on screen: on a phone the first message is selected
@@ -92,6 +95,17 @@ const MessagesTabEnhanced = () => {
       setSelectedMessage((prev) => prev?._id === id ? { ...prev, read: false } : prev);
     } catch (err) {
       console.error("Failed to mark as unread:", err);
+    }
+  };
+
+  const handleSetSpam = async (id: Id<"contactMessages">, spam: boolean) => {
+    try {
+      await setSpam({ id, spam });
+      setSelectedMessage((prev) => prev?._id === id ? { ...prev, spam } : prev);
+      setSuccess(spam ? "Moved to Spam" : "Moved out of Spam");
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error("Failed to move the message"));
     }
   };
 
@@ -123,15 +137,18 @@ const MessagesTabEnhanced = () => {
       message.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       message.message.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesFilter =
-      filterStatus === "all" ||
-      (filterStatus === "unread" && !message.read) ||
-      (filterStatus === "read" && message.read);
+    // Spam has a list of its own and stays out of the others.
+    const matchesFilter = message.spam
+      ? filterStatus === "spam"
+      : filterStatus === "all" ||
+        (filterStatus === "unread" && !message.read) ||
+        (filterStatus === "read" && message.read);
 
     return matchesSearch && matchesFilter;
   });
 
-  const unreadCount = messages.filter((m) => !m.read).length;
+  const unreadCount = messages.filter((m) => !m.read && !m.spam).length;
+  const spamCount = messages.filter((m) => m.spam).length;
 
   const pager = usePager(filteredMessages, PAGE_SIZE, `${filterStatus} ${searchQuery}`);
 
@@ -171,6 +188,7 @@ const MessagesTabEnhanced = () => {
             { id: "all", label: "All" },
             { id: "unread", label: "Unread" },
             { id: "read", label: "Read" },
+            { id: "spam", label: "Spam", count: spamCount },
           ]}
           value={filterStatus}
           onChange={setFilterStatus}
@@ -273,6 +291,14 @@ const MessagesTabEnhanced = () => {
                 >
                   <Mail className="w-4 h-4" />
                   Mark as Unread
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="gap-2"
+                  onClick={() => handleSetSpam(selectedMessage._id, !selectedMessage.spam)}
+                >
+                  {selectedMessage.spam ? <ShieldCheck className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4" />}
+                  {selectedMessage.spam ? "Not spam" : "Mark as spam"}
                 </Button>
               </div>
             </div>

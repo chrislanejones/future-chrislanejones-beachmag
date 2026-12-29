@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { HOME_EVENTS, applyTitles, calendarEvents, eventHref, eventTitle, findEvent, laterEvents, pastEvents, todayEvents, upcomingEvents } from "./events";
+import { HOME_EVENTS, applyTitles, calendarEvents, easternDay, eventHref, eventTitle, findEvent, laterEvents, pastEvents, todayEvents, upcomingEvents } from "./events";
 
 test("homepage has only the three nearest upcoming events while the archive keeps attended events", () => {
-  const today = new Date(2026, 9, 26, 12);
+  const today = "2026-10-26";
   expect(upcomingEvents(today).map((event) => event.start.slice(0, 10))).toEqual(["2026-10-26", "2026-10-27", "2026-10-29"]);
   expect(pastEvents(today).map((event) => event.start.slice(0, 10))).toEqual(["2026-10-20", "2026-10-19"]);
   expect(calendarEvents()).toHaveLength(HOME_EVENTS.length);
@@ -18,7 +18,7 @@ test("each event has a stable, unique detail route", () => {
 });
 
 test("past events drop from upcoming without disappearing from the calendar", () => {
-  const later = new Date(2027, 0, 1);
+  const later = "2027-01-01";
   expect(upcomingEvents(later)).toHaveLength(0);
   expect(pastEvents(later)).toHaveLength(HOME_EVENTS.length);
   expect(calendarEvents().some((event) => event.start.startsWith("2026-10-19"))).toBe(true);
@@ -48,11 +48,17 @@ test("titles saved in the admin replace the code's series and title, nothing els
 });
 
 test("/events splits today's events from the ones on later days", () => {
-  const morning = new Date(2026, 10, 20, 8);
+  const morning = "2026-11-20";
   expect(todayEvents(morning).map((event) => event.slug)).toEqual(["roundtable-event-2026-11-20"]);
   expect(laterEvents(morning).every((event) => event.start.slice(0, 10) > "2026-11-20")).toBe(true);
   expect(laterEvents(morning).some((event) => event.slug === "roundtable-event-2026-11-20")).toBe(false);
   // Together they are exactly what the homepage counts as upcoming.
   expect([...todayEvents(morning), ...laterEvents(morning)]).toEqual(upcomingEvents(morning, Infinity));
-  expect(todayEvents(new Date(2026, 10, 21, 8))).toEqual([]);
+  expect(todayEvents("2026-11-21")).toEqual([]);
+});
+
+test("the day turns over at midnight Eastern, not UTC", () => {
+  expect(easternDay(new Date("2026-11-21T03:00:00Z"))).toBe("2026-11-20"); // 10 PM
+  expect(easternDay(new Date("2026-11-21T05:00:00Z"))).toBe("2026-11-21"); // midnight
+  expect(easternDay(new Date("2026-07-02T03:59:00Z"))).toBe("2026-07-01"); // daylight time
 });

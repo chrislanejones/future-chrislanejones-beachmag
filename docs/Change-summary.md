@@ -2,6 +2,16 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-28 — Parking lot: songs, spam, email, card links and event dates
+
+- Four commercial songs that nothing played are off the site (`public/music/`), with their unused player. They are still in git history.
+- The admin's Messages tab has a **Spam** list. The contact forms file bots and SEO pitches there; **Not spam** moves one back (ADR-029).
+- New messages can be emailed through Resend. Off until `RESEND_API_KEY` and `CONTACT_NOTIFY_EMAIL` are set on Convex.
+- Happy Holidays cards get `holiday.chrislanejones.com` links. Christmas cards keep theirs.
+- The homepage and /events use the Eastern date on the server and in the browser, so evening visitors no longer get a mismatch.
+- The Rust vs. garbage collector post has a new share picture.
+- **Deploy Convex before the site** (ADR-020): one optional field on `contactMessages`, two optional arguments on `create`, `setSpam`, and `contactEmail`. The contact form fails if the site goes first.
+
 ## 2026-12-29 — Contact page: a question for people
 
 - The contact form asks one short question before it sends, starting with some math about HomeGoods pillows. **Ask me something else** swaps in one of four others. Spelling is forgiving: capitals, apostrophes and punctuation don't count.

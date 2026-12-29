@@ -1,6 +1,6 @@
 // src/components/page/contact-form.tsx
 "use client";
-import { useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -42,6 +42,12 @@ const ContactForm: React.FC<ContactFormProps> = ({
 }) => {
   const createMessage = useMutation(api.contactMessages.create);
   const formRef = useRef<HTMLFormElement>(null);
+  // Two quiet bot checks, judged in convex/spam.ts: a box nobody can see, and how fast it was sent.
+  const trap = useRef<HTMLInputElement>(null);
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
 
   const defaultBasicMessage = `I'm interested in your ${serviceType} maintenance services. Could you tell me more?`;
   const defaultPlusMessage = `I'm interested in "The Action Plan (With ${plusPlanLabel})" for your ${serviceType} maintenance services. Could you tell me more?`;
@@ -156,6 +162,8 @@ const ContactForm: React.FC<ContactFormProps> = ({
         phone: formData.phone?.trim() || undefined,
         message: formData.message.trim(), // Use the current formData.message, which is kept in sync
         source: finalSource,
+        trap: trap.current?.value || undefined,
+        elapsedMs: Date.now() - openedAt.current,
       });
       toast.success("Message sent", { description: "Thanks for reaching out. I’ll get back to you soon." });
       setFormData({
@@ -200,6 +208,12 @@ const ContactForm: React.FC<ContactFormProps> = ({
     >
       <Card size="full">
         <form ref={formRef} noValidate onSubmit={handleSubmitInternal} className="space-y-6" aria-busy={isSubmitting}>
+          <div className="sr-only" aria-hidden="true">
+            <label>
+              Leave this empty
+              <input ref={trap} type="text" name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
           <div>
             <label htmlFor="name" className="block mb-2">
               Name *

@@ -15,6 +15,7 @@ import type * as careerTimeline from "../careerTimeline.js";
 import type * as christmasCards from "../christmasCards.js";
 import type * as clients from "../clients.js";
 import type * as conferences from "../conferences.js";
+import type * as contactEmail from "../contactEmail.js";
 import type * as contactMessages from "../contactMessages.js";
 import type * as crons from "../crons.js";
 import type * as eventPhotos from "../eventPhotos.js";
@@ -34,6 +35,7 @@ import type * as resume from "../resume.js";
 import type * as seo from "../seo.js";
 import type * as siteSettings from "../siteSettings.js";
 import type * as socialLinks from "../socialLinks.js";
+import type * as spam from "../spam.js";
 import type * as storedUrls from "../storedUrls.js";
 
 import type {
@@ -50,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   christmasCards: typeof christmasCards;
   clients: typeof clients;
   conferences: typeof conferences;
+  contactEmail: typeof contactEmail;
   contactMessages: typeof contactMessages;
   crons: typeof crons;
   eventPhotos: typeof eventPhotos;
@@ -69,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   seo: typeof seo;
   siteSettings: typeof siteSettings;
   socialLinks: typeof socialLinks;
+  spam: typeof spam;
   storedUrls: typeof storedUrls;
 }>;
 

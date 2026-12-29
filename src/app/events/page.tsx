@@ -1,5 +1,6 @@
 import { BeachmagShell } from "@/components/beachmag/shell";
 import { CoastalArt } from "@/components/beachmag/coastal-art";
+import { easternDay } from "@/components/beachmag/events";
 import { EventsCalendar } from "@/components/beachmag/events-calendar";
 import { getPageSEO } from "@/lib/seo";
 
@@ -14,7 +15,7 @@ export default function EventsPage() {
   return (
     <BeachmagShell>
       <CoastalArt>
-        <EventsCalendar />
+        <EventsCalendar madeOn={easternDay(new Date())} />
       </CoastalArt>
     </BeachmagShell>
   );

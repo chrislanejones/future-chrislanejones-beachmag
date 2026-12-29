@@ -34,17 +34,16 @@ import {
 import { usePager } from "../components/paging";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { KINDS, kindOf, searchCards, type Card, type CardKind } from "./holiday-cards";
+import { KINDS, kindOf, linkFor, searchCards, type Card, type CardKind } from "./holiday-cards";
 
 const PAGE_SIZE = 20;
 const ICON = "text-muted hover:text-ink"; // the row buttons, like the Redirects list in Settings
 
-const linkFor = (code: string) => `https://christmas.chrislanejones.com/${code}`;
 /** Your own look at it: the card doesn't count this one (src/link.ts there). */
-const lookAt = (code: string) => `${linkFor(code)}?look`;
+const lookAt = (kind: CardKind, code: string) => `${linkFor(kind, code)}?look`;
 /** The text to paste into a message: the link sits on its own line so the preview shows. */
 const wordsFor = (kind: (typeof KINDS)[number], name: string, code: string) =>
-  `${kind.greeting}, ${name}!\n${linkFor(code)} <-- I built you a ${kind.gift} you can play with`;
+  `${kind.greeting}, ${name}!\n${linkFor(kind.id, code)} <-- I built you a ${kind.gift} you can play with`;
 /** The card's entry on /projects. Edit it in the Projects tab once it is there. */
 const PROJECT = {
   title: "3D Christmas Card",
@@ -91,7 +90,7 @@ export default function ChristmasCardsTab() {
   const found = searchCards(inKind ?? [], search);
   const shown = usePager(found, PAGE_SIZE, `${kindId} ${search}`);
   const pinned = everyone?.find((card) => kindOf(card) === kindId);
-  const onProjects = projects?.some((project) => pinned && project.customUrl === linkFor(pinned.code));
+  const onProjects = projects?.some((project) => pinned && project.customUrl === linkFor(kindId, pinned.code));
 
   const pickKind = (id: CardKind) => {
     setKindId(id);
@@ -102,7 +101,7 @@ export default function ChristmasCardsTab() {
   const makePinned = async () => {
     setBusy(true);
     try {
-      await copy(linkFor(await createEveryone({ kind: kindId })), "Link made and copied");
+      await copy(linkFor(kindId, await createEveryone({ kind: kindId })), "Link made and copied");
     } catch (error) {
       toast.error(why(error));
     } finally {
@@ -113,7 +112,7 @@ export default function ChristmasCardsTab() {
   const addProject = async (code: string) => {
     setBusy(true);
     try {
-      await createProject({ ...PROJECT, customUrl: linkFor(code) });
+      await createProject({ ...PROJECT, customUrl: linkFor("christmas", code) });
       toast.success("On the Projects page. Add a picture in the Projects tab.");
     } catch (error) {
       toast.error(why(error));
@@ -210,11 +209,11 @@ export default function ChristmasCardsTab() {
               <>
                 <code className="text-sm font-mono text-muted">/{pinned.code}</code>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button variant="ghost" size="icon-sm" className={ICON} aria-label="Copy the link for everyone" title="Copy the link" onClick={() => copy(linkFor(pinned.code), "Link copied")}>
+                  <Button variant="ghost" size="icon-sm" className={ICON} aria-label="Copy the link for everyone" title="Copy the link" onClick={() => copy(linkFor(kindId, pinned.code), "Link copied")}>
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   </Button>
                   <Button asChild variant="ghost" size="icon-sm" className={ICON}>
-                    <a href={lookAt(pinned.code)} target="_blank" rel="noopener noreferrer" aria-label="Open the card for everyone" title="Open it (not counted)">
+                    <a href={lookAt(kindId, pinned.code)} target="_blank" rel="noopener noreferrer" aria-label="Open the card for everyone" title="Open it (not counted)">
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   </Button>
@@ -279,7 +278,7 @@ export default function ChristmasCardsTab() {
                   </span>
                   <code className="text-sm font-mono text-muted">/{card.code}</code>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the link for ${card.name}`} title="Copy the link" onClick={() => copy(linkFor(card.code), "Link copied")}>
+                    <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the link for ${card.name}`} title="Copy the link" onClick={() => copy(linkFor(kindId, card.code), "Link copied")}>
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
                     <Button variant="ghost" size="icon-sm" className={ICON} aria-label={`Copy the message for ${card.name}`} title="Copy the message to text" onClick={() => copy(wordsFor(kind, card.name, card.code), "Message copied")}>
@@ -295,7 +294,7 @@ export default function ChristmasCardsTab() {
                       </a>
                     </Button>
                     <Button asChild variant="ghost" size="icon-sm" className={ICON}>
-                      <a href={lookAt(card.code)} target="_blank" rel="noopener noreferrer" aria-label={`Open the card for ${card.name}`} title="Open it (not counted)">
+                      <a href={lookAt(kindId, card.code)} target="_blank" rel="noopener noreferrer" aria-label={`Open the card for ${card.name}`} title="Open it (not counted)">
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </Button>

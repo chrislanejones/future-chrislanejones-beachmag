@@ -70,6 +70,7 @@ export default defineSchema({
     createdAt: v.number(),
     read: v.boolean(),
     source: v.string(),
+    spam: v.optional(v.boolean()), // missing: not spam (see spam.ts)
   })
     .index("by_created", ["createdAt"])
     .index("by_read", ["read"]),

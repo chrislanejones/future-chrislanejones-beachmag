@@ -323,28 +323,24 @@ export function calendarEvents() {
   }));
 }
 
-/** `now` as YYYY-MM-DD in local time, to compare with `start`. */
-export const localDay = (now: Date) =>
-  [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+/** `now` as YYYY-MM-DD where the events are, to compare with `start`. The same on the server (UTC) and in any browser. */
+export const easternDay = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
 
-/** The next events still ahead of `now`, soonest first, with the date split for the design's tile. */
-export function upcomingEvents(now: Date, limit = 3) {
-  const today = localDay(now);
+/** The next events from `today` (YYYY-MM-DD) on, soonest first, with the date split for the design's tile. */
+export function upcomingEvents(today: string, limit = 3) {
   return calendarEvents().filter((event) => event.start.slice(0, 10) >= today).slice(0, limit);
 }
 
-/** Events that start on `now`'s day, earliest first. */
-export function todayEvents(now: Date) {
-  const today = localDay(now);
+/** Events that start on `today`, earliest first. */
+export function todayEvents(today: string) {
   return calendarEvents().filter((event) => event.start.slice(0, 10) === today);
 }
 
-/** Events on a later day than `now`, soonest first (today's sit in their own list on /events). */
-export function laterEvents(now: Date) {
-  const today = localDay(now);
+/** Events on a later day than `today`, soonest first (today's sit in their own list on /events). */
+export function laterEvents(today: string) {
   return calendarEvents().filter((event) => event.start.slice(0, 10) > today);
 }
 
-export function pastEvents(now: Date) {
-  return calendarEvents().filter((event) => event.start.slice(0, 10) < localDay(now)).reverse();
+export function pastEvents(today: string) {
+  return calendarEvents().filter((event) => event.start.slice(0, 10) < today).reverse();
 }

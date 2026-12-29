@@ -120,7 +120,7 @@ export function SiteFooter({ offline = false }: { offline?: boolean }) {
           <span className="footer-love">
             Made with <Heart className="footer-heart" size={13} strokeWidth={0} role="img" aria-label="love" /> from Jax, FL
           </span>{" "}
-          <span aria-hidden="true">·</span> © {new Date().getFullYear()} Chris Lane Jones. All rights reserved.
+          <span aria-hidden="true">·</span> © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Chris Lane Jones. All rights reserved.
         </p>
         <a href="#site-nav">Back to top ↑</a>
       </div>
