@@ -3,7 +3,7 @@
 // convex/contactMessages.ts.
 export const HUMAN_QUESTIONS = [
   {
-    ask: "My wife bought 3 throw pillows, then 5 more. How many pillows are on the couch?",
+    ask: "My wife bought 3 HomeGoods pillows, then 5 more. How many pillows are on the couch?",
     answers: ["8", "eight", "8 pillows", "eight pillows"],
   },
   { ask: "Which one gets you the job: “Your hired” or “You’re hired”?", answers: ["youre", "youre hired"] },
