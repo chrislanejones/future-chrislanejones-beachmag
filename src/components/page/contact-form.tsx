@@ -86,6 +86,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
   // The contact page's "are you a person?" question. Always starts on the first.
   const [question, setQuestion] = useState(0);
   const [humanAnswer, setHumanAnswer] = useState("");
+  const { ask, digits } = HUMAN_QUESTIONS[question];
   const nextQuestion = () => {
     setQuestion((current) => (current + 1) % HUMAN_QUESTIONS.length);
     setHumanAnswer("");
@@ -329,7 +330,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
           {variant === "full" && (
             <div>
               <label htmlFor="human" className="block mb-2">
-                {HUMAN_QUESTIONS[question].ask} *
+                {ask} *
               </label>
               <Input
                 type="text"
@@ -339,10 +340,13 @@ const ContactForm: React.FC<ContactFormProps> = ({
                 aria-required="true"
                 value={humanAnswer}
                 onChange={(e) => {
-                  setHumanAnswer(e.target.value);
+                  setHumanAnswer(digits ? e.target.value.replace(/\D/g, "") : e.target.value);
                   if (errors.human) setErrors((prev) => ({ ...prev, human: "" }));
                 }}
-                className={errors.human ? "border-(color:--color-danger)" : ""}
+                inputMode={digits ? "numeric" : undefined}
+                maxLength={digits ? 2 : undefined}
+                placeholder={digits ? "#" : undefined}
+                className={`${digits ? "w-20 text-center text-xl tabular-nums" : ""} ${errors.human ? "border-(color:--color-danger)" : ""}`}
                 aria-describedby={errors.human ? "human-help human-error" : "human-help"}
                 aria-invalid={!!errors.human}
               />
@@ -350,7 +354,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
                 <p id="human-error" className="mt-1 text-(--color-danger)" role="alert">{errors.human}</p>
               )}
               <p className="mt-1 text-sm text-muted">
-                <span id="human-help">Just checking you&apos;re a person.</span>{" "}
+                <span id="human-help">{digits && "Numbers only. "}Just checking you&apos;re a person.</span>{" "}
                 <button
                   type="button"
                   className="underline cursor-pointer focus-ring py-1"

@@ -10,7 +10,6 @@ test("every listed answer passes, and a blank never does", () => {
 
 test.each([
   [0, " 8 ", true],
-  [0, "Eight!", true],
   [0, "35", false],
   [1, "You’re hired", true],
   [1, "you're", true],
