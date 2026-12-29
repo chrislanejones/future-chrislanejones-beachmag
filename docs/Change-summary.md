@@ -2,6 +2,12 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-28 — Design theory page
+
+- New page, `/design-theory`: 14 ideas behind the look of the site, each with an example to try, and a chart of every named color with its contrast on both papers. It replaces `/color-guide`, which redirects there.
+- Words: `src/data/design-theory.ts`. Colors come from `src/data/design-system.ts`, which a test checks against the stylesheets.
+- No Convex changes.
+
 ## 2026-12-28 — Parking lot: songs, spam, email, card links and event dates
 
 - Four commercial songs that nothing played are off the site (`public/music/`), with their unused player. They are still in git history.
@@ -9,7 +15,7 @@
 - New messages can be emailed through Resend. Off until `RESEND_API_KEY` and `CONTACT_NOTIFY_EMAIL` are set on Convex.
 - Happy Holidays cards get `holiday.chrislanejones.com` links. Christmas cards keep theirs.
 - The homepage and /events use the Eastern date on the server and in the browser, so evening visitors no longer get a mismatch.
-- The Rust vs. garbage collector post has a new share picture.
+- The Rust vs. garbage collector post has a new share picture, and so do the other painted blog covers. Their source is outside the repo.
 - **Deploy Convex before the site** (ADR-020): one optional field on `contactMessages`, two optional arguments on `create`, `setSpam`, and `contactEmail`. The contact form fails if the site goes first.
 
 ## 2026-12-29 — Contact page: a question for people
