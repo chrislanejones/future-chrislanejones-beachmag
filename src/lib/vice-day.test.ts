@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { VICE_DAY, VICE_SCRIPT } from "./vice-day";
+import { EDITION_SCRIPT } from "./edition-script";
+import { VICE_DAY } from "./vice-day";
 
 // Runs the <head> script against a stand-in page and reports whether it set html.vice.
 function run(isoNow: string, search = "", stored: string | null = null) {
@@ -11,11 +12,12 @@ function run(isoNow: string, search = "", stored: string | null = null) {
       super(isoNow);
     }
   };
-  new Function("document", "location", "sessionStorage", "Date", VICE_SCRIPT)(
+  new Function("document", "location", "sessionStorage", "Date", "window", EDITION_SCRIPT)(
     { documentElement: { classList: { toggle: (name: string, on: boolean) => (on ? classes.add(name) : classes.delete(name)) } } },
     { search },
-    { getItem: (key: string) => session.get(key) ?? null, setItem: (key: string, value: string) => session.set(key, value) },
+    { getItem: (key: string) => session.get(key) ?? null, setItem: (key: string, value: string) => session.set(key, value), removeItem: (key: string) => session.delete(key) },
     FakeDate,
+    {},
   );
   return { on: classes.has("vice"), stored: session.get("vice") ?? null };
 }

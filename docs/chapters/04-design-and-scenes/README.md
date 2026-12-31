@@ -20,7 +20,7 @@ A Miami-style skin. On 11-19-2026, Eastern time, the magazine turns into Beach C
 
 | Piece | File |
 |---|---|
-| The date and the switch | [vice-day.ts](../../../src/lib/vice-day.ts): a `<head>` script sets `html.vice` before first paint, so the daily ISR cache never decides it |
+| The date and the switch | [vice-day.ts](../../../src/lib/vice-day.ts) has the dates; in [edition-script.ts](../../../src/lib/edition-script.ts) a `<head>` script sets `html.vice` before first paint, so the daily ISR cache never decides it |
 | Client hook | [vice.ts](../../../src/lib/vice.ts) (`useVice`) |
 | Styles | [vice.css](../../../src/components/beachmag/vice.css), an override layer on the palette variables; colors are `--vice-*` tokens in `globals.css`, and `pnpm check:css` holds it to zero raw colors |
 | Photo grading and painted figures | [vice-filters.tsx](../../../src/components/beachmag/vice-filters.tsx) (SVG filters; photos are never converted) |

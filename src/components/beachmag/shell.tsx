@@ -5,12 +5,13 @@ import { SiteNav } from "./site-nav";
 import { ViceFavicon } from "./vice-favicon";
 import { ViceFilters } from "./vice-filters";
 import { VicePreviewBar } from "./vice-preview-bar";
-import { ChristmasPreviewBar } from "./christmas-preview-bar";
+import { SeasonPreviewBar } from "./season-preview-bar";
 import { ContentBoundary } from "@/components/coastal/live-content";
 import "./beachmag.css";
 import "./shell.css";
 import "./vice.css";
 import "./christmas.css";
+import "./newyear.css";
 
 // The frame every coastal-magazine page shares: fonts, the skip link, the
 // life-preserver nav, the footer, and #page-content, which the open menu makes
@@ -22,7 +23,7 @@ export function BeachmagShell({ children }: { children: ReactNode }) {
       <ViceFilters />
       <ViceFavicon />
       <VicePreviewBar />
-      <ChristmasPreviewBar />
+      <SeasonPreviewBar />
       {/* If the live nav or footer throws (a Convex error), the static copy renders instead.
           data-nosnippet keeps Google from quoting the menu and footer as a page's search
           snippet; Google only honors it on div, span and section, hence the wrappers. */}

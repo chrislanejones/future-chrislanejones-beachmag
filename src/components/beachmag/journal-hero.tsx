@@ -7,7 +7,8 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { ContentBoundary } from "@/components/coastal/live-content";
 import { ClientStrip } from "./client-strip";
-import { BeachFigure, artUrl } from "./beach-figure";
+import { artUrl } from "./beach-figure";
+import { HomeStand } from "./home-stand";
 import { EditionButtons } from "./edition-buttons";
 import { Ribbon } from "./ribbon";
 import { SeeAll } from "./see-all";
@@ -75,8 +76,7 @@ export function JournalHero({ madeOn }: { madeOn: string }) {
   const past = pastEvents(today).filter((event) => !event.canceled).slice(0, 1);
   return (
     <>
-      {/* The lifeguard stand from the beach drawing, faint behind the masthead. */}
-      <BeachFigure name="lifeguard-stand" className="lifeguard-drawing" />
+      <HomeStand />
       {/* Hero copy from the beach site, in the design's masthead. */}
       <div className="top">
         <span>REACT, TYPESCRIPT &amp; RUST/WEBASSEMBLY | AI AUTOMATION | ENTERPRISE CMS &amp; WCAG ACCESSIBILITY</span>

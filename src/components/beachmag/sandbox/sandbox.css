@@ -51,3 +51,5 @@ html.dark #sandbox .bucket-loader-colors{filter:brightness(.85) saturate(.9)}
 #sandbox .sand-menu [role=separator]{background:currentColor;opacity:.25}
 #sandbox .tool-cane-red{stroke:var(--bm-stamp)}
 #sandbox .tool-cane-white{stroke:var(--bm-sheet)}
+#sandbox .tool-gold-fill{fill:var(--newyear-gold)}
+#sandbox .tool-year{font:900 27px var(--font-bodoni-moda),Georgia,serif;stroke-width:1.1}

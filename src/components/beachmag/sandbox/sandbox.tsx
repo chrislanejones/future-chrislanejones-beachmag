@@ -7,7 +7,8 @@ import { ToolArt } from "./tool-art";
 import { ToolKnob } from "./tool-knob";
 import { BeachFigure } from "../beach-figure";
 import { WASH_CLEAR_MS, WASH_END_MS, WASH_IN_MS } from "./beach-wash";
-import { useVice } from "@/lib/vice";
+import { useEdition } from "@/lib/edition";
+import { EDITION_WORDS, say, toolLabel, toolShort } from "./edition-words";
 import { Wasted } from "./wasted";
 import { castleReducer, initialCastle, MAX_FLAGS, HALF_X, HALF_Z, pickDesign, settleMs, type CastleTool } from "./sandcastle-model";
 import { BucketLoader } from "./bucket-loader";
@@ -30,14 +31,15 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 
 type Spot = { x: number; z: number };
 
+// Each edition renames the flag and the shell (edition-words.ts).
 const TOOLS: [CastleTool, string][] = [
   ["tower", "Tower"], ["bucket", "Bucket"], ["wall", "Wall"], ["pile", "Pile sand"],
-  ["moat", "Dig moat"], ["flag", "Candy cane"], ["shell", "Nativity"], ["erase", "Remove"],
+  ["moat", "Dig moat"], ["flag", "Flag"], ["shell", "Seashell"], ["erase", "Remove"],
 ];
 
 // The names printed on the tool knob, where there's room for one word.
 const SHORT: Record<CastleTool, string> = {
-  tower: "Tower", bucket: "Bucket", wall: "Wall", pile: "Pile", moat: "Moat", flag: "Candy cane", shell: "Nativity", erase: "Remove",
+  tower: "Tower", bucket: "Bucket", wall: "Wall", pile: "Pile", moat: "Moat", flag: "Flag", shell: "Seashell", erase: "Remove",
 };
 
 // Motion runs only when the visitor allows it and the tab is visible.
@@ -61,8 +63,9 @@ export function Sandbox() {
   const [rotated, setRotated] = useState(false);
   const [cursor, setCursor] = useState({ x: 0, z: 2 });
   const [busy, setBusy] = useState(false);
+  const edition = useEdition();
+  const words = EDITION_WORDS[edition];
   // Beach City's "wasted" card over the wave (wasted.tsx).
-  const vice = useVice();
   const [wasted, setWasted] = useState(false);
   const [notice, setNotice] = useState("");
   const [visible, setVisible] = useState(false);
@@ -85,7 +88,7 @@ export function Sandbox() {
     const finish = () => {
       setWashStartedAt(null);
       setBusy(false);
-      setNotice("Fresh sand. All five candy canes are back in the box.");
+      setNotice("Fresh sand. All five {flags} are back in the box.");
     };
     const elapsed = performance.now() - washStartedAt;
     const clearTimer = setTimeout(() => {
@@ -145,11 +148,11 @@ export function Sandbox() {
   function pickFlag() {
     if (busy) return;
     if (available <= 0) {
-      setNotice("All five candy canes are planted. Remove one or undo to use it again.");
+      setNotice("All five {flags} are planted. Remove one or undo to use it again.");
       return;
     }
     setTool("flag");
-    setNotice(`Tap the sand or a castle to plant a candy cane. ${available} left.`);
+    setNotice(`Tap the sand or a castle to plant a {flag}. ${available} left.`);
   }
 
   function select(next: CastleTool) {
@@ -166,7 +169,7 @@ export function Sandbox() {
     // Reduced motion and a hidden tab skip the wave rather than leaving controls locked.
     if (!moving) {
       dispatch({ type: "clear" });
-      setNotice("Fresh sand. All five candy canes are back in the box.");
+      setNotice("Fresh sand. All five {flags} are back in the box.");
       return;
     }
     setBusy(true);
@@ -185,7 +188,7 @@ export function Sandbox() {
     if (next.pieces === state.pieces) return;
     if (use === "flag") {
       const left = available - 1;
-      setNotice(left > 0 ? `Candy cane planted. ${left} left.` : "All five candy canes are planted.");
+      setNotice(left > 0 ? `{Flag} planted. ${left} left.` : "All five {flags} are planted.");
     }
     const wait = settleMs(use);
     if (moving && wait) {
@@ -248,18 +251,18 @@ export function Sandbox() {
         <div className="sandbox-words">
           <p className="game-kicker">NO DEADLINES. JUST SAND.</p>
           <h2>Leave a little<br /><em>castle.</em></h2>
-          <p>Pick a mold, press the sand, lift the bucket. Five candy canes.</p>
+          <p>Pick a mold, press the sand, lift the bucket. Five {words.flags}.</p>
           {/* The how-to lives here; the stage points at it by id. */}
           <p id="game-help">Tap to build. Right-click or hold for more. Keys: arrows, Enter, Delete.</p>
           {/* The line that changes as you play, under the how-to. */}
-          <p className="game-status" role="status">{notice || state.message}</p>
+          <p className="game-status" role="status">{say(edition, notice || state.message)}</p>
         </div>
         <div className="sandbox-dial">
         <ToolKnob
           tools={TOOLS.map(([id, label]) => ({
             id,
-            label,
-            short: SHORT[id],
+            label: toolLabel(edition, id, label),
+            short: toolShort(edition, id, SHORT[id]),
             disabled: id === "flag" && available === 0,
             note: id === "flag" ? `${available} LEFT` : undefined,
           }))}
@@ -275,7 +278,7 @@ export function Sandbox() {
         {TOOLS.map(([id, label]) => (
           <button type="button" key={id} aria-pressed={tool === id} disabled={busy || (id === "flag" && available === 0)} onClick={() => select(id)}>
             <ToolArt tool={id} />
-            {label}
+            {toolLabel(edition, id, label)}
             {id === "flag" && <small>{available} LEFT</small>}
           </button>
         ))}
@@ -321,7 +324,7 @@ export function Sandbox() {
         }}
       >
         {near && !filled && <BucketLoader running={visible} ready={settled} onFull={onFull} />}
-        <Wasted show={wasted && vice} />
+        <Wasted show={wasted && edition === "vice"} />
         <Boundary>
           {near && <Scene
             pieces={state.pieces}
@@ -356,7 +359,7 @@ export function Sandbox() {
         {TOOLS.filter(([id]) => id !== "erase").map(([id, label]) => (
           <ContextMenuItem key={id} disabled={id === "flag" && available === 0} onSelect={() => build(id)}>
             <ToolArt tool={id} />
-            {label}
+            {toolLabel(edition, id, label)}
             {id === "flag" && <ContextMenuShortcut>{available} left</ContextMenuShortcut>}
           </ContextMenuItem>
         ))}
@@ -385,7 +388,7 @@ export function Sandbox() {
       </ContextMenuContent>
       </ContextMenu>
       <div className="game-bottom">
-        <span>{used} / 5 candy canes planted · {state.pieces.length} pieces</span>
+        <span>{used} / 5 {words.flags} planted · {state.pieces.length} pieces</span>
         <div>
           <button
             type="button"

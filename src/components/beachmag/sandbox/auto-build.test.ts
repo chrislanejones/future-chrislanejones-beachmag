@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { say } from "./edition-words";
 import { castleReducer, CASTLE_DESIGNS, initialCastle, MAX_FLAGS, onBeach, pickDesign, type CastlePiece } from "./sandcastle-model";
 
 const build = (design: number) => castleReducer(initialCastle, { type: "build", design });
@@ -27,7 +28,9 @@ describe("Build it for me", () => {
   test("the classic keep is still the castle it always was", () => {
     const built = build(0);
     expect(count(built.pieces, "tower")).toBe(5);
-    expect(built.message).toBe("Your castle is ready: four towers, a tall keep, a moat, five candy canes, and the Nativity out front. Make it yours, or Undo to restore your beach.");
+    expect(say("christmas", built.message)).toBe("Your castle is ready: four towers, a tall keep, a moat, five candy canes, and the Nativity out front. Make it yours, or Undo to restore your beach.");
+    expect(say("newyear", built.message)).toContain("a moat, five gold pennants, and the 2027 sand sculpture out front.");
+    expect(say("regular", built.message)).toContain("a moat, five flags, and the seashell out front.");
   });
 
   test("all five look different", () => {
@@ -42,6 +45,28 @@ describe("Build it for me", () => {
     const second = castleReducer(first, { type: "build", design: 3 });
     expect(shape(second.pieces)).toBe(shape(build(3).pieces));
     expect(castleReducer(second, { type: "undo" }).pieces).toEqual(first.pieces);
+  });
+});
+
+describe("each edition's words", () => {
+  const editions = ["regular", "vice", "christmas", "newyear"] as const;
+  const empty = { pieces: [], history: [], nextId: 1, message: "" };
+  const place = (state: typeof initialCastle, tool: "flag" | "shell" | "moat" | "bucket" | "erase", x: number) => castleReducer(state, { type: "place", tool, x, z: 0, rotated: false });
+  // Everything the game can say that names a flag or the shell.
+  const planted = place(empty, "flag", 0), shelled = place(empty, "shell", 0), dug = place(empty, "moat", 1);
+  const full = [0, 1, 2, 3, 4].reduce((state, x) => place(state, "flag", x), empty as typeof initialCastle);
+  const messages = [
+    planted, shelled, place(planted, "flag", 0), place(shelled, "shell", 1), place(dug, "flag", 1), place(dug, "shell", 1),
+    place(full, "flag", 5), place(planted, "erase", 0), place(shelled, "erase", 0),
+    place(place(place(empty, "bucket", 0), "flag", 0), "bucket", 0),
+    ...CASTLE_DESIGNS.map((_, i) => build(i)),
+  ].map(state => state.message);
+
+  test.each(editions)("%s fills in every name, and only its own", edition => {
+    const said = messages.map(message => say(edition, message)).join(" ");
+    expect(said).not.toMatch(/[{}]/);
+    if (edition !== "christmas") expect(said).not.toMatch(/candy|nativity/i);
+    if (edition !== "newyear") expect(said).not.toMatch(/2027|pennant/i);
   });
 });
 

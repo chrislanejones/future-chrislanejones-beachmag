@@ -914,8 +914,3 @@ html.vice #sandbox .vice-wasted span {
   26% { opacity: 1; transform: scale(1); }
   100% { opacity: 1; transform: scale(1.06); }
 }
-
-html.vice.dark :is(.beach-girl, .surfer-guy) .holiday-trim {
-  color: var(--vice-neon-ink);
-  filter: drop-shadow(0 0 2px currentColor);
-}

@@ -1,7 +1,10 @@
+import {useEdition} from '@/lib/edition';
 import type {CastleTool} from './sandcastle-model';
 
-/** Small drawings of the actual beach tools and resulting sand shapes. */
+/** Small drawings of the actual beach tools and resulting sand shapes. The flag
+ *  and the shell are drawn as what they are in the edition that's on. */
 export function ToolArt({tool}:{tool:CastleTool}){
+ const edition=useEdition(),christmas=edition==='christmas',newyear=edition==='newyear';
  return <svg viewBox="0 0 64 64" className="game-tool-art" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
   {tool==='bucket'&&<>
    <path className="tool-accent-fill" d="M15 24 21 54Q32 59 43 54L49 24Z"/>
@@ -23,8 +26,18 @@ export function ToolArt({tool}:{tool:CastleTool}){
    <path className="tool-shadow-fill" d="M48 12 56 17 56 48 48 43Z"/>
    <path d="M8 55 16 59 56 48M16 21 24 26M32 16 40 21M8 24 16 29M8 34 48 22M9 46 48 34M21 31V42M35 27V38M27 41V49M48 43 48 51" strokeWidth="1.3"/>
   </>}
+  {tool==='shell'&&!christmas&&!newyear&&<>
+   <path className="tool-shell-fill" d="M26 54 20 49Q9 44 7 32Q3 22 12 21Q9 11 20 13Q23 3 32 10Q41 3 44 13Q55 11 52 21Q61 22 57 32Q55 44 44 49L38 54Z"/>
+   <path d="M32 51V14M29 51Q24 32 21 17M26 49Q17 34 12 25M25 47Q16 41 11 33M35 51Q40 32 43 17M38 49Q47 34 52 25M39 47Q48 41 53 33" strokeWidth="1.3"/>
+   <path className="tool-sand-fill" d="M26 51 23 57Q32 61 41 57L38 51Z"/>
+  </>}
+  {/* The year, pressed in sand. */}
+  {tool==='shell'&&newyear&&<>
+   <text className="tool-year tool-sand-fill" x="32" y="42" textAnchor="middle" textLength="58" lengthAdjust="spacingAndGlyphs">2027</text>
+   <path d="M4 50Q18 46 32 50T60 50M12 56Q22 53 32 56T52 56" strokeWidth="1.3"/>
+  </>}
   {/* The Nativity: Mary, Joseph with his staff, the baby in the manger, a star over them. */}
-  {tool==='shell'&&<>
+  {tool==='shell'&&christmas&&<>
    <path className="tool-accent-fill" d="M32 3 34 9 40 10 34 12 32 18 30 12 24 10 30 9Z" strokeWidth="1.2"/>
    <path className="tool-shell-fill" d="M8 57 12 35Q14 30 18 30Q22 30 23 35L26 57Z"/>
    <circle className="tool-shell-fill" cx="17" cy="25" r="4.5"/>
@@ -49,8 +62,14 @@ export function ToolArt({tool}:{tool:CastleTool}){
    <path className="tool-water" d="M12 53Q22 45 32 51T51 52" strokeWidth="1.4"/>
    <g transform="rotate(25 32 28)"><path d="M29 15V35H35V15"/><path className="tool-accent-fill" d="M25 6H39V13Q32 20 25 13ZM29 9V12H35V9Z"/><path className="tool-accent-fill" d="M25 34H39V42Q37 49 32 52Q27 49 25 42Z"/><path d="M32 39V46"/></g>
   </>}
+  {tool==='flag'&&!christmas&&<>
+   <path d="M18 58V9" strokeWidth="2.5"/>
+   <path className={newyear?'tool-gold-fill':'tool-accent-fill'} d="M19 10 52 20 19 31Z"/>
+   {newyear&&<circle className="tool-gold-fill" cx="18" cy="7" r="3.2"/>}
+   <path d="M11 58Q18 54 26 58M23 16 37 20" strokeWidth="1.3"/>
+  </>}
   {/* A candy cane planted in the sand: an ink outline, red, then white bands over it. */}
-  {tool==='flag'&&<>
+  {tool==='flag'&&christmas&&<>
    <path d="M26 56V22Q26 9 36 9Q46 9 46 22V26" strokeWidth="11"/>
    <path className="tool-cane-red" d="M26 56V22Q26 9 36 9Q46 9 46 22V26" strokeWidth="7.4" strokeLinecap="butt"/>
    <path className="tool-cane-white" d="M26 56V22Q26 9 36 9Q46 9 46 22V26" strokeWidth="7.4" strokeLinecap="butt" strokeDasharray="4 5"/>

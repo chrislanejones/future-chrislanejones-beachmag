@@ -11,6 +11,7 @@ const FILES = {
   "src/components/beachmag/design-theory.css": 0,
   "src/components/beachmag/vice.css": 0,
   "src/components/beachmag/christmas.css": 0,
+  "src/components/beachmag/newyear.css": 0,
   "src/app/audio/audio.module.css": 0,
 };
 const HEX = /#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi;

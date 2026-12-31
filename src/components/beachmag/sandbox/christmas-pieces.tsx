@@ -8,8 +8,8 @@ import {
 import { ABOVE_WAVE } from "./incoming-wave";
 import { beachWashAt, erosionAt, WASH_IN_MS } from "./beach-wash";
 
-// Christmas on the beach: the flags are candy canes and the shell is the
-// Nativity. The pieces keep their code names (`flag`, `shell`), so the game's
+// Christmas on the beach (all December, src/lib/edition-script.ts): the flags are
+// candy canes and the shell is the Nativity. The pieces keep their code names (`flag`, `shell`), so the game's
 // rules, the flag box and Build it for me work unchanged.
 
 const RED = "#c8202b";

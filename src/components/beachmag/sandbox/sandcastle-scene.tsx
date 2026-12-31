@@ -6,7 +6,10 @@ import { BufferAttribute, BufferGeometry, Color, OrthographicCamera, Plane, Rayc
 import { FlagBox } from "./flag-box";
 import { ViceFlag } from "./vice-flag";
 import { CandyCane, HeavenlyLight, Nativity } from "./christmas-pieces";
-import { useVice } from "@/lib/vice";
+import { Pennant } from "./pennant";
+import { Seashell } from "./seashell";
+import { SandYear, YEAR_HEIGHT } from "./sand-year";
+import { useEdition } from "@/lib/edition";
 import { ABOVE_WAVE, IncomingWave } from "./incoming-wave";
 import { SandErosion } from "./sand-erosion";
 import { beachWashAt, erosionAt } from "./beach-wash";
@@ -264,7 +267,7 @@ function SandPiece({ piece, texture, dark, elevation = 0, born }: { piece: Castl
   const reveal=useRef<Group>(null);
   useFrame(()=>{if(reveal.current){const amount=born?smooth(.52,.69,(performance.now()-born)/MOLD_MS):1;reveal.current.scale.y=amount;reveal.current.position.y=elevation*(1-amount)}});
   const color = dark ? "#bca47a" : "#dfc491";
-  const vice = useVice();
+  const edition = useEdition();
   const material = <meshStandardMaterial color={color} map={texture} roughness={1} />;
   const stacked = piece.level > 0;
   // Each story narrows a little so the stack reads as sand pressed on sand.
@@ -307,8 +310,11 @@ function SandPiece({ piece, texture, dark, elevation = 0, born }: { piece: Castl
           <sphereGeometry args={[.09, 12, 8]} />{material}
         </mesh>
       </group>}
-      {/* The "shell" piece is the Nativity; on a castle it's set a size down to fit the top. */}
-      {piece.kind === "shell" && <group position={[0, elevation + .01, 0]} scale={stacked || elevation > 0 ? .85 : 1.5}>
+      {/* The "shell" piece: a seashell most of the year, the Nativity at Christmas, 2027 in sand at
+          New Year. On a castle the last two are set a size down to fit the top. */}
+      {piece.kind === "shell" && (edition === "regular" || edition === "vice") && <Seashell id={piece.id} elevation={elevation} texture={texture} />}
+      {piece.kind === "shell" && edition === "newyear" && <SandYear elevation={elevation} color={color} texture={texture} />}
+      {piece.kind === "shell" && edition === "christmas" && <group position={[0, elevation + .01, 0]} scale={stacked || elevation > 0 ? .85 : 1.5}>
         <Nativity />
       </group>}
       {piece.kind === "wall" && <group position={[0, elevation, 0]}>
@@ -316,12 +322,13 @@ function SandPiece({ piece, texture, dark, elevation = 0, born }: { piece: Castl
         {[-.39, 0, .39].map(x => <mesh key={x} position={[x, .84, 0]} castShadow><boxGeometry args={[.23, .22, .39]} />{material}</mesh>)}
         <mesh position={[0, .08, 0]} scale={[1.2, .1, .55]} receiveShadow><sphereGeometry args={[.55, 20, 8]} />{material}</mesh>
       </group>}
-      {piece.kind === "flag" && vice && <group position={[0, elevation, 0]}>
+      {piece.kind === "flag" && edition === "vice" && <group position={[0, elevation, 0]}>
         <mesh position={[0, .46, 0]} castShadow renderOrder={ABOVE_WAVE}><cylinderGeometry args={[.025, .025, .92, 10]} /><meshStandardMaterial color="#785139" transparent /></mesh>
         <ViceFlag dark={dark} position={[.02, .9, 0]} />
       </group>}
-      {/* The "flag" piece is a candy cane, hook turned a little differently each time. */}
-      {piece.kind === "flag" && !vice && <CandyCane position={[0, elevation, 0]} turn={-.5 + (piece.id * .37) % 1} />}
+      {piece.kind === "flag" && (edition === "regular" || edition === "newyear") && <Pennant gold={edition === "newyear"} dark={dark} position={[0, elevation, 0]} />}
+      {/* At Christmas the "flag" piece is a candy cane, hook turned a little differently each time. */}
+      {piece.kind === "flag" && edition === "christmas" && <CandyCane position={[0, elevation, 0]} turn={-.5 + (piece.id * .37) % 1} />}
     </group>
   );
 }
@@ -351,6 +358,10 @@ function Beach({ pieces, tool, cursor, dark, moving, washStartedAt, onPlace, onA
   const press = useRef<{ x: number; y: number } | null>(null);
   const clock = useRef(0);
   const { invalidate, camera, gl } = useThree();
+  const edition = useEdition();
+  const isNativity = (piece: CastlePiece) => edition === "christmas" && piece.kind === "shell";
+  // A paused beach still redraws when the pieces change into another edition's.
+  useEffect(() => { invalidate(); }, [edition, invalidate]);
   const reachable = useMemo(() => reachableOn(camera, box), [camera, box]);
   useEffect(() => { onReach?.(reachable); }, [reachable, onReach]);
   const pick = useMemo(() => {
@@ -483,9 +494,9 @@ function Beach({ pieces, tool, cursor, dark, moving, washStartedAt, onPlace, onA
     <mesh geometry={terrain} position={[0, .012, 0]} receiveShadow>
       <shadowMaterial opacity={dark ? .22 : .16} transparent depthWrite={false} />
     </mesh>
-    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat" && piece.kind !== "shell").map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={piece.kind} base={pieceElevation(pieces, piece)} height={PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
+    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat" && !isNativity(piece)).map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={edition === "newyear" && piece.kind === "shell" ? "year" : piece.kind} base={pieceElevation(pieces, piece)} height={edition === "newyear" && piece.kind === "shell" ? YEAR_HEIGHT : PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
     {/* The Nativity doesn't go under with the sand: light takes it first. */}
-    {pieces.filter(piece => piece.kind === "shell").map(piece => <HeavenlyLight key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} base={pieceElevation(pieces, piece)} startedAt={washStartedAt} dark={dark}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} /></HeavenlyLight>)}
+    {pieces.filter(isNativity).map(piece => <HeavenlyLight key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} base={pieceElevation(pieces, piece)} startedAt={washStartedAt} dark={dark}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} /></HeavenlyLight>)}
     {molds.map(mold=><BucketMold key={mold.piece.id} mold={mold} onDone={()=>setMolds(current=>current.filter(m=>m!==mold))}/>)}
     {digs.map(dig => <Shovel key={`${dig.x},${dig.z},${dig.start}`} dig={dig} height={Math.max(0,sandHeight(field, dig.x * SPACING, dig.z * SPACING))}
       onDone={() => setDigs(current => current.filter(d => d !== dig))} />)}

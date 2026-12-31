@@ -12,6 +12,7 @@
   --christmas-light: #fff3bd;
   --christmas-red: #bd3626;
   --christmas-blue: #2468b4;
+  --newyear-gold: #c08a1e;      /* New Year gold that reads on cream paper; after dark it is --christmas-gold */
   /* ── Coastal palette primitives (theme-independent) ──
      Use these directly only where a surface must stay light/dark regardless
      of theme (e.g. chips floating over photos); otherwise use the semantic
