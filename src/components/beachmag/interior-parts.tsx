@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BANNER_SCENES } from "@/components/coastal/scene-banner";
 import { SceneLoop } from "@/components/coastal/scene-loop";
+import { canResize, pictureFraming } from "@/lib/post-picture";
 import { SceneLights } from "./scene-lights";
 import { EditionRow, type Crumb } from "./edition-row";
 import { Ribbon } from "./ribbon";
@@ -22,11 +24,23 @@ export function ScenePolaroid({ path, caption, className = "" }: { path: string;
   );
 }
 
+/** The same polaroid holding a picture instead, whole and in its own shape. */
+function PhotoPolaroid({ src, alt, caption }: { src: string; alt: string; caption: ReactNode }) {
+  return (
+    <figure className="page-polaroid">
+      <div className="polaroid-photo" style={{ aspectRatio: pictureFraming(src).ratio }}>
+        <Image src={src} alt={alt} fill sizes="(max-width: 640px) 90vw, 520px" unoptimized={!canResize(src)} preload fetchPriority="high" />
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
 /** Main pages: kicker, headline and intro beside the scene polaroid. Blog
  *  posts use it too, with their breadcrumbs in the top row and `article`
  *  set so a long title steps down a size and the teaser rides the homepage
- *  ribbon. */
-export function PageHero({ kicker, title, intro, path, caption, crumbs, article = false }: {
+ *  ribbon. `picture` takes the scene's place in the polaroid. */
+export function PageHero({ kicker, title, intro, path, caption, crumbs, article = false, picture }: {
   kicker: string;
   title: ReactNode;
   intro: ReactNode;
@@ -34,6 +48,7 @@ export function PageHero({ kicker, title, intro, path, caption, crumbs, article 
   caption: ReactNode;
   crumbs?: Crumb[];
   article?: boolean;
+  picture?: { src: string; alt: string };
 }) {
   return (
     <>
@@ -44,7 +59,7 @@ export function PageHero({ kicker, title, intro, path, caption, crumbs, article 
           <h1>{title}</h1>
           {article ? <p><Ribbon inline>{intro}</Ribbon></p> : <p className="page-intro">{intro}</p>}
         </div>
-        <ScenePolaroid path={path} caption={caption} />
+        {picture ? <PhotoPolaroid {...picture} caption={caption} /> : <ScenePolaroid path={path} caption={caption} />}
       </header>
     </>
   );

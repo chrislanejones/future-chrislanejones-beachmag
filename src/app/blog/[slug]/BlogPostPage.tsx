@@ -11,6 +11,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { STEPPER_CONFIGS } from "@/components/blog/stepper-configs";
 import { CoastalPageShell } from "@/components/coastal/page-shell";
 import { PostAudio } from "@/components/beachmag/post-audio";
+import { postPicture } from "@/lib/post-picture";
 import { ArchiveLayout, PageHero, type IndexEntry } from "@/components/beachmag/interior-parts";
 import styles from "@/components/coastal/interior.module.css";
 import { Card } from "@/components/page/card";
@@ -21,7 +22,6 @@ import { useQuery, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "../../../../convex/_generated/api";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Heart,
   ArrowLeft,
@@ -29,10 +29,6 @@ import {
   Mail,
 } from "lucide-react";
 import type { Doc } from "../../../../convex/_generated/dataModel";
-
-/** Posts that show their cover photo at the top. Only Beach City for now (11-19-2026);
- *  every other post keeps its cover for the social preview, just not on the page. */
-const COVER_SLUGS = new Set(["beach-city-edition-gta-vi-launch-day"]);
 
 // Simple function to generate user identifier (could be improved with actual user system)
 
@@ -229,9 +225,10 @@ export default function BlogPostPage({
   };
 
   const published = new Date(post.createdAt);
+  const picture = postPicture(post);
   return (
     <CoastalPageShell>
-      {/* The About page's banner: title and intro beside the large polaroid. */}
+      {/* Title and intro beside the post's own picture; a post without one keeps the beach scene. */}
       <PageHero
         crumbs={[{ href: "/", label: "Home" }, { href: "/blog", label: "Blog" }, { label: post.title }]}
         kicker="BLOG / CHRIS LANE JONES"
@@ -240,16 +237,10 @@ export default function BlogPostPage({
         path="/blog"
         caption="Notes from the First Coast."
         article
+        picture={picture ? { src: picture, alt: `Cover picture for ${post.title}` } : undefined}
       />
       <ArchiveLayout index={sections}>
         <p><Link href="/blog">Back to Blog</Link></p>
-        {/* Only the posts in COVER_SLUGS show their cover here; all covers still
-            feed the social preview image in page.tsx. */}
-        {COVER_SLUGS.has(post.slug) && post.coverImage && (
-          <p>
-            <Image src={post.coverImage} alt={post.title} width={1200} height={630} sizes="(max-width: 1240px) 92vw, 960px" priority fetchPriority="high" />
-          </p>
-        )}
         <p className="article-meta">
           <time dateTime={published.toISOString()}>{readableDate(published)}</time>
           <span aria-hidden="true"> · </span>

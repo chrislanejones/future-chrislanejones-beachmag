@@ -4,12 +4,10 @@ import { renderPostHtml } from "@/lib/blog-content";
 import React, { useState } from "react";
 import {
   Plus,
-  Trash2,
   Eye,
   EyeOff,
   X,
   Tag,
-  Image as ImageIcon,
   Calendar as CalendarIcon,
 } from "lucide-react";
 import { useQuery } from "convex/react";
@@ -17,7 +15,8 @@ import { useSiteMutation } from "@/app/admin/hooks/useSiteMutation";
 import { api } from "../../../../convex/_generated/api";
 import type { Id, Doc } from "../../../../convex/_generated/dataModel";
 import { HtmlEditorEnhanced } from "../components/HtmlEditorEnhanced";
-import { MediaDrawer } from "../components/MediaDrawer";
+import { FeaturedImageField } from "../components/FeaturedImageField";
+import { outrankedMedia } from "@/lib/featured-image";
 import { useUploadThing } from "@/utils/uploadthing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +50,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { format } from "date-fns";
-import Image from "next/image";
 
 const PAGE_SIZE = 10;
 
@@ -76,9 +74,12 @@ const BlogPostsTabEnhanced = () => {
   const [saveStatus, setSaveStatus] = useState<"success" | "error" | null>(
     null
   );
-  const [isMediaDrawerOpen, setIsMediaDrawerOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const assignedMedia = useQuery(api.media.getByAssignedId, selectedPost ? { assignedToId: selectedPost._id } : "skip");
+  const unassignMedia = useSiteMutation(api.media.unassign);
+  const [imageBusy, setImageBusy] = useState(false);
 
   const [formData, setFormData] = useState(() => ({
     title: "",
@@ -232,12 +233,17 @@ const BlogPostsTabEnhanced = () => {
           slug: formData.slug,
           excerpt: formData.excerpt,
           content: formData.content,
-          coverImage: formData.coverImage || undefined,
+          // "" clears it. Convex drops undefined fields, so that would keep the old one.
+          coverImage: formData.coverImage,
           audioUrl: formData.audioUrl,
           tags: formData.tags,
           published: formData.published,
           createdAt: formData.createdAt,
         });
+        // Against the post as it was opened, so a retry after a failed unassign still runs it.
+        if (formData.coverImage !== (selectedPost.coverImage ?? "")) {
+          for (const mediaId of outrankedMedia(assignedMedia ?? [], formData.coverImage)) await unassignMedia({ mediaId });
+        }
         setSaveStatus("success");
       }
       setIsEditing(false);
@@ -287,12 +293,6 @@ const BlogPostsTabEnhanced = () => {
       });
     }
     setIsEditing(false);
-  };
-
-  const handleMediaSelect = (imageUrl: string) => {
-    setFormData({ ...formData, coverImage: imageUrl });
-    setIsEditing(true);
-    setIsMediaDrawerOpen(false);
   };
 
   const filteredPosts = posts.filter(
@@ -382,6 +382,9 @@ const BlogPostsTabEnhanced = () => {
               <EditActions
                 isEditing={isEditing}
                 isSaving={isSaving}
+                // Not mid-upload, nor before we know which pictures outrank the new one.
+                saveDisabled={imageBusy || (!isCreating && assignedMedia === undefined)}
+                cancelDisabled={imageBusy}
                 onEdit={() => setIsEditing(true)}
                 onCancel={handleCancel}
                 onSave={handleSave}
@@ -416,6 +419,17 @@ const BlogPostsTabEnhanced = () => {
                   placeholder="post-url-slug"
                 />
               </div>
+
+              <FeaturedImageField
+                key={selectedPost?._id ?? "new"}
+                post={formData}
+                isEditing={isEditing}
+                onBusyChange={setImageBusy}
+                onChange={(coverImage) => {
+                  setFormData((data) => ({ ...data, coverImage }));
+                  setIsEditing(true);
+                }}
+              />
 
               {/* Publish Date */}
               <div>
@@ -478,7 +492,7 @@ const BlogPostsTabEnhanced = () => {
                 />
               </div>
 
-              {/* Cover Image */}
+              {/* Audio track */}
               <div>
                 <label className="block mb-2 text-sm font-medium text-ink" htmlFor="post-audio">
                   Audio track (MP3)
@@ -514,56 +528,6 @@ const BlogPostsTabEnhanced = () => {
                       </Button>
                     )}
                   </div>
-                )}
-              </div>
-              <div>
-                <label className="block mb-2 text-sm font-medium text-ink">
-                  Cover Image
-                </label>
-                {formData.coverImage ? (
-                  <div className="relative rounded-xl overflow-hidden bg-(--color-muted-accent)">
-                    <Image
-                      src={formData.coverImage}
-                      alt="Cover"
-                      width={800}
-                      height={400}
-                      className="w-full h-48 object-cover"
-                    />
-                    {isEditing && (
-                      <div className="absolute top-2 right-2 flex gap-2">
-                        <Button
-                          variant="primary"
-                          size="icon-sm"
-                          onClick={() => setIsMediaDrawerOpen(true)}
-                          aria-label="Change image"
-                          title="Change image"
-                        >
-                          <ImageIcon className="w-4 h-4" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="icon-sm"
-                          onClick={() => {
-                            setFormData({ ...formData, coverImage: "" });
-                            setIsEditing(true);
-                          }}
-                          aria-label="Remove image"
-                          title="Remove image"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => isEditing && setIsMediaDrawerOpen(true)}
-                    disabled={!isEditing}
-                    className="w-full px-4 py-8 border-2 border-dashed border-(--color-muted-accent) rounded-xl text-muted hover:border-(--color-accent) hover:text-(--color-accent) transition flex flex-col items-center gap-2 bg-(--color-muted-accent)/30 disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    <ImageIcon className="w-8 h-8" />
-                    <span>Click to select a cover image</span>
-                  </button>
                 )}
               </div>
 
@@ -665,14 +629,6 @@ const BlogPostsTabEnhanced = () => {
                 )}
               </div>
             </div>
-
-            <MediaDrawer
-              isOpen={isMediaDrawerOpen}
-              onClose={() => setIsMediaDrawerOpen(false)}
-              onSelect={handleMediaSelect}
-              title="Select Cover Image"
-              description="Choose a cover image for your blog post"
-            />
           </>
         ) : (
           <EmptyDetail icon={Tag}>Select a post to view or edit</EmptyDetail>

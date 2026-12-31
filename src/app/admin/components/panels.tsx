@@ -188,6 +188,8 @@ export function DeleteButton({ label, onClick }: { label: string; onClick: () =>
 export function EditActions({
   isEditing,
   isSaving,
+  saveDisabled = false,
+  cancelDisabled = false,
   onEdit,
   onCancel,
   onSave,
@@ -197,6 +199,8 @@ export function EditActions({
 }: {
   isEditing: boolean;
   isSaving: boolean;
+  saveDisabled?: boolean;
+  cancelDisabled?: boolean;
   onEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
@@ -207,8 +211,8 @@ export function EditActions({
   if (isEditing) {
     return (
       <>
-        <Button onClick={onCancel} variant="secondary" size="sm">Cancel</Button>
-        <Button onClick={onSave} variant="primary" size="sm" disabled={isSaving}>
+        <Button onClick={onCancel} variant="secondary" size="sm" disabled={cancelDisabled}>Cancel</Button>
+        <Button onClick={onSave} variant="primary" size="sm" disabled={isSaving || saveDisabled}>
           <Save className="w-4 h-4" aria-hidden="true" />
           {isSaving ? "Saving…" : "Save"}
         </Button>
