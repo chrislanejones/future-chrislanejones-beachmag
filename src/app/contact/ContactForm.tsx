@@ -38,7 +38,9 @@ export default function PageContactForm() {
               {link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
           ))}
-          <div className={styles.bubble}>Merry Christmas unless you don&apos;t have my money then it is bah humbug!</div>
+          {/* He only speaks up for the holidays (contact.module.css). */}
+          <div className={`${styles.bubble} ${styles.christmasLine}`}>Merry Christmas unless you don&apos;t have my money then it is bah humbug!</div>
+          <div className={`${styles.bubble} ${styles.newYearLine}`}>New year. Same number. You calling about a website?</div>
           <div className={styles.phoneGuy}>
             <InkSketch src="/art/phone-guy-beach.webp" width={1000} height={1250} />
             <svg viewBox="0 0 144 180" aria-hidden="true">

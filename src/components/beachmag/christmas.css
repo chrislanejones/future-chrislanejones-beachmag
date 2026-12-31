@@ -1,7 +1,7 @@
 .scene-lights { display: none; }
 /* The ordinary shore remains the fallback with scripts disabled or Vice active. */
 .regular-shore { display: contents; }
-.christmas-shore, .tower-trim, .footer-lights { display: none; }
+.christmas-shore, .tower-trim, .footer-lights, .santa-hat, .light-string { display: none; }
 html.christmas:not(.vice) {
   --strand-color: white;
   --strand-opacity: .38;
@@ -23,7 +23,7 @@ html.christmas:not(.vice) {
   & .regular-shore { display: none; }
   & .christmas-shore { display: contents; }
   & #coastal-art .christmas-shore .map { object-position: 92% 23%; }
-  & .tower-trim { display: inline; }
+  & :is(.tower-trim, .santa-hat, .light-string) { display: inline; }
   & .tower-night { display: none; }
 
   /* A small holly sprig sits over the waves without widening the wordmark. */
@@ -49,6 +49,24 @@ html.christmas:not(.vice) {
     fill: var(--christmas-red);
   }
   & .hat-puff { fill: var(--coast-cream); }
+  /* Trim only the hair above each tilted cuff, leaving the board and loose hair intact. */
+  & .beach-girl::before {
+    clip-path: polygon(0 0, 36% 0, 36% 7%, 59% 3.9%, 59% 0, 100% 0, 100% 100%, 0 100%);
+    --puff-hole: ellipse 3.3% 2.2% at 59.2% -.9%;
+  }
+  & .surfer-guy::before {
+    clip-path: polygon(0 0, 32% 0, 32% 6.1%, 52% 6.3%, 52% 0, 100% 0, 100% 100%, 0 100%);
+    --puff-hole: ellipse 2.65% 1.9% at 54.2% 1.95%;
+  }
+  /* The pom-poms are see-through: the drawing under each one is cut away
+     instead, so no hair or board lines show inside the ball. The holes sit
+     just inside each puff's outline (measured on the figures). */
+  & :is(.beach-girl, .surfer-guy)::before {
+    -webkit-mask: radial-gradient(var(--puff-hole), transparent 99%, black 100%), var(--art) center bottom / contain no-repeat;
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(var(--puff-hole), transparent 99%, black 100%), var(--art) center bottom / contain no-repeat;
+    mask-composite: intersect;
+  }
   &.dark {
     --strand-color: var(--christmas-light);
     --strand-opacity: 1;
@@ -117,9 +135,9 @@ html.christmas:not(.vice) {
 }
 
 /* ---------- preview bar ----------
-   Only while Christmas is on through a ?christmas=on link (christmas-preview-bar.tsx):
+   Only while Christmas or New Year is on through a ?christmas=on or ?newyear=on link (season-preview-bar.tsx):
    the Beach City pill at the bottom (vice.css), with the way back to the regular site. */
-html.christmas .christmas-preview-bar {
+.season-preview-bar {
   position: fixed;
   z-index: 60;
   left: 50%;
@@ -138,10 +156,10 @@ html.christmas .christmas-preview-bar {
   box-shadow: 0 0 0 2px var(--nav-paper), 4px 5px 0 var(--nav-accent);
   font: 700 13px/1.3 var(--font-dm-sans), sans-serif;
 }
-html.christmas .christmas-preview-bar p {
+.season-preview-bar p {
   margin: 0;
 }
-html.christmas .christmas-preview-bar button {
+.season-preview-bar button {
   min-height: 44px;
   padding: 0 16px;
   border: 0;
@@ -151,16 +169,16 @@ html.christmas .christmas-preview-bar button {
   font: inherit;
   cursor: pointer;
 }
-html.christmas .christmas-preview-bar button:hover {
+.season-preview-bar button:hover {
   background: var(--nav-accent);
 }
 @media (max-width: 480px) {
-  html.christmas .christmas-preview-bar {
+  .season-preview-bar {
     gap: 8px;
     padding-left: 14px;
     font-size: 12px;
   }
-  html.christmas .christmas-preview-bar button {
+  .season-preview-bar button {
     padding: 0 12px;
   }
 }

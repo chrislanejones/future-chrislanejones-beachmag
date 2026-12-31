@@ -2,6 +2,21 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-31 — New Year on the beach, January 1 to 3, 2027
+
+- **Dates, Florida time:** Christmas runs through December 31, New Year from midnight on January 1 through January 3, then the regular beach from midnight on January 4. The 2027 art never comes back on its own; Christmas returns every December.
+- **Homepage:** the lifeguard stand is the ball drop, with a mirrored buoy on the mast, a 2027 board on the rail and two gold fireworks. **Drop the ball** plays it (three seconds, silent). It also plays once by itself if the homepage is open and visible at midnight. With reduced motion the art stays still and the button is hidden.
+- **Elsewhere:** a spark on the wordmark, party hats on the surfer and beach girl, a pennant strand over the footer, and a new line and warm white bulbs for the phone guy on /contact.
+- **Sand game:** gold pennants and 2027 in sand. The wave washes the numerals away. A castle standing at midnight keeps its pieces and gets the new names and models.
+- **Christmas now comes down:** the candy canes, Nativity, Santa hats, the bulbs on the stand and the "bah humbug" bubble were showing whatever the date. Off season, and in Beach City, the game is back to flags and a seashell (still one per beach) and those decorations are gone.
+- **Previews:** `?newyear=on`, `?newyear=off` and `?newyear=auto`, and the same for `christmas` and `vice`. `on` replaces any other preview for that tab, `off` hides that edition only, `auto` goes back to the calendar. **Back to the regular site** returns to the calendar too, unless the calendar would show the same edition again; then it turns that edition off for the tab.
+- An open tab changes editions on the hour, or when you come back to it.
+- **One switch:** `src/lib/edition-script.ts` picks the one edition that's on, in place of `christmas.ts` and the script in `vice-day.ts`.
+- **To turn New Year off early:** set `NEW_YEAR_END` equal to `NEW_YEAR_START` in that file. January goes back to the regular beach, and the previews still work.
+- No Convex changes.
+
+Validation: TypeScript, ESLint, all tests and the production build passed. `pnpm check:css` passes for every file but `shell.css`, which was already over its limit (182 raw colors, 63 allowed). Both boundaries, a late-resumed tab, a visitor on Tokyo time and January 2028 were checked in a browser with a set clock, and the layout in light and dark from 360 to 1386px.
+
 ## 2026-12-28 — Design theory page
 
 - New page, `/design-theory`: 14 ideas behind the look of the site, each with an example to try, and a chart of every named color with its contrast on both papers. It replaces `/color-guide`, which redirects there.

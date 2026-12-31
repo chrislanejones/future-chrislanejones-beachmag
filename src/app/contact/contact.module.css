@@ -25,3 +25,6 @@
   border-top: 12px solid currentColor;
   border-right: 10px solid transparent;
 }
+.bubble { display: none; }
+:global(html.christmas) .christmasLine,
+:global(html.newyear) .newYearLine { display: block; }
