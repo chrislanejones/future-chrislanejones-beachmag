@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
+import { postPicture } from "./post-picture";
 import { DEFAULT_OG_IMAGE, PERSON, SITE_URL } from "./structured-data";
 
 // What search results and shared links show for a blog post.
 
-type Post = { title: string; slug: string; content: string; coverImage?: string };
-
-/** Posts with finished art in public/blog/covers/ but no cover picked in the admin. */
-const COVER_ART = new Set([
-  "convex-setup-building-the-perfect-backend-for-your-portfolio",
-  "react-three-fiber-the-future-of-web-animation",
-  "rust-borrow-checker-vs-garbage-collector",
-  "undo-snapshots-vs-operation-log",
-]);
+type Post = { slug: string; content: string; coverImage?: string };
 
 /** Social crawlers don't follow site-relative paths, so every image is absolute. */
 function absolute(url: string): string {
@@ -21,10 +14,7 @@ function absolute(url: string): string {
 
 /** The post's share image: its cover, its cover art, the first picture in it, then the site's. */
 export function postImage(post: Post): string {
-  if (post.coverImage) return absolute(post.coverImage);
-  if (COVER_ART.has(post.slug)) return absolute(`/blog/covers/${post.slug}.webp`);
-  const first = post.content.match(/<img\b[^>]*?\ssrc="((?:https?:\/)?\/[^"]+)"/i)?.[1];
-  return absolute(first ?? DEFAULT_OG_IMAGE);
+  return absolute(postPicture(post) ?? DEFAULT_OG_IMAGE);
 }
 
 /** Search results cut titles near 60 characters. A long one drops the "| Chris Lane Jones" the layout adds. */

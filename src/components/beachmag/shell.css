@@ -1202,6 +1202,16 @@ html.dark .interior {
   overflow: hidden;
   background: var(--sheet);
 }
+/* A blog post's own picture. It isn't a .polaroid-scene, so at Christmas the
+   page gets the strand under its title that other photo pages get. */
+.interior .polaroid-photo {
+  position: relative;
+  overflow: hidden;
+}
+.interior .polaroid-photo img {
+  aspect-ratio: auto;
+  object-fit: cover;
+}
 .interior .archive-banner .polaroid-scene {
   aspect-ratio: 1.5;
 }
@@ -2977,6 +2987,61 @@ html.dark #coastal-art .map-wrap .map-night {
     align-items: start;
     margin-top: 96px;
     gap: 88px;
+  }
+}
+
+/* /blog: each post's square photo stands between its two rules, then the title
+   over the date, then the teaser. Doubled classes outrank interior.css, which
+   loads later and still has the design's date-first row. */
+.interior .journal-entry.journal-entry {
+  grid-template-columns: 170px minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding-block: 20px;
+}
+.interior .journal-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--sheet);
+  /* The painted covers are the page's own cream, so they need an edge. */
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.interior .journal-photo img {
+  object-fit: cover;
+}
+.interior .journal-entry .journal-title h2 {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.interior .journal-entry .journal-teaser p {
+  margin: 0 0 14px;
+}
+@media (max-width: 1000px) {
+  .interior .journal-entry.journal-entry {
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 14px 24px;
+    align-items: start;
+  }
+  .interior .journal-photo {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 640px) {
+  .interior .journal-entry.journal-entry {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px 16px;
+  }
+  .interior .journal-photo {
+    grid-row: auto;
+  }
+  .interior .journal-entry .journal-title h2 {
+    margin-bottom: 8px;
+    font-size: 24px;
+  }
+  .interior .journal-teaser {
+    grid-column: 1 / -1;
   }
 }
 

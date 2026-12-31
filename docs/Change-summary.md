@@ -2,6 +2,13 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2026-12-31 — Blog posts show their pictures
+
+- **/blog:** every post has a square photo between its two rules, then the title over the date, then the teaser. On phones the teaser drops under the photo and title.
+- **Post pages:** the polaroid holds the post's own picture instead of the boat. Beach City's cover moved up there from the top of the article.
+- **Admin:** each post has a **Featured image** near the top of its form, with its own upload button (to UploadThing), your library, and a preview of both crops. Removing it now saves, and a picture assigned to the post in the Media Manager no longer overrides the one you pick.
+- **Which picture:** the featured image picked in the admin, then the painted cover in `public/blog/covers/`, then the first picture in the post (`src/lib/post-picture.ts`, which also picks the share image). A post with none of those keeps the boat in both places.
+
 ## 2026-12-31 — New Year on the beach, January 1 to 3, 2027
 
 - **Dates, Florida time:** Christmas runs through December 31, New Year from midnight on January 1 through January 3, then the regular beach from midnight on January 4. The 2027 art never comes back on its own; Christmas returns every December.
