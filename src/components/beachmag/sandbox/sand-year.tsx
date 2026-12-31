@@ -8,6 +8,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 
 /** How tall it stands on open sand, for the clumps that break off in the wash. */
 export const YEAR_HEIGHT = .55;
+/** Smaller on top of a castle than on open sand. */
+export const yearScale = (elevation: number) => (elevation > 0 ? .55 : 1);
 
 // Each numeral in a box 1 tall and about .7 wide, drawn as one solid outline.
 function two() {
@@ -63,7 +65,7 @@ export function SandYear({ elevation, color, texture }: { elevation: number; col
   const numerals = useMemo(() => new Color(color).multiplyScalar(.8), [color]);
   const material = <meshStandardMaterial color={color} map={texture} roughness={1} />;
   return (
-    <group position={[0, elevation, 0]} rotation={[0, .5, 0]} scale={elevation > 0 ? .55 : 1}>
+    <group position={[0, elevation, 0]} rotation={[0, .5, 0]} scale={yearScale(elevation)}>
       <mesh position={[0, .03, .03]} scale={[1.45, .12, .7]} receiveShadow><sphereGeometry args={[.5, 24, 10]} />{material}</mesh>
       <mesh geometry={year()} position={[0, .05, 0]} rotation={[-.06, 0, 0]} scale={.46} castShadow receiveShadow>
         <meshStandardMaterial color={numerals} map={texture} roughness={1} />

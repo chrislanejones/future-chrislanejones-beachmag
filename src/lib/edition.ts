@@ -40,8 +40,11 @@ function recheck() {
 // catches each boundary. A timer that fires a hair early just sets another.
 let timer: ReturnType<typeof setTimeout> | undefined;
 function tick() {
+  // Taken before the check: if the hour turns during it, the next tick runs at once.
+  const now = Date.now();
+  const nextHour = now - (now % HOUR) + HOUR;
   recheck();
-  timer = setTimeout(tick, HOUR - (Date.now() % HOUR));
+  timer = setTimeout(tick, Math.max(0, nextHour - Date.now()));
 }
 // A tab that was in the background, or a laptop that was asleep, catches up here.
 const onReturn = () => {

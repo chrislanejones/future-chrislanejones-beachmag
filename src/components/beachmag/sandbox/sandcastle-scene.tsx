@@ -8,7 +8,7 @@ import { ViceFlag } from "./vice-flag";
 import { CandyCane, HeavenlyLight, Nativity } from "./christmas-pieces";
 import { Pennant } from "./pennant";
 import { Seashell } from "./seashell";
-import { SandYear, YEAR_HEIGHT } from "./sand-year";
+import { SandYear, YEAR_HEIGHT, yearScale } from "./sand-year";
 import { useEdition } from "@/lib/edition";
 import { ABOVE_WAVE, IncomingWave } from "./incoming-wave";
 import { SandErosion } from "./sand-erosion";
@@ -494,7 +494,7 @@ function Beach({ pieces, tool, cursor, dark, moving, washStartedAt, onPlace, onA
     <mesh geometry={terrain} position={[0, .012, 0]} receiveShadow>
       <shadowMaterial opacity={dark ? .22 : .16} transparent depthWrite={false} />
     </mesh>
-    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat" && !isNativity(piece)).map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={edition === "newyear" && piece.kind === "shell" ? "year" : piece.kind} base={pieceElevation(pieces, piece)} height={edition === "newyear" && piece.kind === "shell" ? YEAR_HEIGHT : PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
+    {pieces.filter(piece => piece.kind !== "mound" && piece.kind !== "moat" && !isNativity(piece)).map(piece => <SandErosion key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} startedAt={washStartedAt} kind={edition === "newyear" && piece.kind === "shell" ? "year" : piece.kind} base={pieceElevation(pieces, piece)} height={edition === "newyear" && piece.kind === "shell" ? YEAR_HEIGHT * yearScale(pieceElevation(pieces, piece)) : PIECE_HEIGHT[piece.kind]} color={dark ? "#bca47a" : "#dfc491"} texture={texture}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} born={molds.find(m=>m.piece.id===piece.id)?.start} /></SandErosion>)}
     {/* The Nativity doesn't go under with the sand: light takes it first. */}
     {pieces.filter(isNativity).map(piece => <HeavenlyLight key={piece.id} x={piece.x*SPACING} z={piece.z*SPACING} base={pieceElevation(pieces, piece)} startedAt={washStartedAt} dark={dark}><SandPiece piece={piece} texture={texture} dark={dark} elevation={pieceElevation(pieces, piece)} /></HeavenlyLight>)}
     {molds.map(mold=><BucketMold key={mold.piece.id} mold={mold} onDone={()=>setMolds(current=>current.filter(m=>m!==mold))}/>)}
