@@ -11,6 +11,14 @@ describe("postPicture", () => {
     expect(existsSync(`public${art}`)).toBe(true);
     expect(postPicture({ ...post, content: '<img class="a" src="/y.webp"><img src="/z.webp">' })).toBe("/y.webp");
   });
+  it("finds pictures in single-quoted HTML and in Markdown, whichever is first", () => {
+    const first = (content: string) => postPicture({ ...post, content });
+    expect(first("<p>Hi</p><img src='/y.webp' alt=\"\">")).toBe("/y.webp");
+    expect(first('Hi\n\n![A pier](/y.webp "Pier")\n\n<img src="/z.webp">')).toBe("/y.webp");
+    expect(first('Hi\n\n<img src="/z.webp">\n\n![A pier](https://utfs.io/f/y)')).toBe("/z.webp");
+    expect(first("Hi\n\n```md\n![no](/code.webp)\n```\n\n`![no](/code.webp)`\n\n![yes](/y.webp)")).toBe("/y.webp");
+    expect(first("![no](javascript:alert) ![no](//x.com/a.png) ![no](data:image/png;base64,AA)")).toBeNull();
+  });
   it("is null when there is nothing to show", () => {
     expect(postPicture(post)).toBeNull();
     expect(postPicture({ ...post, content: '<img src="data:image/png;base64,AA">' })).toBeNull();

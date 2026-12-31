@@ -13,15 +13,21 @@ import { MediaDrawer } from "./MediaDrawer";
 
 const MAX_MB = 8; // mediaUploader's limit in api/uploadthing/core.ts
 
+// next/image won't serve an SVG from UploadThing, and link previews don't show them.
+const SVG = "image/svg+xml";
+const NO_SVG = "SVG images don't work here. Use a JPG, PNG or WebP.";
+
 /**
  * A blog post's featured image. An upload goes to UploadThing and into the media
  * library; the form's Save puts its URL on the post. Give it a `key` per post, so
  * an upload that finishes after you switch posts can't land on the wrong one.
  */
-export function FeaturedImageField({ post, isEditing, onChange }: {
+export function FeaturedImageField({ post, isEditing, onChange, onBusyChange }: {
   post: { slug: string; content: string; coverImage: string };
   isEditing: boolean;
   onChange: (url: string) => void;
+  /** True while a file uploads, so the form can hold Save and Cancel. */
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -38,8 +44,22 @@ export function FeaturedImageField({ post, isEditing, onChange }: {
     return () => { mounted.current = false; };
   }, []);
 
+  useEffect(() => {
+    onBusyChange?.(busy);
+    return () => onBusyChange?.(false);
+  }, [busy, onBusyChange]);
+
+  const change = (url: string) => {
+    setError(null);
+    onChange(url);
+  };
+
   const upload = async (file: File) => {
     setError(null);
+    if (file.type === SVG) {
+      setError(new Error(NO_SVG));
+      return;
+    }
     if (file.size > MAX_MB * 1024 * 1024) {
       setError(new Error(`That image is over ${MAX_MB} MB. Save a smaller copy and try again.`));
       return;
@@ -49,7 +69,7 @@ export function FeaturedImageField({ post, isEditing, onChange }: {
       const uploaded = (await startUpload([file]))?.[0];
       if (!uploaded) return; // onUploadError has said why
       await createMedia({ url: uploaded.url, filename: uploaded.name, size: uploaded.size, mimeType: uploaded.type || file.type });
-      if (mounted.current) onChange(uploaded.url);
+      if (mounted.current) change(uploaded.url);
     } catch (err) {
       console.error("Featured image upload failed:", err);
       setError(new Error("The image wasn't saved to your library. Please upload it again."));
@@ -94,7 +114,7 @@ export function FeaturedImageField({ post, isEditing, onChange }: {
             ref={input}
             type="file"
             className="hidden"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
             aria-label="Featured image file"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -111,7 +131,7 @@ export function FeaturedImageField({ post, isEditing, onChange }: {
             Choose from library
           </Button>
           {picked && (
-            <Button variant="destructive" size="sm" disabled={busy} onClick={() => onChange("")}>
+            <Button variant="destructive" size="sm" disabled={busy} onClick={() => change("")}>
               <Trash2 className="w-4 h-4" aria-hidden="true" />
               Remove
             </Button>
@@ -122,8 +142,9 @@ export function FeaturedImageField({ post, isEditing, onChange }: {
       <MediaDrawer
         isOpen={libraryOpen}
         onClose={() => setLibraryOpen(false)}
-        onSelect={(url) => {
-          onChange(url);
+        onSelect={(url, mimeType) => {
+          if (mimeType === SVG) setError(new Error(NO_SVG));
+          else change(url);
           setLibraryOpen(false);
         }}
         title="Choose a featured image"

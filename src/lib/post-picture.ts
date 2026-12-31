@@ -15,7 +15,18 @@ const COVER_ART = new Set([
 export function postPicture(post: Post): string | null {
   if (post.coverImage) return post.coverImage;
   if (COVER_ART.has(post.slug)) return `/blog/covers/${post.slug}.webp`;
-  return post.content.match(/<img\b[^>]*?\ssrc="((?:https:\/\/|\/(?!\/))[^"]+)"/i)?.[1] ?? null;
+  return firstPicture(post.content);
+}
+
+/** Posts are HTML or Markdown (blog-content.ts); a Markdown one can hold both kinds of image. */
+function firstPicture(content: string): string | null {
+  const html = /<img\b[^>]*?\ssrc=(["'])((?:https:\/\/|\/(?!\/)).+?)\1/i;
+  if (/^\s*<[a-z]/i.test(content)) return content.match(html)?.[2] ?? null;
+  const words = content.replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, "").replace(/`[^`\n]*`/g, ""); // code samples aren't pictures
+  const inHtml = words.match(html);
+  const inMarkdown = words.match(/!\[[^\]]*\]\(\s*<?((?:https:\/\/|\/(?!\/))[^\s)>]+)/i);
+  if (inHtml && inMarkdown) return inHtml.index! < inMarkdown.index! ? inHtml[2] : inMarkdown[1];
+  return inHtml?.[2] ?? inMarkdown?.[1] ?? null;
 }
 
 type Framing = {

@@ -79,6 +79,7 @@ const BlogPostsTabEnhanced = () => {
 
   const assignedMedia = useQuery(api.media.getByAssignedId, selectedPost ? { assignedToId: selectedPost._id } : "skip");
   const unassignMedia = useSiteMutation(api.media.unassign);
+  const [imageBusy, setImageBusy] = useState(false);
 
   const [formData, setFormData] = useState(() => ({
     title: "",
@@ -239,8 +240,8 @@ const BlogPostsTabEnhanced = () => {
           published: formData.published,
           createdAt: formData.createdAt,
         });
-        const savedCover = posts.find((post) => post._id === selectedPost._id)?.coverImage ?? "";
-        if (formData.coverImage !== savedCover) {
+        // Against the post as it was opened, so a retry after a failed unassign still runs it.
+        if (formData.coverImage !== (selectedPost.coverImage ?? "")) {
           for (const mediaId of outrankedMedia(assignedMedia ?? [], formData.coverImage)) await unassignMedia({ mediaId });
         }
         setSaveStatus("success");
@@ -381,6 +382,9 @@ const BlogPostsTabEnhanced = () => {
               <EditActions
                 isEditing={isEditing}
                 isSaving={isSaving}
+                // Not mid-upload, nor before we know which pictures outrank the new one.
+                saveDisabled={imageBusy || (!isCreating && assignedMedia === undefined)}
+                cancelDisabled={imageBusy}
                 onEdit={() => setIsEditing(true)}
                 onCancel={handleCancel}
                 onSave={handleSave}
@@ -420,6 +424,7 @@ const BlogPostsTabEnhanced = () => {
                 key={selectedPost?._id ?? "new"}
                 post={formData}
                 isEditing={isEditing}
+                onBusyChange={setImageBusy}
                 onChange={(coverImage) => {
                   setFormData((data) => ({ ...data, coverImage }));
                   setIsEditing(true);

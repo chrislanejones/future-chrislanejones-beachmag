@@ -35,7 +35,7 @@ type MediaItem = Doc<"media">;
 interface MediaDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelect: (imageUrl: string) => void;
+  onSelect: (imageUrl: string, mimeType?: string) => void;
   title?: string;
   description?: string;
 }
@@ -234,7 +234,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
             {selectedItem && (
               <div className="border-t border-(--color-border) space-y-2 max-lg:order-last max-lg:p-4 lg:pt-6 lg:mt-6 lg:space-y-3 lg:px-1 lg:pb-1">
                 <Button
-                  onClick={() => onSelect(selectedItem.url)}
+                  onClick={() => onSelect(selectedItem.url, selectedItem.mimeType)}
                   variant="neutral"
                   className="w-full shadow-glow"
                 >
@@ -274,7 +274,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                 <button
                   key={media._id}
                   onClick={() => setSelectedItem(media)}
-                  onDoubleClick={() => onSelect(media.url)}
+                  onDoubleClick={() => onSelect(media.url, media.mimeType)}
                   className={`group relative aspect-square rounded-xl transition-all duration-200 bg-(--color-muted-accent) ${
                     selectedItem?._id === media._id
                       ? "ring-4 ring-inset ring-(--color-accent)"
