@@ -29,7 +29,7 @@ export function FlagBox({at,available,dark,onPick}:{at:Spot;available:number;dar
    {edition==='vice'?<>
     <mesh position={[0,.51,0]} castShadow renderOrder={ABOVE_WAVE}><cylinderGeometry args={[.018,.018,1.02,8]}/><meshStandardMaterial color="#765235" roughness={.8} transparent/></mesh>
     <ViceFlag dark={dark} position={[.018,1.02,0]} scale={.55}/>
-   </>:edition==='christmas'?<CandyCane scale={1.12} turn={i%2?.35:-.25}/>:<Pennant gold={edition==='newyear'} dark={dark} crated/>}
+   </>:edition==='christmas'?<CandyCane scale={1.12} turn={i%2?.35:-.25}/>:<Pennant crated/>}
   </group>)}
   {/* Generous tap target, including the empty crate, without building beneath it. */}
   <mesh position={[.05,.58,0]}><boxGeometry args={[1.5,1.2,.8]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>

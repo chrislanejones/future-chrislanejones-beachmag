@@ -31,10 +31,9 @@ export function ToolArt({tool}:{tool:CastleTool}){
    <path d="M32 51V14M29 51Q24 32 21 17M26 49Q17 34 12 25M25 47Q16 41 11 33M35 51Q40 32 43 17M38 49Q47 34 52 25M39 47Q48 41 53 33" strokeWidth="1.3"/>
    <path className="tool-sand-fill" d="M26 51 23 57Q32 61 41 57L38 51Z"/>
   </>}
-  {/* The year, pressed in sand. */}
+  {/* The year, pressed in sand: 20 over 27, like the piece. */}
   {tool==='shell'&&newyear&&<>
-   <text className="tool-year tool-sand-fill" x="32" y="42" textAnchor="middle" textLength="58" lengthAdjust="spacingAndGlyphs">2027</text>
-   <path d="M4 50Q18 46 32 50T60 50M12 56Q22 53 32 56T52 56" strokeWidth="1.3"/>
+   {['20','27'].map((pair,row)=><text key={pair} className="tool-year" x="32" y={28+row*29} textAnchor="middle" textLength="58" lengthAdjust="spacingAndGlyphs">{pair}</text>)}
   </>}
   {/* The Nativity: Mary, Joseph with his staff, the baby in the manger, a star over them. */}
   {tool==='shell'&&christmas&&<>
@@ -64,8 +63,7 @@ export function ToolArt({tool}:{tool:CastleTool}){
   </>}
   {tool==='flag'&&!christmas&&<>
    <path d="M18 58V9" strokeWidth="2.5"/>
-   <path className={newyear?'tool-gold-fill':'tool-accent-fill'} d="M19 10 52 20 19 31Z"/>
-   {newyear&&<circle className="tool-gold-fill" cx="18" cy="7" r="3.2"/>}
+   <path className="tool-accent-fill" d="M19 10 52 20 19 31Z"/>
    <path d="M11 58Q18 54 26 58M23 16 37 20" strokeWidth="1.3"/>
   </>}
   {/* A candy cane planted in the sand: an ink outline, red, then white bands over it. */}

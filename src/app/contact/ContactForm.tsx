@@ -43,7 +43,7 @@ export default function PageContactForm() {
           <div className={`${styles.bubble} ${styles.newYearLine}`}>New year. Same number. You calling about a website?</div>
           <div className={styles.phoneGuy}>
             <InkSketch src="/art/phone-guy-beach.webp" width={1000} height={1250} />
-            <svg viewBox="0 0 144 180" aria-hidden="true">
+            <svg className={styles.phoneLights} viewBox="0 0 144 180" aria-hidden="true">
               {/* Draped along the canopy's scalloped front edge, caught up at the rib tips, high above his head. */}
               <ChristmasLights points={[[19.3,36.7],[22.3,32.9],[26.9,31.5],[31.9,31.1],[36.9,30.7],[41.9,30.1],[46.9,28.9],[51.5,24.7],[54.8,27.9],[61.8,28.7],[69.8,28.9],[77.8,28.9],[85.8,28.9],[93.7,27.9],[97.1,26.7],[100.7,31.5],[107.7,33.1],[115.7,34.3],[123.7,35.3],[131.6,36.5]]} lit={[1, 3, 5, 9, 11, 13, 16, 18]} />
             </svg>

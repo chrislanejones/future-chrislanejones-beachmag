@@ -33,7 +33,7 @@ export const EDITION_WORDS: Record<Edition, Words> = {
     Shell: "Nativity", "The shell": "The Nativity", "the shell": "the Nativity", shellShort: "Nativity",
   },
   newyear: {
-    Flag: "Gold pennant", flag: "gold pennant", flags: "gold pennants", flagShort: "Pennant",
+    Flag: "Pennant", flag: "pennant", flags: "pennants", flagShort: "Pennant",
     Shell: "2027 sand sculpture", "The shell": "The 2027 sand sculpture", "the shell": "the 2027 sand sculpture", shellShort: "2027",
   },
 };

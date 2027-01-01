@@ -2,6 +2,14 @@
 
 [Documentation handbook](README.md) · [Project home](../README.md)
 
+## 2027-01-01 — New Year touch-ups
+
+- **Homepage:** the mirrored ball and the **Drop the ball** button are gone, with the animation and its midnight playback. The fireworks and the 2027 board stay, as still art, and the stand is back at its usual height.
+- **Hats:** no party hats on the surfer or the beach girl. The Santa hats still come back in December.
+- **Footer:** the 2027 pennants run from one page margin to the other (24 flags, 12 on phones).
+- **/contact:** the phone guy's string of lights is for Christmas only.
+- **Sand game:** the pennants are the original red again. The 2027 sculpture is twice the size with 20 over 27, darker on the faces, and its tool icon matches.
+
 ## 2026-12-31 — Blog posts show their pictures
 
 - **/blog:** every post has a square photo between its two rules, then the title over the date, then the teaser. On phones the teaser drops under the photo and title.

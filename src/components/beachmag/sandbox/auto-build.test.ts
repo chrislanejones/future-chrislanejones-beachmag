@@ -29,7 +29,7 @@ describe("Build it for me", () => {
     const built = build(0);
     expect(count(built.pieces, "tower")).toBe(5);
     expect(say("christmas", built.message)).toBe("Your castle is ready: four towers, a tall keep, a moat, five candy canes, and the Nativity out front. Make it yours, or Undo to restore your beach.");
-    expect(say("newyear", built.message)).toContain("a moat, five gold pennants, and the 2027 sand sculpture out front.");
+    expect(say("newyear", built.message)).toContain("a moat, five pennants, and the 2027 sand sculpture out front.");
     expect(say("regular", built.message)).toContain("a moat, five flags, and the seashell out front.");
   });
 

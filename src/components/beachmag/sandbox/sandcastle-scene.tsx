@@ -326,7 +326,7 @@ function SandPiece({ piece, texture, dark, elevation = 0, born }: { piece: Castl
         <mesh position={[0, .46, 0]} castShadow renderOrder={ABOVE_WAVE}><cylinderGeometry args={[.025, .025, .92, 10]} /><meshStandardMaterial color="#785139" transparent /></mesh>
         <ViceFlag dark={dark} position={[.02, .9, 0]} />
       </group>}
-      {piece.kind === "flag" && (edition === "regular" || edition === "newyear") && <Pennant gold={edition === "newyear"} dark={dark} position={[0, elevation, 0]} />}
+      {piece.kind === "flag" && (edition === "regular" || edition === "newyear") && <Pennant position={[0, elevation, 0]} />}
       {/* At Christmas the "flag" piece is a candy cane, hook turned a little differently each time. */}
       {piece.kind === "flag" && edition === "christmas" && <CandyCane position={[0, elevation, 0]} turn={-.5 + (piece.id * .37) % 1} />}
     </group>

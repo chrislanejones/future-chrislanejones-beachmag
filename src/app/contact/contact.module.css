@@ -28,3 +28,5 @@
 .bubble { display: none; }
 :global(html.christmas) .christmasLine,
 :global(html.newyear) .newYearLine { display: block; }
+/* His string of lights comes down after Christmas. */
+:global(html.newyear) .phoneGuy .phoneLights { display: none; }

@@ -1,12 +1,12 @@
 /* New Year at the beach (January 1 to 3, 2027): html.newyear, set by
-   src/lib/edition-script.ts. The lifeguard stand is the ball drop. The ordinary
-   shore, headline and radio are left alone. Artwork: new-year-art.tsx; playback:
-   home-stand.tsx. Delete this file, those two and sand-year.tsx to retire it. */
-.newyear-stand, .newyear-lights, .newyear-drop, .party-hat, .footer-pennants { display: none; }
+   src/lib/edition-script.ts. The ordinary shore, headline and radio are left
+   alone. Artwork: new-year-art.tsx. Delete this file, that one and sand-year.tsx
+   to retire it. */
+.newyear-stand, .newyear-lights, .footer-pennants { display: none; }
 html.newyear:not(.vice) {
   --burst: var(--newyear-gold);
   &.dark { --burst: var(--christmas-gold); }
-  & :is(.newyear-stand, .newyear-lights, .party-hat, .light-string) { display: inline; }
+  & :is(.newyear-stand, .newyear-lights, .light-string) { display: inline; }
 
   /* ---------- bulbs: the same warm white day and night ---------- */
   & .christmas-bulb {
@@ -31,26 +31,12 @@ html.newyear:not(.vice) {
   }
   &.dark #site-nav .brand-marks::after { background: var(--bm-cream); }
 
-  /* ---------- party hats ---------- */
-  & .hat-paper { fill: var(--bm-sheet); }
-  & .hat-stripe { fill: var(--christmas-red); }
-  & .hat-tuft { stroke: var(--christmas-red); }
-  & #coastal-footer .hat-tuft { stroke: var(--christmas-gold); } /* the footer is dark by day too */
-  &.dark .hat-stripe { fill: var(--newyear-gold); }
-  &.dark .hat-tuft { stroke: var(--christmas-gold); }
-
   /* ---------- the stand ---------- */
   & .newyear-sky { stroke: var(--burst); transform: translate(136px, 34px); }
   & .newyear-sky.small { transform: translate(16px, 25px); }
   & .board-face { fill: var(--christmas-gold); stroke: var(--ink); stroke-width: 1; }
   & .board-rim { stroke: var(--ink); stroke-width: .4; }
   & .board-text { font: 900 16px var(--font-bodoni-moda), Georgia, serif; letter-spacing: .02em; fill: var(--ink); }
-  & .buoy-body { fill: var(--bm-silver); }
-  & .buoy-seams { stroke: var(--bm-silver-rim); stroke-width: .45; }
-  & .buoy-stripe { fill: var(--christmas-blue); }
-  & .buoy-shine { stroke: white; stroke-width: 1.1; stroke-linecap: round; }
-  & .buoy-rim { stroke: var(--ink); stroke-width: .9; }
-  & .buoy-glint { display: none; }
 
   &.dark {
     & #coastal-art .lifeguard-drawing.beach-figure { color: var(--christmas-gold); }
@@ -59,65 +45,38 @@ html.newyear:not(.vice) {
     /* The rim is a run of bulbs: round dots, evenly spaced. */
     & .board-rim { stroke: var(--christmas-light); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: .01 2.9; }
     & .board-text { fill: var(--christmas-light); filter: drop-shadow(0 0 1.5px var(--christmas-gold)); }
-    & .buoy-rim { stroke: none; }
-    & .buoy-glint { display: inline; fill: var(--christmas-light); filter: drop-shadow(0 0 1.5px var(--christmas-gold)); }
   }
 
-  /* The stand comes forward from its usual watermark, with headroom for the
-     buoy below the dial. */
+  /* The stand comes forward from its usual watermark. */
   & #coastal-art .lifeguard-drawing.beach-figure { opacity: 1; }
   & #coastal-art .lifeguard-drawing.beach-figure::before { opacity: .94; }
   & #coastal-art:has(.lifeguard-drawing) .sub a {
     background: var(--paper);
     box-shadow: 0 0 0 4px var(--paper);
   }
-  & .newyear-drop {
-    display: block;
-    text-align: center;
-  }
-  & .newyear-drop button {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 6px;
-    background: var(--orange);
-    color: var(--paper);
-    font: 700 17px/1 var(--font-bodoni-moda), Georgia, serif;
-    cursor: pointer;
-  }
-  & .newyear-drop button:hover { background: var(--ink); }
-  & .newyear-drop svg { width: 12px; height: 8px; }
 
   /* ---------- footer pennants ---------- */
   & .footer-pennants {
     display: block;
-    width: min(100%, 560px);
-    margin: -10px auto 18px;
+    width: 100%;
+    margin: -10px 0 18px;
     overflow: visible;
     fill: var(--footer-ink);
     pointer-events: none;
   }
+  & .footer-pennants.narrow { display: none; }
   & .footer-pennants .pennant-odd { fill: var(--footer-accent); }
   & .footer-pennants .pennant-year { fill: var(--christmas-gold); }
   & .footer-pennants text { font: 900 14px var(--font-bodoni-moda), Georgia, serif; fill: var(--bm-ink); }
   & .pennant-line { stroke: var(--footer-ink); stroke-width: 1.2; }
 }
 
-/* Room for the masthead and the stand side by side, with the button between. */
-@media (min-width: 1060px) {
-  html.newyear:not(.vice) #coastal-art .lifeguard-drawing.beach-figure { top: 78px; }
-  html.newyear:not(.vice) .newyear-drop { position: absolute; z-index: 1; right: 385px; top: 306px; }
-}
-/* Room to spare: the fireworks move out over the gap, above the button. */
+/* Room to spare: the fireworks move out over the gap. */
 @media (min-width: 1240px) {
-  html.newyear:not(.vice) .newyear-sky.big { transform: translate(-50px, 38px) scale(1.32); }
-  html.newyear:not(.vice) .newyear-sky.small { transform: translate(-3px, 62px) scale(1.15); }
-  html.newyear:not(.vice) .newyear-drop { right: 400px; }
+  html.newyear:not(.vice) .newyear-sky.big { transform: translate(-50px, 48px) scale(1.32); }
+  html.newyear:not(.vice) .newyear-sky.small { transform: translate(-3px, 72px) scale(1.15); }
 }
-/* Narrower, the stand gets its own row, with the button under it. */
+/* Narrower, the stand gets its own row. */
 @media (max-width: 1059px) {
   html.newyear:not(.vice) #coastal-art .lifeguard-drawing.beach-figure {
     position: relative;
@@ -125,45 +84,10 @@ html.newyear:not(.vice) {
     max-width: 100%;
     height: auto;
     aspect-ratio: 380 / 440;
-    margin: 12px auto 0;
+    margin: 12px auto 14px;
   }
-  html.newyear:not(.vice) .newyear-drop { margin: 10px 0 14px; }
 }
-
-/* ---------- the drop (home-stand.tsx runs it for three seconds) ---------- */
-@media (prefers-reduced-motion: reduce) {
-  html.newyear:not(.vice) .newyear-drop { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html.newyear .is-dropping .newyear-buoy { animation: newyear-buoy 3s both; }
-  html.newyear .is-dropping .newyear-board { animation: newyear-flip .22s ease-out both; }
-  html.newyear .is-dropping .newyear-burst { animation: newyear-burst 3s both; }
-  html.newyear .is-dropping .small .newyear-burst { animation-name: newyear-burst-late; }
-}
-/* Down the mast in a second and a half, a beat on the rail, then back up. */
-@keyframes newyear-buoy {
-  0% { transform: none; animation-timing-function: cubic-bezier(.45, .05, .7, .95); }
-  50% { transform: translateY(57px); }
-  72% { transform: translateY(57px); animation-timing-function: ease-in-out; }
-  100% { transform: none; }
-}
-@keyframes newyear-flip {
-  from { transform: scaleY(.05); }
-  to { transform: none; }
-}
-@keyframes newyear-burst {
-  0%, 50% { transform: scale(0); opacity: 0; animation-timing-function: cubic-bezier(.1, .7, .3, 1); }
-  52% { opacity: 1; }
-  72% { transform: scale(1.12); opacity: 1; }
-  84% { transform: scale(1.18); opacity: 0; }
-  85% { transform: none; opacity: 0; }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes newyear-burst-late {
-  0%, 58% { transform: scale(0); opacity: 0; animation-timing-function: cubic-bezier(.1, .7, .3, 1); }
-  60% { opacity: 1; }
-  78% { transform: scale(1.12); opacity: 1; }
-  88% { transform: scale(1.18); opacity: 0; }
-  89% { transform: none; opacity: 0; }
-  100% { transform: none; opacity: 1; }
+@media (max-width: 760px) {
+  html.newyear:not(.vice) .footer-pennants.wide { display: none; }
+  html.newyear:not(.vice) .footer-pennants.narrow { display: block; }
 }

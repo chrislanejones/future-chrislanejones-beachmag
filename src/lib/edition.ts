@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { NEW_YEAR_START, type Edition, type EditionSwitch, type SeasonalEdition } from "./edition-script";
+import type { Edition, EditionSwitch, SeasonalEdition } from "./edition-script";
 
 // Client half of the editions. The <head> script (edition-script.ts) sets the
 // class before first paint and does the deciding; this tells React about it and
@@ -11,10 +11,7 @@ declare global {
 }
 
 const listeners = new Set<() => void>();
-const midnight = new Set<() => void>();
 const HOUR = 3_600_000;
-/** How long after midnight still counts as being there for it. */
-const MIDNIGHT_GRACE_MS = 10_000;
 
 const getSnapshot = (): Edition => {
   const { classList } = document.documentElement;
@@ -30,10 +27,6 @@ function recheck() {
   const after = window.beachEdition?.resolve() ?? before;
   if (before === after) return;
   for (const listener of listeners) listener();
-  const late = Date.now() - Date.parse(NEW_YEAR_START);
-  if (after === "newyear" && !document.hidden && !getPreview() && late >= 0 && late < MIDNIGHT_GRACE_MS) {
-    for (const play of midnight) play();
-  }
 }
 
 // Every edition starts and ends on the hour, so one timer set for the next hour
@@ -101,10 +94,4 @@ export function leavePreview(name: SeasonalEdition) {
   url.searchParams.delete(name);
   window.history.replaceState(window.history.state, "", url);
   for (const listener of listeners) listener();
-}
-
-/** Calls `play` if New Year begins by the clock while this page is open and visible. */
-export function onNewYearMidnight(play: () => void) {
-  midnight.add(play);
-  return () => { midnight.delete(play); };
 }

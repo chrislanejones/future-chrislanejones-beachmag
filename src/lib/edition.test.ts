@@ -29,14 +29,13 @@ it("doesn't miss midnight when the hour turns during a check", async () => {
   vi.stubGlobal("document", { ...events, hidden: false, documentElement: { classList: { contains: (name: string) => name === worn } } });
   vi.stubGlobal("window", { ...events, beachEdition: { resolve, preview: () => null } });
 
-  const { onNewYearMidnight, useEdition } = await import("./edition");
-  const play = vi.fn();
-  onNewYearMidnight(play);
+  const { useEdition } = await import("./edition");
   useEdition();
-  const stop = subscribe(() => {});
+  const changed = vi.fn();
+  const stop = subscribe(changed);
   vi.advanceTimersByTime(1000);
   stop();
 
   expect(worn).toBe("newyear");
-  expect(play).toHaveBeenCalledTimes(1);
+  expect(changed).toHaveBeenCalledTimes(1);
 });
